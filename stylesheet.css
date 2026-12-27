@@ -1,5 +1,39 @@
 /* Google Dock Theme — Full-width bottom #1a1a1a dock with solid #ffffff circular icon badges */
 
+/* System-wide GNOME Shell Google Sans typography (top bar, menus, dialogs, OSD, switcher, overview) */
+.google-dock-enabled,
+.google-dock-enabled StLabel,
+.google-dock-enabled StEntry,
+#panel.google-dock-transparent-panel,
+#panel.google-dock-transparent-panel .panel-button,
+.google-dock-enabled .popup-menu,
+.google-dock-enabled .popup-menu-content,
+.google-dock-enabled .popup-menu-item,
+.google-dock-enabled .modal-dialog,
+.google-dock-enabled .message-dialog-content,
+.google-dock-enabled .prompt-dialog,
+.google-dock-enabled .end-session-dialog,
+.google-dock-enabled .osd-window,
+.google-dock-enabled .switcher-popup,
+.google-dock-enabled .workspace-switcher-container,
+.google-dock-enabled .search-entry,
+.google-dock-enabled .search-section-content,
+.google-dock-enabled .list-search-result,
+.google-dock-enabled .grid-search-result,
+.google-dock-enabled .dash-label,
+.google-dock-enabled .overview-tile,
+.google-dock-enabled .app-well-app,
+.google-dock-enabled .notification-banner,
+.google-dock-enabled .message {
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled #LookingGlassDialog,
+.google-dock-enabled .lg-dialog,
+.google-dock-enabled .lg-completions-text {
+    font-family: 'Google Sans Code', monospace;
+}
+
 /* Fully transparent GNOME Shell top bar by default, #1a1a1a when a window is maximized */
 #panel.google-dock-transparent-panel,
 #panel.google-dock-transparent-panel.solid,

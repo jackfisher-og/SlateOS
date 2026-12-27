@@ -1,10 +1,132 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const BLOCK_START = '/* BEGIN GOOGLE-DOCK-THEME — managed automatically */';
-const BLOCK_END = '/* END GOOGLE-DOCK-THEME */';
+const COLOR_BLOCK_START = '/* BEGIN GOOGLE-DOCK-THEME — managed automatically */';
+const COLOR_BLOCK_END = '/* END GOOGLE-DOCK-THEME */';
 
-const GTK4_THEME_CSS = `${BLOCK_START}
+const FONT_BLOCK_START = '/* BEGIN GOOGLE-DOCK-THEME-FONTS — managed automatically */';
+const FONT_BLOCK_END = '/* END GOOGLE-DOCK-THEME-FONTS */';
+
+const FONTCONFIG_FILENAME = '99-google-dock-theme-fonts.conf';
+
+const BUNDLED_FONTS = [
+    'GoogleSans-400.ttf',
+    'GoogleSans-500.ttf',
+    'GoogleSans-600.ttf',
+    'GoogleSans-700.ttf',
+    'GoogleSans-400-Italic.ttf',
+    'GoogleSans-500-Italic.ttf',
+    'GoogleSans-600-Italic.ttf',
+    'GoogleSans-700-Italic.ttf',
+    'GoogleSansCode-400.ttf',
+    'GoogleSansCode-500.ttf',
+    'GoogleSansCode-600.ttf',
+    'GoogleSansCode-700.ttf',
+    'GoogleSansCode-400-Italic.ttf',
+    'GoogleSansCode-500-Italic.ttf',
+    'GoogleSansCode-700-Italic.ttf',
+];
+
+const FONTCONFIG_XML = `<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<!-- Managed automatically by Google Dock Theme GNOME Shell extension -->
+<fontconfig>
+  <alias>
+    <family>sans-serif</family>
+    <prefer><family>Google Sans</family></prefer>
+  </alias>
+  <alias>
+    <family>system-ui</family>
+    <prefer><family>Google Sans</family></prefer>
+  </alias>
+  <alias>
+    <family>ui-sans-serif</family>
+    <prefer><family>Google Sans</family></prefer>
+  </alias>
+  <alias>
+    <family>monospace</family>
+    <prefer><family>Google Sans Code</family></prefer>
+  </alias>
+  <alias>
+    <family>ui-monospace</family>
+    <prefer><family>Google Sans Code</family></prefer>
+  </alias>
+
+  <!-- Prepend Google Sans ahead of standard Linux UI sans families while preserving emoji/CJK fallback -->
+  <match target="pattern">
+    <test name="family" qual="any">
+      <string>Adwaita Sans</string>
+      <string>Cantarell</string>
+      <string>Inter</string>
+      <string>DejaVu Sans</string>
+      <string>Liberation Sans</string>
+      <string>Noto Sans</string>
+      <string>Ubuntu</string>
+      <string>Roboto</string>
+      <string>Sans</string>
+    </test>
+    <edit name="family" mode="prepend" binding="strong">
+      <string>Google Sans</string>
+    </edit>
+  </match>
+
+  <!-- Prepend Google Sans Code ahead of standard monospace families -->
+  <match target="pattern">
+    <test name="family" qual="any">
+      <string>Adwaita Mono</string>
+      <string>Source Code Pro</string>
+      <string>DejaVu Sans Mono</string>
+      <string>Liberation Mono</string>
+      <string>Noto Sans Mono</string>
+      <string>Ubuntu Mono</string>
+      <string>JetBrains Mono</string>
+      <string>Monospace</string>
+    </test>
+    <edit name="family" mode="prepend" binding="strong">
+      <string>Google Sans Code</string>
+    </edit>
+  </match>
+</fontconfig>
+`;
+
+const GTK4_FONT_CSS = `${FONT_BLOCK_START}
+window,
+popover,
+dialog,
+tooltip,
+.background {
+    font-family: 'Google Sans', sans-serif;
+}
+
+.monospace,
+monospace,
+textview.monospace,
+vte-terminal,
+terminal-screen {
+    font-family: 'Google Sans Code', monospace;
+}
+${FONT_BLOCK_END}`;
+
+const GTK3_FONT_CSS = `${FONT_BLOCK_START}
+window,
+dialog,
+popover,
+menu,
+.menu,
+tooltip,
+.background {
+    font-family: 'Google Sans', sans-serif;
+}
+
+.monospace,
+textview.monospace,
+vte-terminal,
+terminal-screen {
+    font-family: 'Google Sans Code', monospace;
+}
+${FONT_BLOCK_END}`;
+
+const GTK4_THEME_CSS = `${COLOR_BLOCK_START}
 /* Legacy Libadwaita <= 1.5 & GTK4 named colors */
 @define-color window_bg_color #1a1a1a;
 @define-color window_fg_color #f2f2f2;
@@ -73,9 +195,9 @@ dialog,
     --thumbnail-fg-color: #f2f2f2;
     --shade-color: rgba(0, 0, 0, 0.45);
 }
-${BLOCK_END}`;
+${COLOR_BLOCK_END}`;
 
-const GTK3_THEME_CSS = `${BLOCK_START}
+const GTK3_THEME_CSS = `${COLOR_BLOCK_START}
 @define-color theme_bg_color #1a1a1a;
 @define-color theme_fg_color #f2f2f2;
 @define-color theme_base_color #161616;
@@ -117,19 +239,19 @@ menu,
     background-color: #1a1a1a;
     color: #f2f2f2;
 }
-${BLOCK_END}`;
+${COLOR_BLOCK_END}`;
 
-function stripManagedBlock(text) {
-    const startIdx = text.indexOf(BLOCK_START);
+function stripManagedBlock(text, startMarker, endMarker) {
+    const startIdx = text.indexOf(startMarker);
     if (startIdx === -1)
         return text;
 
-    const endIdx = text.indexOf(BLOCK_END, startIdx);
+    const endIdx = text.indexOf(endMarker, startIdx);
     if (endIdx === -1)
         return text;
 
     const before = text.slice(0, startIdx).replace(/\s+$/, '');
-    const after = text.slice(endIdx + BLOCK_END.length).replace(/^\s+/, '');
+    const after = text.slice(endIdx + endMarker.length).replace(/^\s+/, '');
 
     if (before && after)
         return `${before}\n\n${after}\n`;
@@ -140,11 +262,17 @@ function stripManagedBlock(text) {
     return '';
 }
 
-const BUNDLED_FONTS = [
-    'GoogleSans-400.ttf',
-    'GoogleSans-500.ttf',
-    'GoogleSans-700.ttf',
-];
+function extractFontSize(fontDesc, fallbackSize) {
+    const match = (fontDesc ?? '').trim().match(/(\d+(?:\.\d+)?)\s*$/);
+    if (!match)
+        return fallbackSize;
+    const size = parseFloat(match[1]);
+    return Number.isFinite(size) && size >= 6 && size <= 36 ? match[1] : fallbackSize;
+}
+
+function isGoogleSansFont(fontDesc) {
+    return /^Google Sans(?:\s|$)/i.test((fontDesc ?? '').trim());
+}
 
 export class SystemThemeManager {
     constructor(extensionPath) {
@@ -152,11 +280,171 @@ export class SystemThemeManager {
         this._applied = false;
         this._fontsInstalled = false;
         this._prevColorScheme = null;
+        this._prevFonts = null;
         this._interfaceSettings = null;
+        this._wmSettings = null;
     }
 
     _getUserFontsDir() {
         return GLib.build_filenamev([GLib.get_user_data_dir(), 'fonts', 'GoogleDockTheme']);
+    }
+
+    _getFontconfigPath() {
+        return GLib.build_filenamev([
+            GLib.get_user_config_dir(),
+            'fontconfig',
+            'conf.d',
+            FONTCONFIG_FILENAME,
+        ]);
+    }
+
+    _getPrevFontsBackupPath() {
+        return GLib.build_filenamev([
+            GLib.get_user_cache_dir(),
+            'google-dock-theme',
+            'prev-fonts.json',
+        ]);
+    }
+
+    _getInterfaceSettings() {
+        if (!this._interfaceSettings) {
+            this._interfaceSettings = new Gio.Settings({
+                schema_id: 'org.gnome.desktop.interface',
+            });
+        }
+        return this._interfaceSettings;
+    }
+
+    _getWmSettings() {
+        if (!this._wmSettings) {
+            this._wmSettings = new Gio.Settings({
+                schema_id: 'org.gnome.desktop.wm.preferences',
+            });
+        }
+        return this._wmSettings;
+    }
+
+    _runFcCache(targetDir = null) {
+        try {
+            const argv = targetDir ? ['fc-cache', '-f', targetDir] : ['fc-cache', '-f'];
+            Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
+        } catch {
+            // Fontconfig still reads ~/.local/share/fonts & ~/.config/fontconfig
+        }
+    }
+
+    _loadPrevFontsBackup() {
+        const raw = this._readFileText(this._getPrevFontsBackupPath());
+        if (!raw.trim())
+            return {};
+        try {
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+            return {};
+        }
+    }
+
+    _savePrevFontsBackup(backup) {
+        const path = this._getPrevFontsBackupPath();
+        if (!backup || Object.keys(backup).length === 0) {
+            try {
+                const file = Gio.File.new_for_path(path);
+                if (file.query_exists(null))
+                    file.delete(null);
+            } catch {
+                // Ignore cleanup failure
+            }
+            return;
+        }
+        this._writeFileText(path, `${JSON.stringify(backup, null, 2)}\n`);
+    }
+
+    _applySystemFonts() {
+        const backup = this._loadPrevFontsBackup();
+        let backupChanged = false;
+
+        try {
+            const iface = this._getInterfaceSettings();
+
+            const uiFont = iface.get_string('font-name');
+            if (!isGoogleSansFont(uiFont) && !backup.fontName) {
+                backup.fontName = uiFont;
+                backupChanged = true;
+            }
+            const uiSize = extractFontSize(backup.fontName ?? uiFont, '11');
+            const targetUiFont = `Google Sans ${uiSize}`;
+            if (uiFont !== targetUiFont)
+                iface.set_string('font-name', targetUiFont);
+
+            const docFont = iface.get_string('document-font-name');
+            if (!isGoogleSansFont(docFont) && !backup.documentFontName) {
+                backup.documentFontName = docFont;
+                backupChanged = true;
+            }
+            const docSize = extractFontSize(backup.documentFontName ?? docFont, '11');
+            const targetDocFont = `Google Sans ${docSize}`;
+            if (docFont !== targetDocFont)
+                iface.set_string('document-font-name', targetDocFont);
+
+            const monoFont = iface.get_string('monospace-font-name');
+            if (!isGoogleSansFont(monoFont) && !backup.monospaceFontName) {
+                backup.monospaceFontName = monoFont;
+                backupChanged = true;
+            }
+            const monoSize = extractFontSize(backup.monospaceFontName ?? monoFont, '10');
+            const targetMonoFont = `Google Sans Code ${monoSize}`;
+            if (monoFont !== targetMonoFont)
+                iface.set_string('monospace-font-name', targetMonoFont);
+        } catch (e) {
+            console.error(`[GoogleDockTheme] Failed to set interface fonts: ${e.message}`);
+        }
+
+        try {
+            const wm = this._getWmSettings();
+            const titleFont = wm.get_string('titlebar-font');
+            if (!isGoogleSansFont(titleFont) && !backup.titlebarFont) {
+                backup.titlebarFont = titleFont;
+                backupChanged = true;
+            }
+            const titleSize = extractFontSize(backup.titlebarFont ?? titleFont, '11');
+            const targetTitleFont = `Google Sans Bold ${titleSize}`;
+            if (titleFont !== targetTitleFont)
+                wm.set_string('titlebar-font', targetTitleFont);
+        } catch (e) {
+            console.error(`[GoogleDockTheme] Failed to set titlebar font: ${e.message}`);
+        }
+
+        this._prevFonts = backup;
+        if (backupChanged)
+            this._savePrevFontsBackup(backup);
+    }
+
+    _restoreSystemFonts() {
+        const backup = this._prevFonts ?? this._loadPrevFontsBackup();
+
+        try {
+            const iface = this._getInterfaceSettings();
+            if (backup.fontName && isGoogleSansFont(iface.get_string('font-name')))
+                iface.set_string('font-name', backup.fontName);
+            if (backup.documentFontName && isGoogleSansFont(iface.get_string('document-font-name')))
+                iface.set_string('document-font-name', backup.documentFontName);
+            if (backup.monospaceFontName && isGoogleSansFont(iface.get_string('monospace-font-name')))
+                iface.set_string('monospace-font-name', backup.monospaceFontName);
+        } catch {
+            // Ignore restore errors during shutdown
+        }
+
+        try {
+            const wm = this._getWmSettings();
+            if (backup.titlebarFont && isGoogleSansFont(wm.get_string('titlebar-font')))
+                wm.set_string('titlebar-font', backup.titlebarFont);
+        } catch {
+            // Ignore restore errors during shutdown
+        }
+
+        this._prevFonts = null;
+        this._savePrevFontsBackup(null);
     }
 
     installFonts() {
@@ -164,12 +452,12 @@ export class SystemThemeManager {
             return;
 
         this._fontsInstalled = true;
+        let cacheDirty = false;
 
         try {
             const destDir = this._getUserFontsDir();
             GLib.mkdir_with_parents(destDir, 0o755);
 
-            let changed = false;
             for (const fontName of BUNDLED_FONTS) {
                 const srcPath = GLib.build_filenamev([this._extensionPath, 'fonts', fontName]);
                 if (!GLib.file_test(srcPath, GLib.FileTest.IS_REGULAR))
@@ -201,23 +489,32 @@ export class SystemThemeManager {
 
                 if (needsLink) {
                     destFile.make_symbolic_link(srcPath, null);
-                    changed = true;
-                }
-            }
-
-            if (changed) {
-                try {
-                    Gio.Subprocess.new(
-                        ['fc-cache', '-f', destDir],
-                        Gio.SubprocessFlags.NONE
-                    );
-                } catch {
-                    // Fontconfig still reads ~/.local/share/fonts even without fc-cache
+                    cacheDirty = true;
                 }
             }
         } catch (e) {
             console.error(`[GoogleDockTheme] Failed to install bundled fonts: ${e.message}`);
         }
+
+        // Install Fontconfig alias/prepend rules so sans-serif, system-ui, monospace, and
+        // common Linux UI font requests resolve to Google Sans / Google Sans Code globally
+        try {
+            const fcPath = this._getFontconfigPath();
+            const existingFc = this._readFileText(fcPath);
+            if (existingFc !== FONTCONFIG_XML) {
+                this._writeFileText(fcPath, FONTCONFIG_XML);
+                cacheDirty = true;
+            }
+        } catch (e) {
+            console.error(`[GoogleDockTheme] Failed to install fontconfig rules: ${e.message}`);
+        }
+
+        if (cacheDirty)
+            this._runFcCache();
+
+        this._applySystemFonts();
+        this._installCssBlock('gtk-4.0', FONT_BLOCK_START, FONT_BLOCK_END, GTK4_FONT_CSS);
+        this._installCssBlock('gtk-3.0', FONT_BLOCK_START, FONT_BLOCK_END, GTK3_FONT_CSS);
     }
 
     removeFonts() {
@@ -225,6 +522,18 @@ export class SystemThemeManager {
             return;
 
         this._fontsInstalled = false;
+
+        this._removeCssBlock('gtk-4.0', FONT_BLOCK_START, FONT_BLOCK_END);
+        this._removeCssBlock('gtk-3.0', FONT_BLOCK_START, FONT_BLOCK_END);
+        this._restoreSystemFonts();
+
+        try {
+            const fcFile = Gio.File.new_for_path(this._getFontconfigPath());
+            if (fcFile.query_exists(null))
+                fcFile.delete(null);
+        } catch {
+            // Ignore cleanup errors during disable
+        }
 
         try {
             const destDir = this._getUserFontsDir();
@@ -245,6 +554,11 @@ export class SystemThemeManager {
         } catch {
             // Ignore cleanup errors during disable
         }
+
+        this._runFcCache();
+        this._wmSettings = null;
+        if (!this._applied)
+            this._interfaceSettings = null;
     }
 
     _getGtkCssPath(versionDir) {
@@ -288,22 +602,22 @@ export class SystemThemeManager {
         }
     }
 
-    _installCss(versionDir, blockCss) {
+    _installCssBlock(versionDir, startMarker, endMarker, blockCss) {
         const filePath = this._getGtkCssPath(versionDir);
-        const existing = stripManagedBlock(this._readFileText(filePath));
+        const existing = stripManagedBlock(this._readFileText(filePath), startMarker, endMarker);
         const next = existing.trim()
             ? `${existing.trimEnd()}\n\n${blockCss}\n`
             : `${blockCss}\n`;
         this._writeFileText(filePath, next);
     }
 
-    _removeCss(versionDir) {
+    _removeCssBlock(versionDir, startMarker, endMarker) {
         const filePath = this._getGtkCssPath(versionDir);
         const existing = this._readFileText(filePath);
-        if (!existing.includes(BLOCK_START))
+        if (!existing.includes(startMarker))
             return;
 
-        const cleaned = stripManagedBlock(existing);
+        const cleaned = stripManagedBlock(existing, startMarker, endMarker);
         this._writeFileText(filePath, cleaned);
     }
 
@@ -314,22 +628,17 @@ export class SystemThemeManager {
         this._applied = true;
 
         try {
-            if (!this._interfaceSettings) {
-                this._interfaceSettings = new Gio.Settings({
-                    schema_id: 'org.gnome.desktop.interface',
-                });
-            }
-
-            const currentScheme = this._interfaceSettings.get_string('color-scheme');
+            const iface = this._getInterfaceSettings();
+            const currentScheme = iface.get_string('color-scheme');
             this._prevColorScheme = currentScheme;
             if (currentScheme !== 'prefer-dark')
-                this._interfaceSettings.set_string('color-scheme', 'prefer-dark');
+                iface.set_string('color-scheme', 'prefer-dark');
         } catch (e) {
             console.error(`[GoogleDockTheme] Failed to set color-scheme: ${e.message}`);
         }
 
-        this._installCss('gtk-4.0', GTK4_THEME_CSS);
-        this._installCss('gtk-3.0', GTK3_THEME_CSS);
+        this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, GTK4_THEME_CSS);
+        this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, GTK3_THEME_CSS);
     }
 
     restore() {
@@ -338,8 +647,8 @@ export class SystemThemeManager {
 
         this._applied = false;
 
-        this._removeCss('gtk-4.0');
-        this._removeCss('gtk-3.0');
+        this._removeCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END);
+        this._removeCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END);
 
         try {
             if (this._interfaceSettings && this._prevColorScheme !== null) {
@@ -352,6 +661,7 @@ export class SystemThemeManager {
         }
 
         this._prevColorScheme = null;
-        this._interfaceSettings = null;
+        if (!this._fontsInstalled)
+            this._interfaceSettings = null;
     }
 }
