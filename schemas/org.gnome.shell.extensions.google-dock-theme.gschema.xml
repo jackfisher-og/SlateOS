@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.google-dock-theme"
+          path="/org/gnome/shell/extensions/google-dock-theme/">
+    <key name="dock-mode" type="s">
+      <choices>
+        <choice value="full"/>
+        <choice value="floating"/>
+      </choices>
+      <default>'full'</default>
+      <summary>Dock Mode</summary>
+      <description>Choose between full screen width ('full') or a floating pill 10px above the bottom edge ('floating').</description>
+    </key>
+    <key name="dock-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Dock Transparency</summary>
+      <description>Transparency of the #1a1a1a pill-shaped dock background (0 = opaque, 100 = fully transparent).</description>
+    </key>
+    <key name="icon-gap" type="i">
+      <range min="0" max="48"/>
+      <default>12</default>
+      <summary>Icon Gap</summary>
+      <description>Horizontal gap in pixels between app icons in the dock.</description>
+    </key>
+    <key name="override-system-theme" type="b">
+      <default>true</default>
+      <summary>Force Dark #1a1a1a System Theme</summary>
+      <description>Override GTK4/Libadwaita, GTK3, and GNOME Shell window themes to use #1a1a1a backgrounds and darker accent panels.</description>
+    </key>
+  </schema>
+</schemalist>

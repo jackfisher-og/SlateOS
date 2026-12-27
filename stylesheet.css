@@ -1,0 +1,1221 @@
+/* Google Dock Theme — Full-width bottom #1a1a1a dock with solid #ffffff circular icon badges */
+
+/* Fully transparent GNOME Shell top bar by default, #1a1a1a when a window is maximized */
+#panel.google-dock-transparent-panel,
+#panel.google-dock-transparent-panel.solid,
+#panel.google-dock-transparent-panel:overview,
+#panel.google-dock-transparent-panel.lock-screen,
+#panel.google-dock-transparent-panel.unlock-screen {
+    background-color: transparent;
+    background-gradient-direction: none;
+    border: none;
+    box-shadow: none;
+    transition-duration: 200ms;
+}
+
+#panel.google-dock-transparent-panel.google-dock-panel-maximized,
+#panel.google-dock-transparent-panel.solid.google-dock-panel-maximized {
+    background-color: #1a1a1a;
+    background-gradient-direction: none;
+    border: none;
+    box-shadow: none;
+    transition-duration: 200ms;
+}
+
+/* Control Centre (Quick Settings) — Material 3 Expressive styling on #1a1a1a */
+.google-dock-quick-settings.popup-menu-content,
+.google-dock-quick-settings.quick-settings {
+    background-color: #1a1a1a;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 20px;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-quick-settings .quick-settings-grid {
+    spacing-rows: 10px;
+    spacing-columns: 10px;
+}
+
+/* Top header icon buttons (Battery, Screenshot, Settings, Lock, Power) */
+.google-dock-quick-settings .icon-button,
+.google-dock-quick-settings .quick-settings-system-item .icon-button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+    border: none;
+    transition-duration: 180ms;
+}
+
+.google-dock-quick-settings .icon-button:hover,
+.google-dock-quick-settings .icon-button:focus,
+.google-dock-quick-settings .quick-settings-system-item .icon-button:hover,
+.google-dock-quick-settings .quick-settings-system-item .icon-button:focus {
+    background-color: #30303a;
+    color: #ffffff;
+}
+
+.google-dock-quick-settings .icon-button:active,
+.google-dock-quick-settings .quick-settings-system-item .icon-button:active {
+    background-color: #3b3b47;
+}
+
+/* Chunky Material 3 Expressive pill sliders (Brightness, Volume, Mic) */
+.google-dock-quick-settings .quick-slider .slider {
+    height: 28px;
+    color: #dde1ff;
+    -barlevel-height: 26px;
+    -barlevel-background-color: #25252b;
+    -barlevel-active-background-color: #c8cdfa;
+    -barlevel-border-width: 0;
+    -barlevel-border-color: transparent;
+    -barlevel-active-border-color: transparent;
+    -barlevel-overdrive-color: #f28b82;
+    -barlevel-overdrive-border-color: transparent;
+    -slider-handle-radius: 12px;
+    -slider-handle-border-width: 2px;
+    -slider-handle-border-color: #1a1a1a;
+}
+
+.google-dock-quick-settings .quick-slider .icon-button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+}
+
+.google-dock-quick-settings .quick-slider .icon-button:hover,
+.google-dock-quick-settings .quick-slider .icon-button:focus {
+    background-color: #32323c;
+}
+
+/* Quick Toggle tiles — OFF: dark full pill (#25252b, 999px radius) */
+.google-dock-quick-settings .quick-toggle,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+    border: none;
+    box-shadow: none;
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 200ms;
+}
+
+.google-dock-quick-settings .quick-toggle:hover,
+.google-dock-quick-settings .quick-toggle:focus,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:hover,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:focus,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle:hover,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle:focus {
+    background-color: #2f2f38;
+    color: #ffffff;
+}
+
+.google-dock-quick-settings .quick-toggle .quick-toggle-title {
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+.google-dock-quick-settings .quick-toggle .quick-toggle-subtitle {
+    font-family: 'Google Sans', sans-serif;
+    color: #a4a4b2;
+}
+
+/* Quick Toggle tiles — ON (:checked): morphs to 16px rounded rectangle in lavender #c8cdfa */
+.google-dock-quick-settings .quick-toggle:checked,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked {
+    background-color: #c8cdfa;
+    color: #181822;
+    border-radius: 16px;
+}
+
+.google-dock-quick-settings .quick-toggle:checked:hover,
+.google-dock-quick-settings .quick-toggle:checked:focus,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked:hover,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked:focus,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked:hover,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked:focus {
+    background-color: #d6daff;
+    color: #181822;
+}
+
+.google-dock-quick-settings .quick-toggle:checked .quick-toggle-subtitle {
+    color: #363648;
+}
+
+/* Split toggle buttons (GNOME 48-51 .quick-toggle-has-menu & GNOME 45-47 .quick-menu-toggle) */
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle {
+    border-radius: 999px 0 0 999px;
+}
+
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked {
+    border-radius: 16px 0 0 16px;
+}
+
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 0 999px 999px 0;
+    border: none;
+    box-shadow: none;
+    transition-duration: 200ms;
+}
+
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:focus {
+    background-color: #2f2f38;
+    color: #ffffff;
+}
+
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked {
+    background-color: #bcc2f4;
+    color: #181822;
+    border-radius: 0 16px 16px 0;
+}
+
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
+.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:focus,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
+.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:focus {
+    background-color: #cbd0fa;
+    color: #181822;
+}
+
+.google-dock-quick-settings .quick-toggle-separator {
+    background-color: rgba(255, 255, 255, 0.08);
+    width: 1px;
+}
+
+/* Expanded Quick Settings submenus (Power Off, Wi-Fi, Bluetooth, Power Mode, Audio) */
+.google-dock-enabled .quick-toggle-menu-container,
+.google-dock-qs-root .quick-toggle-menu-container,
+.google-dock-quick-settings .quick-toggle-menu-container {
+    background-color: transparent;
+}
+
+.google-dock-enabled .quick-toggle-menu,
+.google-dock-qs-root .quick-toggle-menu,
+.google-dock-quick-settings .quick-toggle-menu,
+.google-dock-enabled .quick-toggle-menu-container .quick-toggle-menu,
+.google-dock-qs-root .quick-toggle-menu-container .quick-toggle-menu {
+    background-color: #25252b;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: none;
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .quick-toggle-menu .header .title,
+.google-dock-qs-root .quick-toggle-menu .header .title,
+.google-dock-quick-settings .quick-toggle-menu .header .title {
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+.google-dock-enabled .quick-toggle-menu .header .subtitle,
+.google-dock-qs-root .quick-toggle-menu .header .subtitle,
+.google-dock-quick-settings .quick-toggle-menu .header .subtitle {
+    color: #a4a4b2;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .quick-toggle-menu .header .icon,
+.google-dock-qs-root .quick-toggle-menu .header .icon,
+.google-dock-quick-settings .quick-toggle-menu .header .icon {
+    background-color: #32323c;
+    color: #ececf2;
+    border-radius: 999px;
+}
+
+.google-dock-enabled .quick-toggle-menu .header .icon.active,
+.google-dock-qs-root .quick-toggle-menu .header .icon.active,
+.google-dock-quick-settings .quick-toggle-menu .header .icon.active {
+    background-color: #c8cdfa;
+    color: #181822;
+}
+
+.google-dock-enabled .quick-toggle-menu .popup-menu-item,
+.google-dock-qs-root .quick-toggle-menu .popup-menu-item,
+.google-dock-quick-settings .quick-toggle-menu .popup-menu-item {
+    color: #ececf2;
+    border-radius: 12px;
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 140ms;
+}
+
+.google-dock-enabled .quick-toggle-menu .popup-menu-item:hover,
+.google-dock-enabled .quick-toggle-menu .popup-menu-item:focus,
+.google-dock-enabled .quick-toggle-menu .popup-menu-item:active,
+.google-dock-qs-root .quick-toggle-menu .popup-menu-item:hover,
+.google-dock-qs-root .quick-toggle-menu .popup-menu-item:focus,
+.google-dock-qs-root .quick-toggle-menu .popup-menu-item:active,
+.google-dock-quick-settings .quick-toggle-menu .popup-menu-item:hover,
+.google-dock-quick-settings .quick-toggle-menu .popup-menu-item:focus,
+.google-dock-quick-settings .quick-toggle-menu .popup-menu-item:active {
+    background-color: #32323c;
+    color: #ffffff;
+}
+
+.google-dock-enabled .quick-toggle-menu .popup-menu-item .popup-menu-icon,
+.google-dock-enabled .quick-toggle-menu .popup-ornament {
+    color: #c8cdfa;
+}
+
+.google-dock-enabled .quick-toggle-menu .popup-inactive-menu-item {
+    color: #8f92a6;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .quick-toggle-menu .popup-sub-menu,
+.google-dock-qs-root .quick-toggle-menu .popup-sub-menu,
+.google-dock-quick-settings .quick-toggle-menu .popup-sub-menu {
+    background-color: #1f1f25;
+    border-radius: 14px;
+    border: none;
+    box-shadow: none;
+}
+
+.google-dock-enabled .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator,
+.google-dock-qs-root .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator,
+.google-dock-quick-settings .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Top-of-screen notification popup banners — Material 3 Expressive on #1a1a1a */
+.google-dock-enabled .notification-banner,
+.google-dock-enabled .notification-banner.message {
+    background-color: #1a1a1a;
+    color: #ececf2;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 180ms;
+}
+
+.google-dock-enabled .notification-banner:hover,
+.google-dock-enabled .notification-banner:focus,
+.google-dock-enabled .notification-banner.message:hover,
+.google-dock-enabled .notification-banner.message:focus {
+    background-color: #202026;
+}
+
+.google-dock-enabled .notification-banner .message-title,
+.google-dock-enabled .notification-banner .message-header-content {
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+.google-dock-enabled .notification-banner .message-body,
+.google-dock-enabled .notification-banner .message-secondary-bin,
+.google-dock-enabled .notification-banner .event-time {
+    color: #a4a4b2;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .notification-banner .message-close-button,
+.google-dock-enabled .notification-banner .message-expand-button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+    transition-duration: 140ms;
+}
+
+.google-dock-enabled .notification-banner .message-close-button:hover,
+.google-dock-enabled .notification-banner .message-expand-button:hover {
+    background-color: #32323c;
+    color: #ffffff;
+}
+
+.google-dock-enabled .notification-banner .notification-button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+    border: none;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+    transition-duration: 160ms;
+}
+
+.google-dock-enabled .notification-banner .notification-button:hover,
+.google-dock-enabled .notification-banner .notification-button:focus {
+    background-color: #c8cdfa;
+    color: #181822;
+}
+
+.google-dock-enabled .notification-banner .notification-button:active {
+    background-color: #bcc2f4;
+    color: #181822;
+}
+
+/* Date/Time & Notifications panel — Material 3 Expressive styling on #1a1a1a */
+.google-dock-date-menu.popup-menu-content {
+    background-color: #1a1a1a;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 18px;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .message-list {
+    border-color: rgba(255, 255, 255, 0.08);
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .message-list-placeholder {
+    color: #8f92a6;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .message {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 18px;
+    border: none;
+    box-shadow: none;
+    transition-duration: 180ms;
+}
+
+.google-dock-date-menu .message:hover,
+.google-dock-date-menu .message:focus {
+    background-color: #2f2f38;
+}
+
+.google-dock-date-menu .message-title {
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+.google-dock-date-menu .message-body,
+.google-dock-date-menu .message-secondary-bin {
+    color: #a4a4b2;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .message-close-button,
+.google-dock-date-menu .message-expand-button {
+    background-color: transparent;
+    color: #b4b4c2;
+    border-radius: 999px;
+}
+
+.google-dock-date-menu .message-close-button:hover,
+.google-dock-date-menu .message-expand-button:hover {
+    background-color: #3a3a46;
+    color: #ffffff;
+}
+
+.google-dock-date-menu .message-list-clear-button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+    border: none;
+    padding: 6px 16px;
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 180ms;
+}
+
+.google-dock-date-menu .message-list-clear-button:hover,
+.google-dock-date-menu .message-list-clear-button:focus {
+    background-color: #2f2f38;
+    color: #ffffff;
+}
+
+.google-dock-date-menu .message-list-clear-button:insensitive {
+    background-color: #202025;
+    color: #636574;
+}
+
+/* Header Today button */
+.google-dock-date-menu .datemenu-today-button {
+    background-color: transparent;
+    border-radius: 16px;
+    border: none;
+    transition-duration: 180ms;
+}
+
+.google-dock-date-menu .datemenu-today-button:hover,
+.google-dock-date-menu .datemenu-today-button:focus {
+    background-color: #25252b;
+}
+
+.google-dock-date-menu .datemenu-today-button .day-label {
+    color: #a4a4b2;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .datemenu-today-button .date-label {
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+/* Calendar widget */
+.google-dock-date-menu .calendar {
+    background-color: transparent;
+    border: none;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .calendar .calendar-month-label {
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+.google-dock-date-menu .calendar .pager-button {
+    background-color: transparent;
+    color: #ececf2;
+    border-radius: 999px;
+    transition-duration: 160ms;
+}
+
+.google-dock-date-menu .calendar .pager-button:hover,
+.google-dock-date-menu .calendar .pager-button:focus {
+    background-color: #25252b;
+    color: #ffffff;
+}
+
+.google-dock-date-menu .calendar .calendar-day-heading {
+    color: #8f92a6;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .calendar .calendar-day-base {
+    color: #ececf2;
+    border-radius: 999px;
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 140ms;
+}
+
+.google-dock-date-menu .calendar .calendar-day-base:hover,
+.google-dock-date-menu .calendar .calendar-day-base:focus {
+    background-color: #25252b;
+    color: #ffffff;
+}
+
+.google-dock-date-menu .calendar .calendar-day-base:selected,
+.google-dock-date-menu .calendar .calendar-day-base:active {
+    background-color: #32323d;
+    color: #ffffff;
+}
+
+.google-dock-date-menu .calendar .calendar-other-month-day {
+    color: #636574;
+}
+
+/* Today highlight — M3 Expressive lavender squircle (#c8cdfa + dark ink #181822) */
+.google-dock-date-menu .calendar .calendar-today,
+.google-dock-date-menu .calendar .calendar-day.calendar-today {
+    background-color: #c8cdfa;
+    color: #181822;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.google-dock-date-menu .calendar .calendar-today:hover,
+.google-dock-date-menu .calendar .calendar-today:focus,
+.google-dock-date-menu .calendar .calendar-today:selected {
+    background-color: #d6daff;
+    color: #181822;
+}
+
+/* Events, World Clocks, and Weather cards */
+.google-dock-date-menu .events-button,
+.google-dock-date-menu .world-clocks-button,
+.google-dock-date-menu .weather-button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 18px;
+    border: none;
+    box-shadow: none;
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 180ms;
+}
+
+.google-dock-date-menu .events-button:hover,
+.google-dock-date-menu .events-button:focus,
+.google-dock-date-menu .world-clocks-button:hover,
+.google-dock-date-menu .world-clocks-button:focus,
+.google-dock-date-menu .weather-button:hover,
+.google-dock-date-menu .weather-button:focus {
+    background-color: #2f2f38;
+    color: #ffffff;
+}
+
+.google-dock-date-menu .events-button:active,
+.google-dock-date-menu .world-clocks-button:active,
+.google-dock-date-menu .weather-button:active {
+    background-color: #383844;
+}
+
+.google-dock-date-menu .events-title,
+.google-dock-date-menu .world-clocks-header,
+.google-dock-date-menu .weather-header {
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+.google-dock-date-menu .event-placeholder,
+.google-dock-date-menu .event-time,
+.google-dock-date-menu .world-clocks-timezone,
+.google-dock-date-menu .weather-header.location,
+.google-dock-date-menu .weather-forecast-time {
+    color: #a4a4b2;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-date-menu .weather-forecast-temp,
+.google-dock-date-menu .world-clocks-time {
+    color: #ececf2;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+}
+
+/* Workspaces / Overview background matching the #1a1a1a dock */
+#overviewGroup.google-dock-overview-bg {
+    background-color: #1a1a1a;
+}
+
+/* GNOME Shell system dialogs, OSD popups, and Alt+Tab switchers matching #1a1a1a */
+.google-dock-dark-shell .modal-dialog,
+.google-dock-dark-shell .osd-window,
+.google-dock-dark-shell .switcher-list,
+.google-dock-dark-shell .resize-popup,
+.google-dock-dark-shell .workspace-switcher {
+    background-color: #1a1a1a;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.google-dock-dark-shell .modal-dialog .modal-dialog-linked-button {
+    background-color: #131313;
+}
+
+.google-dock-dark-shell .modal-dialog .modal-dialog-linked-button:hover,
+.google-dock-dark-shell .modal-dialog .modal-dialog-linked-button:focus {
+    background-color: #242424;
+}
+
+.google-dock-theme-container {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+}
+
+#dash.google-dock-theme {
+    margin: 0;
+    padding: 0;
+}
+
+/* Full-width #1a1a1a dock flush on the bottom edge with 10px top corner radius and 0px bottom corner radius */
+#dash.google-dock-theme .dash-background {
+    background-color: #1a1a1a;
+    border-radius: 10px 10px 0 0;
+    border: none;
+    box-shadow: none;
+    padding: 10px 12px;
+    margin: 0;
+}
+
+/* Floating pill mode: same 58px height, pill-shaped ends, 10px above the bottom edge */
+#dash.google-dock-theme.floating .dash-background {
+    border-radius: 999px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+/* Remove extra horizontal margins/paddings so the Icon Gap slider controls exact spacing */
+#dash.google-dock-theme .dash-item-container {
+    margin: 0;
+    padding: 0;
+}
+
+/* Strip GNOME 45 (.app-well-app) and GNOME 46-51 (.overview-tile) translucent square tile chrome */
+#dash.google-dock-theme .dash-item-container .google-dock-app-button,
+#dash.google-dock-theme .dash-item-container .overview-tile,
+#dash.google-dock-theme .dash-item-container .app-well-app,
+#dash.google-dock-theme .dash-item-container .show-apps {
+    background-color: transparent;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* In floating mode, include the 10px float gap beneath the pill so icons stay centered in the 58px pill */
+#dash.google-dock-theme.floating .dash-item-container .google-dock-app-button,
+#dash.google-dock-theme.floating .dash-item-container .overview-tile,
+#dash.google-dock-theme.floating .dash-item-container .app-well-app,
+#dash.google-dock-theme.floating .dash-item-container .show-apps {
+    padding-top: 10px;
+    padding-bottom: 20px;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:hover,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:focus,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:active,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:checked,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:selected,
+#dash.google-dock-theme .dash-item-container .overview-tile:hover,
+#dash.google-dock-theme .dash-item-container .overview-tile:focus,
+#dash.google-dock-theme .dash-item-container .overview-tile:active,
+#dash.google-dock-theme .dash-item-container .overview-tile:checked,
+#dash.google-dock-theme .dash-item-container .overview-tile:selected,
+#dash.google-dock-theme .dash-item-container .app-well-app:hover,
+#dash.google-dock-theme .dash-item-container .app-well-app:focus,
+#dash.google-dock-theme .dash-item-container .app-well-app:active,
+#dash.google-dock-theme .dash-item-container .app-well-app:checked,
+#dash.google-dock-theme .dash-item-container .show-apps:hover,
+#dash.google-dock-theme .dash-item-container .show-apps:focus,
+#dash.google-dock-theme .dash-item-container .show-apps:active,
+#dash.google-dock-theme .dash-item-container .show-apps:checked {
+    background-color: transparent;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+}
+
+/* Solid #ffffff circles wrapping non-circular 28px app icons with exact 5px padding (38px total diameter) */
+#dash.google-dock-theme .dash-item-container .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .overview-tile .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .app-well-app .google-dock-icon-circle {
+    background-color: #ffffff;
+    border-radius: 999px;
+    padding: 5px;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:hover .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:focus .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .overview-tile:hover .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .overview-tile:focus .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .app-well-app:hover .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .app-well-app:focus .google-dock-icon-circle {
+    background-color: #d6d6d6;
+    border-radius: 999px;
+    padding: 5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:active .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:checked .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:selected .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .overview-tile:active .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .overview-tile:checked .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .overview-tile:selected .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .app-well-app:active .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .app-well-app:checked .google-dock-icon-circle,
+#dash.google-dock-theme .dash-item-container .app-well-app:selected .google-dock-icon-circle {
+    background-color: #c4c4c4;
+    border-radius: 999px;
+    padding: 5px;
+    transition-duration: 120ms;
+}
+
+/* Native circular app icons (e.g. Chrome, Spotify, Netflix): no white circle background, 0px padding, 38px icon size */
+#dash.google-dock-theme .dash-item-container .google-dock-app-button .overview-icon.google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-circular-icon {
+    background-color: transparent;
+    border-radius: 999px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:hover .overview-icon.google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:focus .overview-icon.google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:hover .google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:focus .google-dock-circular-icon {
+    background-color: transparent;
+    border-radius: 999px;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:active .overview-icon.google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:checked .overview-icon.google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:selected .overview-icon.google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:active .google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:checked .google-dock-circular-icon,
+#dash.google-dock-theme .dash-item-container .google-dock-app-button:selected .google-dock-circular-icon {
+    background-color: transparent;
+    border-radius: 999px;
+    padding: 0;
+}
+
+/* Slate pill-shaped Show Applications button with Google icon (64px wide x 38px tall; <= 2x regular 38px buttons) */
+#dash.google-dock-theme .dash-item-container .show-apps .google-dock-show-apps-pill {
+    width: 64px;
+    height: 38px;
+    background-color: #2c323b;
+    border-radius: 999px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .show-apps:hover .google-dock-show-apps-pill,
+#dash.google-dock-theme .dash-item-container .show-apps:focus .google-dock-show-apps-pill {
+    background-color: #353c48;
+    border-radius: 999px;
+    box-shadow: none;
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .show-apps:active .google-dock-show-apps-pill,
+#dash.google-dock-theme .dash-item-container .show-apps:checked .google-dock-show-apps-pill {
+    background-color: #3d4654;
+    border-radius: 999px;
+    transition-duration: 150ms;
+}
+
+#dash.google-dock-theme .dash-item-container .show-apps .google-dock-show-apps-icon {
+    icon-size: 20px;
+}
+
+/* Slate circular Phone Mirroring (scrcpy) button next to the G pill button */
+#dash.google-dock-theme .dash-item-container.google-dock-phone-item {
+    margin-left: 8px;
+    margin-right: 0;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-phone-circle {
+    width: 38px;
+    height: 38px;
+    background-color: #2c323b;
+    border-radius: 999px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-phone-button:hover .google-dock-phone-circle,
+#dash.google-dock-theme .dash-item-container .google-dock-phone-button:focus .google-dock-phone-circle {
+    background-color: #353c48;
+    border-radius: 999px;
+    box-shadow: none;
+    transition-duration: 320ms;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-phone-button:active .google-dock-phone-circle {
+    background-color: #3d4654;
+    border-radius: 999px;
+    transition-duration: 150ms;
+}
+
+#dash.google-dock-theme .dash-item-container .google-dock-phone-icon {
+    color: #98a8be;
+    icon-size: 22px;
+}
+
+/* Hide the built-in GNOME Shell running dot completely */
+#dash.google-dock-theme .app-well-app-running-dot,
+#dash.google-dock-theme .app-grid-running-dot {
+    width: 0px;
+    height: 0px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Custom grey app state indicators sitting in the gap below each 38px (28px + 5px*2) icon circle */
+#dash.google-dock-theme .google-dock-indicator {
+    height: 2px;
+    width: 0px;
+    border-radius: 999px;
+    background-color: #a0a0a0;
+    margin: 0;
+    padding: 0;
+    transition-duration: 150ms;
+}
+
+/* Open (running, not focused): 2px grey dot */
+#dash.google-dock-theme .google-dock-indicator.open {
+    width: 2px;
+    height: 2px;
+    border-radius: 999px;
+    background-color: #a0a0a0;
+}
+
+/* Focused: 2px rounded grey line spanning 75% of the 38px icon circle width (29px) */
+#dash.google-dock-theme .google-dock-indicator.focused {
+    width: 29px;
+    height: 2px;
+    border-radius: 999px;
+    background-color: #a0a0a0;
+}
+
+/* 2px vertical divider between the left-aligned Show Applications button and the app icons */
+#dash.google-dock-theme .google-dock-apps-divider {
+    width: 2px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.25);
+    margin-top: 15px;
+    margin-bottom: 15px;
+    margin-left: 16px;
+    margin-right: 16px;
+}
+
+/* Subtle divider between pinned favorites and running-only apps */
+#dash.google-dock-theme .dash-separator {
+    width: 2px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.25);
+    margin-top: 15px;
+    margin-bottom: 15px;
+    margin-left: 8px;
+    margin-right: 8px;
+}
+
+#dash.google-dock-theme.floating .google-dock-apps-divider,
+#dash.google-dock-theme.floating .dash-separator {
+    margin-top: 15px;
+    margin-bottom: 25px;
+}
+
+/* Invisible drag-and-drop gap spacer when pinning an unpinned app */
+#dash.google-dock-theme .google-dock-drag-spacer {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Hover tooltip pill labels above dock icons (added directly to Main.uiGroup) */
+.dash-label.google-dock-tooltip {
+    font-family: 'Google Sans', sans-serif;
+}
+
+/* ============================================================================
+ * Floating Apps Panel (centered above the dock)
+ * ============================================================================ */
+
+.google-dock-apps-backdrop {
+    background-color: transparent;
+}
+
+.google-dock-apps-panel {
+    background-color: #1a1a1a;
+    font-family: 'Google Sans', sans-serif;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+    padding: 20px 18px 14px 18px;
+    spacing: 16px;
+}
+
+/* Pill-shaped top search bar */
+.google-dock-search-entry {
+    background-color: #2a2a2a;
+    color: #ffffff;
+    caret-color: #ffffff;
+    selected-color: #ffffff;
+    selection-background-color: #4a90d9;
+    font-family: 'Google Sans', sans-serif;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 10px 16px;
+    font-size: 13px;
+    transition-duration: 180ms;
+}
+
+.google-dock-search-entry:hover {
+    background-color: #303030;
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.google-dock-search-entry:focus {
+    background-color: #303030;
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: none;
+}
+
+.google-dock-search-entry StLabel.hint-text {
+    font-family: 'Google Sans', sans-serif;
+    color: #9a9a9a;
+}
+
+.google-dock-search-icon,
+.google-dock-search-clear-icon {
+    color: #b8b8b8;
+    icon-size: 16px;
+    padding-right: 8px;
+}
+
+.google-dock-search-clear-icon {
+    padding-right: 0;
+    padding-left: 8px;
+}
+
+/* Scrollable 6-column alphabetical apps grid */
+.google-dock-apps-scroll {
+    padding: 0;
+    margin: 0;
+}
+
+.google-dock-apps-rows {
+    spacing: 12px;
+    padding: 4px 2px 8px 2px;
+}
+
+.google-dock-apps-row {
+    spacing: 4px;
+}
+
+.google-dock-app-tile {
+    background-color: transparent;
+    border-radius: 14px;
+    border: none;
+    padding: 10px 4px 8px 4px;
+    margin: 0;
+    transition-duration: 180ms;
+}
+
+.google-dock-app-tile:hover,
+.google-dock-app-tile:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.google-dock-app-tile:active {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.google-dock-app-tile-box {
+    spacing: 6px;
+}
+
+.google-dock-app-tile-spacer {
+    padding: 10px 4px 8px 4px;
+}
+
+/* 48px solid #ffffff circle for non-circular apps (36px icon + 6px padding) */
+.google-dock-launcher-icon-circle {
+    background-color: #ffffff;
+    border-radius: 999px;
+    padding: 6px;
+    margin: 0;
+    transition-duration: 320ms;
+}
+
+.google-dock-app-tile:hover .google-dock-launcher-icon-circle,
+.google-dock-app-tile:focus .google-dock-launcher-icon-circle {
+    background-color: #d6d6d6;
+    transition-duration: 320ms;
+}
+
+/* 48px natively circular app icon (no white background, 0px padding) */
+.google-dock-launcher-circular-icon {
+    background-color: transparent;
+    border-radius: 999px;
+    padding: 0;
+    margin: 0;
+}
+
+.google-dock-app-tile-label {
+    font-family: 'Google Sans', sans-serif;
+    color: #f0f0f0;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    max-width: 84px;
+}
+
+.google-dock-apps-empty {
+    font-family: 'Google Sans', sans-serif;
+    color: #9a9a9a;
+    font-size: 14px;
+    padding: 48px 16px;
+}
+
+/* ============================================================================
+ * Dark Google / Material 3 Expressive Lock Screen (unlock-dialog session mode)
+ * ============================================================================ */
+
+.google-dock-enabled .unlock-dialog,
+.google-dock-lock-dialog {
+    background-color: #141418;
+    font-family: 'Google Sans', sans-serif;
+}
+
+/* Screen shield stacked 24-hour clock & date (Googlebook / Pixel aesthetic) */
+.google-dock-enabled .unlock-dialog-clock,
+.google-dock-lock-dialog .unlock-dialog-clock {
+    font-family: 'Google Sans', sans-serif;
+    spacing: 8px;
+    text-align: center;
+}
+
+.google-dock-lock-clock-stack {
+    spacing: 0px;
+    text-align: center;
+}
+
+.google-dock-lock-clock-hour,
+.google-dock-lock-clock-minute {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 76pt;
+    font-weight: 500;
+    font-feature-settings: "tnum";
+    color: #f4f4f8;
+    text-align: center;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.48);
+}
+
+.google-dock-enabled .unlock-dialog-clock-time,
+.google-dock-lock-dialog .unlock-dialog-clock-time {
+    font-family: 'Google Sans', sans-serif;
+    color: #f4f4f8;
+    font-weight: 500;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.google-dock-enabled .unlock-dialog-clock-date,
+.google-dock-lock-dialog .unlock-dialog-clock-date {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16pt;
+    color: #c8cdfa;
+    font-weight: 500;
+    margin-top: 8px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.google-dock-enabled .unlock-dialog-clock-hint,
+.google-dock-lock-dialog .unlock-dialog-clock-hint {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11pt;
+    color: #a4a6b8;
+}
+
+/* User avatar ring & username */
+.google-dock-enabled .unlock-dialog .user-icon,
+.google-dock-lock-dialog .user-icon {
+    border: 3px solid rgba(200, 205, 250, 0.55);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.google-dock-enabled .unlock-dialog .user-widget-label,
+.google-dock-enabled .unlock-dialog .login-dialog-username,
+.google-dock-enabled .unlock-dialog .login-dialog-prompt-label,
+.google-dock-lock-dialog .user-widget-label,
+.google-dock-lock-dialog .login-dialog-username,
+.google-dock-lock-dialog .login-dialog-prompt-label {
+    font-family: 'Google Sans', sans-serif;
+    color: #f2f2f2;
+    font-weight: 600;
+}
+
+/* Dark #1a1a1a pill password input with lavender M3 Expressive focus ring */
+.google-dock-enabled .unlock-dialog .login-dialog-prompt-entry,
+.google-dock-lock-dialog .login-dialog-prompt-entry {
+    background-color: #1a1a1a;
+    color: #f2f2f2;
+    caret-color: #c8cdfa;
+    selected-color: #181822;
+    selection-background-color: #c8cdfa;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 10px 18px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 180ms;
+}
+
+.google-dock-enabled .unlock-dialog .login-dialog-prompt-entry:hover,
+.google-dock-lock-dialog .login-dialog-prompt-entry:hover {
+    background-color: #222228;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.google-dock-enabled .unlock-dialog .login-dialog-prompt-entry:focus,
+.google-dock-lock-dialog .login-dialog-prompt-entry:focus {
+    background-color: #222228;
+    border: 2px solid #c8cdfa;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.google-dock-enabled .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.google-dock-lock-dialog .login-dialog-prompt-entry StLabel.hint-text {
+    color: #8f92a6;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .unlock-dialog .login-dialog-message-warning,
+.google-dock-enabled .unlock-dialog .login-dialog-message-hint,
+.google-dock-lock-dialog .login-dialog-message-warning,
+.google-dock-lock-dialog .login-dialog-message-hint {
+    font-family: 'Google Sans', sans-serif;
+    color: #c8cdfa;
+}
+
+/* Lock screen action buttons (Switch User, Cancel, Next/Unlock) */
+.google-dock-enabled .unlock-dialog .login-dialog-button,
+.google-dock-enabled .unlock-dialog .switch-user-button,
+.google-dock-lock-dialog .login-dialog-button,
+.google-dock-lock-dialog .switch-user-button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: 'Google Sans', sans-serif;
+    transition-duration: 180ms;
+}
+
+.google-dock-enabled .unlock-dialog .login-dialog-button:hover,
+.google-dock-enabled .unlock-dialog .login-dialog-button:focus,
+.google-dock-enabled .unlock-dialog .switch-user-button:hover,
+.google-dock-enabled .unlock-dialog .switch-user-button:focus,
+.google-dock-lock-dialog .login-dialog-button:hover,
+.google-dock-lock-dialog .login-dialog-button:focus,
+.google-dock-lock-dialog .switch-user-button:hover,
+.google-dock-lock-dialog .switch-user-button:focus {
+    background-color: #c8cdfa;
+    color: #181822;
+    border-color: transparent;
+}
+
+.google-dock-enabled .unlock-dialog .login-dialog-button:active,
+.google-dock-enabled .unlock-dialog .switch-user-button:active,
+.google-dock-lock-dialog .login-dialog-button:active,
+.google-dock-lock-dialog .switch-user-button:active {
+    background-color: #bcc2f4;
+    color: #181822;
+}
+
+/* Lock screen notifications */
+.google-dock-enabled .unlock-dialog-notifications-container .notification,
+.google-dock-lock-dialog .unlock-dialog-notifications-container .notification {
+    background-color: rgba(26, 26, 26, 0.92);
+    color: #ececf2;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: 'Google Sans', sans-serif;
+}

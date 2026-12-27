@@ -1,0 +1,695 @@
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import { AppMenu } from 'resource:///org/gnome/shell/ui/appMenu.js';
+import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+
+const GRID_COLUMNS = 6;
+const LAUNCHER_ICON_SIZE = 36;
+const LAUNCHER_ICON_PADDING = 6;
+const LAUNCHER_CIRCULAR_SIZE = LAUNCHER_ICON_SIZE + LAUNCHER_ICON_PADDING * 2; // 48px
+
+function isSuperKeySymbol(symbol) {
+    return (
+        symbol === Clutter.KEY_Super_L ||
+        symbol === Clutter.KEY_Super_R ||
+        symbol === Clutter.KEY_Meta_L ||
+        symbol === Clutter.KEY_Meta_R
+    );
+}
+
+export class GoogleAppsPanel {
+    constructor({ settings, isCircularApp, getDockHeight, onOpenChanged, onSuperTap }) {
+        this._settings = settings;
+        this._isCircularApp = isCircularApp;
+        this._getDockHeight = getDockHeight;
+        this._onOpenChanged = onOpenChanged;
+        this._onSuperTap = onSuperTap;
+
+        this._isOpen = false;
+        this._grab = null;
+        this._activeAppMenu = null;
+        this._menuManager = null;
+        this._allApps = [];
+        this._filteredApps = [];
+        this._gridDirty = true;
+        this._superKeyDown = false;
+        this._superComboUsed = false;
+
+        this._buildUI();
+        this._refreshInstalledApps();
+
+        Shell.AppSystem.get_default().connectObject(
+            'installed-changed', () => {
+                this._refreshInstalledApps();
+                this._gridDirty = true;
+                if (this._isOpen)
+                    this._updateFilter();
+            },
+            this
+        );
+    }
+
+    get isOpen() {
+        return this._isOpen;
+    }
+
+    _buildUI() {
+        this._backdrop = new St.Widget({
+            name: 'googleDockAppsBackdrop',
+            style_class: 'google-dock-apps-backdrop',
+            reactive: true,
+            visible: false,
+        });
+
+        this._backdrop.connect('button-press-event', (_actor, event) => {
+            const [stageX, stageY] = event.get_coords();
+            const [panelX, panelY] = this._panel.get_transformed_position();
+            const [panelW, panelH] = this._panel.get_transformed_size();
+
+            const insidePanel =
+                stageX >= panelX && stageX <= panelX + panelW &&
+                stageY >= panelY && stageY <= panelY + panelH;
+
+            if (!insidePanel) {
+                this.close();
+                return Clutter.EVENT_STOP;
+            }
+
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        this._backdrop.connect('captured-event', (_actor, event) => {
+            const eventType = event.type();
+
+            if (eventType === Clutter.EventType.BUTTON_PRESS) {
+                if (this._superKeyDown)
+                    this._superComboUsed = true;
+                return Clutter.EVENT_PROPAGATE;
+            }
+
+            if (eventType === Clutter.EventType.KEY_PRESS) {
+                const symbol = event.get_key_symbol();
+
+                if (isSuperKeySymbol(symbol)) {
+                    this._superKeyDown = true;
+                    this._superComboUsed = false;
+                    return Clutter.EVENT_PROPAGATE;
+                }
+
+                if (this._superKeyDown)
+                    this._superComboUsed = true;
+
+                if (symbol === Clutter.KEY_Escape) {
+                    if (this._activeAppMenu?.isOpen) {
+                        this._activeAppMenu.close(BoxPointer.PopupAnimation.NONE);
+                    } else if (this._searchEntry.get_text().length > 0) {
+                        this._searchEntry.set_text('');
+                    } else {
+                        this.close();
+                    }
+                    return Clutter.EVENT_STOP;
+                }
+            } else if (eventType === Clutter.EventType.KEY_RELEASE) {
+                const symbol = event.get_key_symbol();
+                if (isSuperKeySymbol(symbol)) {
+                    const wasCombo = this._superComboUsed;
+                    this._superKeyDown = false;
+                    this._superComboUsed = false;
+
+                    if (!wasCombo && this._isOpen) {
+                        this._onSuperTap?.();
+                        return Clutter.EVENT_STOP;
+                    }
+                }
+            }
+
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        this._panel = new St.BoxLayout({
+            name: 'googleDockAppsPanel',
+            style_class: 'google-dock-apps-panel',
+            orientation: Clutter.Orientation.VERTICAL,
+            reactive: true,
+        });
+
+        this._menuManager = new PopupMenu.PopupMenuManager(this._panel);
+
+        // Search bar at top
+        const searchIcon = new St.Icon({
+            style_class: 'google-dock-search-icon',
+            icon_name: 'edit-find-symbolic',
+            icon_size: 16,
+        });
+
+        this._clearIcon = new St.Icon({
+            style_class: 'google-dock-search-clear-icon',
+            icon_name: 'edit-clear-symbolic',
+            icon_size: 16,
+        });
+
+        this._searchEntry = new St.Entry({
+            style_class: 'google-dock-search-entry',
+            hint_text: 'Search apps...',
+            can_focus: true,
+            track_hover: true,
+            x_expand: true,
+            primary_icon: searchIcon,
+        });
+
+        this._searchEntry.connect('secondary-icon-clicked', () => {
+            this._searchEntry.set_text('');
+            this._searchEntry.grab_key_focus();
+        });
+
+        this._searchEntry.clutter_text.connect('text-changed', () => {
+            this._closeContextMenu();
+            const hasText = this._searchEntry.get_text().length > 0;
+            this._searchEntry.secondary_icon = hasText ? this._clearIcon : null;
+            this._updateFilter();
+        });
+
+        this._searchEntry.clutter_text.connect('activate', () => {
+            if (this._filteredApps.length > 0) {
+                const app = this._filteredApps[0];
+                this.close();
+                app.activate();
+            }
+        });
+
+        this._panel.add_child(this._searchEntry);
+
+        // Scrollable 6-column app grid
+        this._scrollView = new St.ScrollView({
+            style_class: 'google-dock-apps-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            enable_mouse_scrolling: true,
+            x_expand: true,
+            y_expand: true,
+        });
+
+        this._gridContainer = new St.BoxLayout({
+            style_class: 'google-dock-apps-rows',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+        });
+
+        this._scrollView.set_child(this._gridContainer);
+        this._panel.add_child(this._scrollView);
+
+        this._backdrop.add_child(this._panel);
+        Main.uiGroup.add_child(this._backdrop);
+
+        this.applyTransparency();
+    }
+
+    applyTransparency() {
+        if (!this._panel || !this._settings)
+            return;
+
+        const transparency = this._settings.get_int('dock-transparency');
+        const alpha = Math.max(0, Math.min(1, (100 - transparency) / 100));
+
+        this._panel.set_style(
+            `background-color: rgba(26, 26, 26, ${alpha.toFixed(2)}); ` +
+            `box-shadow: none;`
+        );
+    }
+
+    _refreshInstalledApps() {
+        const appSystem = Shell.AppSystem.get_default();
+        const installed = appSystem.get_installed();
+        const seen = new Set();
+        const apps = [];
+
+        for (const appInfo of installed) {
+            if (!appInfo.should_show())
+                continue;
+
+            const id = appInfo.get_id();
+            if (!id || seen.has(id))
+                continue;
+
+            const app = appSystem.lookup_app(id);
+            if (!app)
+                continue;
+
+            seen.add(id);
+            apps.push(app);
+        }
+
+        apps.sort((a, b) =>
+            a.get_name().localeCompare(b.get_name(), undefined, { sensitivity: 'base' })
+        );
+
+        this._allApps = apps;
+    }
+
+    _matchesApp(app, query) {
+        const name = (app.get_name() ?? '').toLowerCase();
+        if (name.startsWith(query))
+            return 1;
+        if (name.includes(query))
+            return 2;
+
+        const info = app.get_app_info?.();
+        if (info) {
+            const fields = [
+                info.get_display_name?.(),
+                info.get_generic_name?.(),
+                info.get_description?.(),
+                info.get_executable?.(),
+            ];
+            for (const f of fields) {
+                if (f && f.toLowerCase().includes(query))
+                    return 3;
+            }
+
+            const keywords = info.get_keywords?.();
+            if (keywords) {
+                for (const kw of keywords) {
+                    if (kw && kw.toLowerCase().includes(query))
+                        return 3;
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    _updateFilter() {
+        const query = this._searchEntry.get_text().trim().toLowerCase();
+
+        if (!query) {
+            this._filteredApps = this._allApps.slice();
+            this._gridDirty = false;
+        } else {
+            this._gridDirty = true;
+            const scored = [];
+            for (const app of this._allApps) {
+                const rank = this._matchesApp(app, query);
+                if (rank > 0)
+                    scored.push({ app, rank });
+            }
+
+            scored.sort((a, b) => {
+                if (a.rank !== b.rank)
+                    return a.rank - b.rank;
+                return a.app.get_name().localeCompare(
+                    b.app.get_name(),
+                    undefined,
+                    { sensitivity: 'base' }
+                );
+            });
+
+            this._filteredApps = scored.map(entry => entry.app);
+        }
+
+        this._rebuildGrid();
+    }
+
+    _rebuildGrid() {
+        this._gridContainer.destroy_all_children();
+
+        if (this._scrollView.vadjustment)
+            this._scrollView.vadjustment.value = 0;
+
+        if (this._filteredApps.length === 0) {
+            const emptyLabel = new St.Label({
+                style_class: 'google-dock-apps-empty',
+                text: 'No matching apps found',
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+                x_expand: true,
+                y_expand: true,
+            });
+            this._gridContainer.add_child(emptyLabel);
+            return;
+        }
+
+        for (let i = 0; i < this._filteredApps.length; i += GRID_COLUMNS) {
+            const row = new St.BoxLayout({
+                style_class: 'google-dock-apps-row',
+                orientation: Clutter.Orientation.HORIZONTAL,
+                x_expand: true,
+            });
+            row.layout_manager.homogeneous = true;
+
+            const slice = this._filteredApps.slice(i, i + GRID_COLUMNS);
+            for (const app of slice)
+                row.add_child(this._createAppTile(app));
+
+            // Pad partial last row so tiles stay aligned in 6 equal columns
+            for (let pad = slice.length; pad < GRID_COLUMNS; pad++) {
+                row.add_child(new St.Widget({
+                    style_class: 'google-dock-app-tile-spacer',
+                    x_expand: true,
+                }));
+            }
+
+            this._gridContainer.add_child(row);
+        }
+    }
+
+    _createAppTile(app) {
+        const isCircular = Boolean(this._isCircularApp?.(app));
+        const iconSize = isCircular ? LAUNCHER_CIRCULAR_SIZE : LAUNCHER_ICON_SIZE;
+
+        const tile = new St.Button({
+            style_class: 'google-dock-app-tile',
+            can_focus: true,
+            track_hover: true,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.START,
+        });
+
+        const content = new St.BoxLayout({
+            style_class: 'google-dock-app-tile-box',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.START,
+            x_expand: true,
+        });
+
+        const iconActor = app.create_icon_texture(iconSize);
+        if (iconActor) {
+            iconActor.set({
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+        }
+
+        const iconBadge = new St.Bin({
+            style_class: isCircular
+                ? 'google-dock-launcher-circular-icon'
+                : 'google-dock-launcher-icon-circle',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            child: iconActor,
+        });
+        iconBadge.set_pivot_point(0.5, 0.5);
+
+        const label = new St.Label({
+            style_class: 'google-dock-app-tile-label',
+            text: app.get_name(),
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        label.clutter_text.set({
+            ellipsize: Pango.EllipsizeMode.END,
+            line_wrap: false,
+            single_line_mode: true,
+        });
+
+        content.add_child(iconBadge);
+        content.add_child(label);
+        tile.set_child(content);
+
+        tile.connect('button-press-event', (_actor, event) => {
+            const btn = event.get_button();
+            if (btn === 3) {
+                this._openNativeAppMenu(tile, app);
+                return Clutter.EVENT_STOP;
+            }
+
+            this._closeContextMenu();
+
+            if (btn === 1 || btn === 2) {
+                iconBadge.ease({
+                    scale_x: 0.88,
+                    scale_y: 0.88,
+                    duration: 80,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        tile.connect('button-release-event', (_actor, event) => {
+            const btn = event.get_button();
+            if (btn === 3)
+                return Clutter.EVENT_STOP;
+            if (btn === 2) {
+                this.close();
+                app.open_new_window(-1);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        tile.connect('leave-event', () => {
+            if (iconBadge.get_stage()) {
+                iconBadge.ease({
+                    scale_x: 1.0,
+                    scale_y: 1.0,
+                    duration: 160,
+                    mode: Clutter.AnimationMode.EASE_OUT_BACK,
+                });
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        tile.connect('clicked', () => {
+            this.close();
+            app.activate();
+        });
+
+        return tile;
+    }
+
+    _closeContextMenu() {
+        const menu = this._activeAppMenu;
+        if (!menu)
+            return;
+
+        this._activeAppMenu = null;
+        if (menu.isOpen)
+            menu.close(BoxPointer.PopupAnimation.NONE);
+
+        this._menuManager?.removeMenu(menu);
+        menu.setApp(null);
+        menu.destroy();
+    }
+
+    _openNativeAppMenu(tile, app) {
+        this._closeContextMenu();
+        if (!tile || !app || !this._menuManager)
+            return;
+
+        const menu = new AppMenu(tile, St.Side.BOTTOM, {
+            favoritesSection: true,
+            showSingleWindows: true,
+        });
+        menu.setApp(app);
+
+        if (menu.box)
+            menu.box.set_style('background-color: #1a1a1a;');
+
+        Main.uiGroup.add_child(menu.actor);
+        this._menuManager.addMenu(menu);
+        this._activeAppMenu = menu;
+
+        const origFocusApp = Shell.WindowTracker.get_default().focus_app;
+        menu.connect('open-state-changed', (_m, isOpen) => {
+            if (isOpen)
+                return;
+
+            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                if (this._activeAppMenu === menu) {
+                    this._activeAppMenu = null;
+                    this._menuManager?.removeMenu(menu);
+                    menu.setApp(null);
+                    menu.destroy();
+                }
+
+                if (this._isOpen) {
+                    const nextFocus = Shell.WindowTracker.get_default().focus_app;
+                    if (nextFocus && nextFocus !== origFocusApp) {
+                        this.close();
+                    } else if (this._searchEntry?.get_stage()) {
+                        this._searchEntry.grab_key_focus();
+                        global.stage.set_key_focus(this._searchEntry.clutter_text);
+                    }
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+
+        menu.open(BoxPointer.PopupAnimation.FULL);
+    }
+
+    _positionPanel() {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor)
+            return;
+
+        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const dockHeight = this._getDockHeight?.() ?? Math.round(58 * scaleFactor);
+        const topPanelHeight = Main.panel?.height ?? Math.round(32 * scaleFactor);
+        const gapAboveDock = Math.round(12 * scaleFactor);
+        const topMargin = Math.round(20 * scaleFactor);
+
+        const panelWidth = Math.min(
+            Math.round(620 * scaleFactor),
+            Math.floor(monitor.width * 0.92)
+        );
+        const maxPanelHeight = Math.max(
+            Math.round(280 * scaleFactor),
+            monitor.height - dockHeight - topPanelHeight - gapAboveDock - topMargin
+        );
+        const panelHeight = Math.min(Math.round(640 * scaleFactor), maxPanelHeight);
+
+        this._backdrop.set_position(monitor.x, monitor.y);
+        this._backdrop.set_size(monitor.width, monitor.height);
+
+        const panelX = Math.round((monitor.width - panelWidth) / 2);
+        const panelY = monitor.height - dockHeight - gapAboveDock - panelHeight;
+
+        this._panel.set_size(panelWidth, panelHeight);
+        this._panel.set_position(panelX, Math.max(topPanelHeight + Math.round(8 * scaleFactor), panelY));
+    }
+
+    open() {
+        if (this._isOpen)
+            return;
+
+        if (Main.overview.visible)
+            Main.overview.hide();
+
+        this._isOpen = true;
+        this._superKeyDown = false;
+        this._superComboUsed = false;
+
+        if (this._searchEntry.get_text().length > 0) {
+            this._searchEntry.set_text('');
+            this._searchEntry.secondary_icon = null;
+        }
+
+        if (this._gridDirty) {
+            this._updateFilter();
+        } else if (this._scrollView.vadjustment) {
+            this._scrollView.vadjustment.value = 0;
+        }
+
+        this.applyTransparency();
+        this._positionPanel();
+
+        this._backdrop.show();
+        Main.uiGroup.set_child_above_sibling(this._backdrop, null);
+
+        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        this._panel.remove_all_transitions();
+        this._panel.opacity = 0;
+        this._panel.translation_y = Math.round(16 * scaleFactor);
+
+        try {
+            this._grab = Main.pushModal(this._backdrop, {
+                actionMode: Shell.ActionMode.POPUP,
+            });
+        } catch {
+            this._grab = null;
+            this._backdrop.hide();
+            this._isOpen = false;
+            return;
+        }
+
+        this._panel.ease({
+            opacity: 255,
+            translation_y: 0,
+            duration: 180,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+
+        this._searchEntry.grab_key_focus();
+        global.stage.set_key_focus(this._searchEntry.clutter_text);
+
+        this._onOpenChanged?.(true);
+    }
+
+    close({ immediate = false } = {}) {
+        this._closeContextMenu();
+
+        if (!this._isOpen)
+            return;
+
+        this._isOpen = false;
+        this._superKeyDown = false;
+        this._superComboUsed = false;
+
+        if (this._grab) {
+            Main.popModal(this._grab);
+            this._grab = null;
+        }
+
+        this._onOpenChanged?.(false);
+
+        this._panel.remove_all_transitions();
+
+        if (immediate) {
+            this._panel.opacity = 0;
+            this._panel.translation_y = 0;
+            this._backdrop?.hide();
+            return;
+        }
+
+        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        this._panel.ease({
+            opacity: 0,
+            translation_y: Math.round(12 * scaleFactor),
+            duration: 120,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onComplete: () => {
+                if (!this._isOpen && this._backdrop)
+                    this._backdrop.hide();
+            },
+        });
+    }
+
+    toggle() {
+        if (this._isOpen)
+            this.close();
+        else
+            this.open();
+    }
+
+    repositionIfOpen() {
+        if (this._isOpen)
+            this._positionPanel();
+    }
+
+    destroy() {
+        this._closeContextMenu();
+
+        if (this._grab) {
+            Main.popModal(this._grab);
+            this._grab = null;
+        }
+
+        this._isOpen = false;
+
+        Shell.AppSystem.get_default().disconnectObject(this);
+
+        if (this._backdrop) {
+            this._backdrop.destroy();
+            this._backdrop = null;
+            this._panel = null;
+        }
+
+        this._menuManager = null;
+
+        this._allApps = [];
+        this._filteredApps = [];
+        this._settings = null;
+        this._isCircularApp = null;
+        this._getDockHeight = null;
+        this._onOpenChanged = null;
+        this._onSuperTap = null;
+    }
+}

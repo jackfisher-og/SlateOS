@@ -1,0 +1,20 @@
+{
+  "uuid": "google-dock-theme@local",
+  "name": "Google Dock Theme",
+  "description": "Always-visible full-width bottom #1a1a1a dock with solid white circular icon badges, configurable transparency, and adjustable icon gap.",
+  "settings-schema": "org.gnome.shell.extensions.google-dock-theme",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "version": 1
+}
