@@ -31,7 +31,7 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 - **Slate Google Launcher Pill**: Places a custom slate pill button (`google-white-icon.svg`) on the left side of the dock separated by padded `2px` dividers.
 
 ### Apps Panel & Workspaces
-- **Floating Alphabetical Apps Panel**: Clicking the **G** pill or tapping **Super** opens a centered `#1a1a1a` 6-column searchable grid of installed applications styled with **Google Sans**.
+- **Floating Alphabetical Apps Panel**: Clicking the **G** pill or tapping **Super** opens a centered `#1a1a1a` 6-column searchable grid of installed applications styled with **Google Sans**. Typing any `https://` URL in the search bar displays an instant card and opens the URL directly in your default browser on `Enter` or click.
 - **Native Right-Click App Menus**: Right-clicking any app tile in the Apps Panel opens GNOME's native application context menu (pin/unpin, new window, app details, etc.).
 - **Dedicated Workspaces View**: Double-tapping **Super** opens GNOME's Workspaces View against a matching `#1a1a1a` background, while GNOME's built-in App Grid is disabled while the extension is active.
 

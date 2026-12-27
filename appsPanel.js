@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
@@ -21,6 +22,13 @@ function isSuperKeySymbol(symbol) {
         symbol === Clutter.KEY_Meta_L ||
         symbol === Clutter.KEY_Meta_R
     );
+}
+
+function extractHttpsUrl(rawText) {
+    const trimmed = (rawText ?? '').trim();
+    if (!/^https:\/\/\S+$/i.test(trimmed))
+        return null;
+    return `https://${trimmed.slice(8)}`;
 }
 
 export class GoogleAppsPanel {
@@ -156,7 +164,7 @@ export class GoogleAppsPanel {
 
         this._searchEntry = new St.Entry({
             style_class: 'google-dock-search-entry',
-            hint_text: 'Search apps...',
+            hint_text: 'Search apps or enter https:// URL...',
             can_focus: true,
             track_hover: true,
             x_expand: true,
@@ -176,6 +184,12 @@ export class GoogleAppsPanel {
         });
 
         this._searchEntry.clutter_text.connect('activate', () => {
+            const url = extractHttpsUrl(this._searchEntry.get_text());
+            if (url) {
+                this._openUrlInDefaultBrowser(url);
+                return;
+            }
+
             if (this._filteredApps.length > 0) {
                 const app = this._filteredApps[0];
                 this.close();
@@ -316,13 +330,99 @@ export class GoogleAppsPanel {
         this._rebuildGrid();
     }
 
+    _openUrlInDefaultBrowser(url) {
+        this.close();
+        try {
+            Gio.AppInfo.launch_default_for_uri(url, null);
+        } catch (e) {
+            console.error(`[GoogleDockTheme] Failed to open URL ${url}: ${e.message}`);
+        }
+    }
+
+    _createUrlActionCard(url) {
+        const btn = new St.Button({
+            style_class: 'google-dock-apps-url-card',
+            can_focus: true,
+            track_hover: true,
+            x_expand: true,
+        });
+
+        const hbox = new St.BoxLayout({
+            style_class: 'google-dock-apps-url-box',
+            orientation: Clutter.Orientation.HORIZONTAL,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        const iconBadge = new St.Bin({
+            style_class: 'google-dock-apps-url-icon-badge',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            child: new St.Icon({
+                gicon: Gio.ThemedIcon.new_from_names([
+                    'web-browser-symbolic',
+                    'globe-symbolic',
+                    'network-workgroup-symbolic',
+                ]),
+                icon_size: 20,
+                style_class: 'google-dock-apps-url-icon',
+            }),
+        });
+
+        const textCol = new St.BoxLayout({
+            style_class: 'google-dock-apps-url-text',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        textCol.add_child(new St.Label({
+            style_class: 'google-dock-apps-url-title',
+            text: 'Open URL in Default Browser',
+            x_align: Clutter.ActorAlign.START,
+        }));
+
+        const urlLabel = new St.Label({
+            style_class: 'google-dock-apps-url-subtitle',
+            text: url,
+            x_align: Clutter.ActorAlign.START,
+        });
+        urlLabel.clutter_text.set({
+            ellipsize: Pango.EllipsizeMode.END,
+            line_wrap: false,
+            single_line_mode: true,
+        });
+        textCol.add_child(urlLabel);
+
+        const enterHint = new St.Label({
+            style_class: 'google-dock-apps-url-hint',
+            text: 'Enter ↵',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        hbox.add_child(iconBadge);
+        hbox.add_child(textCol);
+        hbox.add_child(enterHint);
+        btn.set_child(hbox);
+
+        btn.connect('clicked', () => this._openUrlInDefaultBrowser(url));
+        return btn;
+    }
+
     _rebuildGrid() {
         this._gridContainer.destroy_all_children();
 
         if (this._scrollView.vadjustment)
             this._scrollView.vadjustment.value = 0;
 
+        const url = extractHttpsUrl(this._searchEntry.get_text());
+        if (url)
+            this._gridContainer.add_child(this._createUrlActionCard(url));
+
         if (this._filteredApps.length === 0) {
+            if (url)
+                return;
+
             const emptyLabel = new St.Label({
                 style_class: 'google-dock-apps-empty',
                 text: 'No matching apps found',

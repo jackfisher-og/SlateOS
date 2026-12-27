@@ -380,7 +380,9 @@ function buildDynamicAccentCss(palette) {
 .google-dock-filesearch-calc-value,
 .google-dock-taskmgr-section,
 .google-dock-taskmgr-row-icon,
-.google-dock-clipboard-pin-btn.pinned {
+.google-dock-clipboard-pin-btn.pinned,
+.google-dock-apps-url-icon,
+.google-dock-apps-url-subtitle {
     color: ${hex};
 }
 
@@ -390,15 +392,23 @@ function buildDynamicAccentCss(palette) {
     border-color: ${soft28};
 }
 
-.google-dock-filesearch-calc-card {
+.google-dock-filesearch-calc-card,
+.google-dock-apps-url-card {
     background-color: ${soft14};
     border-color: ${soft28};
+}
+
+.google-dock-apps-url-card:hover,
+.google-dock-apps-url-card:focus {
+    background-color: ${soft24};
+    border-color: ${soft55};
 }
 
 .google-dock-filesearch-calc-copy:hover,
 .google-dock-filesearch-reveal-btn:hover,
 .google-dock-taskmgr-tab.active,
-.google-dock-clipboard-copy-badge {
+.google-dock-clipboard-copy-badge,
+.google-dock-apps-url-hint {
     background-color: ${hex};
     color: ${inkHex};
 }
