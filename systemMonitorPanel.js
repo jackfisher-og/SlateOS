@@ -10,7 +10,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 const POLL_INTERVAL_MS = 1500;
 const INITIAL_CPU_SAMPLE_MS = 250;
 
-const ACCENT_NORMAL = '#c8cdfa';
+const ACCENT_DEFAULT = '#c8cdfa';
 const ACCENT_WARN = '#f6c967';
 const ACCENT_HIGH = '#f28b82';
 
@@ -54,12 +54,12 @@ function clampPct(value) {
     return Math.max(0, Math.min(100, Math.round(value)));
 }
 
-function accentForPercent(pct) {
+function accentForPercent(pct, normalAccent = ACCENT_DEFAULT) {
     if (pct >= 90)
         return ACCENT_HIGH;
     if (pct >= 75)
         return ACCENT_WARN;
-    return ACCENT_NORMAL;
+    return normalAccent || ACCENT_DEFAULT;
 }
 
 function shortenModelName(name) {
@@ -94,9 +94,18 @@ export class SystemMonitorPanel {
         this._lastNvidiaData = null;
 
         this._cards = {};
+        this._accentColor = ACCENT_DEFAULT;
 
         this._probeStaticHardwareInfo();
         this._buildUI();
+    }
+
+    setAccentColor(hex) {
+        if (!hex)
+            return;
+        this._accentColor = hex;
+        if (this._isOpen)
+            this._refreshAll();
     }
 
     get isOpen() {
@@ -536,7 +545,7 @@ export class SystemMonitorPanel {
             card.fill.set_style('background-color: #464756;');
         } else {
             const clamped = clampPct(pct);
-            const accent = accentForPercent(clamped);
+            const accent = accentForPercent(clamped, this._accentColor);
             card.hasPct = true;
             card.pct = clamped;
             card.pctLabel.text = `${clamped}%`;

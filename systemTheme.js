@@ -126,7 +126,10 @@ terminal-screen {
 }
 ${FONT_BLOCK_END}`;
 
-const GTK4_THEME_CSS = `${COLOR_BLOCK_START}
+function buildGtk4ThemeCss(palette) {
+    const accent = palette?.hex || '#c8cdfa';
+    const ink = palette?.inkHex || '#181822';
+    return `${COLOR_BLOCK_START}
 /* Legacy Libadwaita <= 1.5 & GTK4 named colors */
 @define-color window_bg_color #1a1a1a;
 @define-color window_fg_color #f2f2f2;
@@ -158,6 +161,9 @@ const GTK4_THEME_CSS = `${COLOR_BLOCK_START}
 @define-color thumbnail_bg_color #141414;
 @define-color thumbnail_fg_color #f2f2f2;
 @define-color shade_color rgba(0, 0, 0, 0.45);
+@define-color accent_bg_color ${accent};
+@define-color accent_fg_color ${ink};
+@define-color accent_color ${accent};
 
 /* Libadwaita 1.6+ CSS custom properties (scoped to window/popover/dialog to win cascade) */
 window,
@@ -194,10 +200,17 @@ dialog,
     --thumbnail-bg-color: #141414;
     --thumbnail-fg-color: #f2f2f2;
     --shade-color: rgba(0, 0, 0, 0.45);
+    --accent-bg-color: ${accent};
+    --accent-fg-color: ${ink};
+    --accent-color: ${accent};
 }
 ${COLOR_BLOCK_END}`;
+}
 
-const GTK3_THEME_CSS = `${COLOR_BLOCK_START}
+function buildGtk3ThemeCss(palette) {
+    const accent = palette?.hex || '#c8cdfa';
+    const ink = palette?.inkHex || '#181822';
+    return `${COLOR_BLOCK_START}
 @define-color theme_bg_color #1a1a1a;
 @define-color theme_fg_color #f2f2f2;
 @define-color theme_base_color #161616;
@@ -205,6 +218,8 @@ const GTK3_THEME_CSS = `${COLOR_BLOCK_START}
 @define-color theme_unfocused_bg_color #1a1a1a;
 @define-color theme_unfocused_base_color #161616;
 @define-color theme_unfocused_fg_color #c0c0c0;
+@define-color theme_selected_bg_color ${accent};
+@define-color theme_selected_fg_color ${ink};
 @define-color headerbar_bg_color #141414;
 @define-color headerbar_fg_color #f2f2f2;
 @define-color sidebar_bg_color #131313;
@@ -240,6 +255,7 @@ menu,
     color: #f2f2f2;
 }
 ${COLOR_BLOCK_END}`;
+}
 
 function stripManagedBlock(text, startMarker, endMarker) {
     const startIdx = text.indexOf(startMarker);
@@ -279,6 +295,7 @@ export class SystemThemeManager {
         this._extensionPath = extensionPath;
         this._applied = false;
         this._fontsInstalled = false;
+        this._accentPalette = { hex: '#c8cdfa', inkHex: '#181822' };
         this._prevColorScheme = null;
         this._prevFonts = null;
         this._interfaceSettings = null;
@@ -621,6 +638,16 @@ export class SystemThemeManager {
         this._writeFileText(filePath, cleaned);
     }
 
+    setAccentPalette(palette) {
+        if (!palette?.hex)
+            return;
+        this._accentPalette = palette;
+        if (this._applied) {
+            this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette));
+            this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk3ThemeCss(this._accentPalette));
+        }
+    }
+
     apply() {
         if (this._applied)
             return;
@@ -637,8 +664,8 @@ export class SystemThemeManager {
             console.error(`[GoogleDockTheme] Failed to set color-scheme: ${e.message}`);
         }
 
-        this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, GTK4_THEME_CSS);
-        this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, GTK3_THEME_CSS);
+        this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette));
+        this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk3ThemeCss(this._accentPalette));
     }
 
     restore() {

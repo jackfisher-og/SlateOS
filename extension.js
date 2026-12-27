@@ -14,13 +14,16 @@ import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
+import { AccentThemeManager } from './accentTheme.js';
 import { GoogleAppsPanel } from './appsPanel.js';
+import { ClipboardHistoryPanel } from './clipboardPanel.js';
 import { FileSearchPanel } from './fileSearchPanel.js';
 import { LockScreenManager } from './lockScreen.js';
 import { PhoneMirrorManager } from './phoneMirror.js';
 import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
+import { DockWindowPreviewPopup } from './windowPreviewPopup.js';
 
 const ICON_SIZE = 28;
 const ICON_PADDING = 5;
@@ -188,10 +191,11 @@ function isPixbufCircular(pixbuf) {
 
 const GoogleDockDash = GObject.registerClass(
 class GoogleDockDash extends Dash.Dash {
-    _init(settings, extensionPath, onLayoutChanged) {
+    _init(settings, extensionPath, onLayoutChanged, previewCallbacks = null) {
         this._settings = settings;
         this._extensionPath = extensionPath;
         this._onLayoutChanged = onLayoutChanged;
+        this._previewCallbacks = previewCallbacks;
 
         super._init();
 
@@ -931,6 +935,28 @@ class GoogleDockDash extends Dash.Dash {
         });
     }
 
+    _attachWindowPreviewHover(item, appIcon) {
+        if (!item || !appIcon || appIcon._googleDockPreviewWired)
+            return;
+
+        appIcon._googleDockPreviewWired = true;
+
+        appIcon.connect('enter-event', () => {
+            this._previewCallbacks?.onEnter?.(appIcon.app, item);
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        appIcon.connect('leave-event', () => {
+            this._previewCallbacks?.onLeave?.(item);
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        appIcon.connect('button-press-event', () => {
+            this._previewCallbacks?.onInteract?.();
+            return Clutter.EVENT_PROPAGATE;
+        });
+    }
+
     _styleDashItem(item) {
         if (!item)
             return;
@@ -957,6 +983,7 @@ class GoogleDockDash extends Dash.Dash {
         const isCircular = this._isCircularApp(appIcon.app);
         this._styleBaseIcon(appIcon.icon, { isShowApps: false, isCircular });
         this._attachClickSpring(appIcon, () => appIcon.icon);
+        this._attachWindowPreviewHover(item, appIcon);
 
         if (appIcon._dot) {
             appIcon._dot.hide();
@@ -1390,6 +1417,7 @@ export default class GoogleDockThemeExtension extends Extension {
         this._lastSysMonToggleUs = 0;
         this._lastFileSearchToggleUs = 0;
         this._lastTaskMgrToggleUs = 0;
+        this._lastClipboardToggleUs = 0;
         this._syncingShowApps = false;
         this._settingsSignalIds = [];
 
@@ -1401,10 +1429,22 @@ export default class GoogleDockThemeExtension extends Extension {
             y_align: Clutter.ActorAlign.END,
         });
 
+        this._windowPreview = new DockWindowPreviewPopup({
+            settings: this._settings,
+        });
+
         this._dash = new GoogleDockDash(
             this._settings,
             this.path,
-            () => this._scheduleReposition()
+            () => this._scheduleReposition(),
+            {
+                onEnter: (app, item) => {
+                    if (!this._isAnyPanelOpen() && !Main.overview.visible)
+                        this._windowPreview?.onIconEnter(app, item);
+                },
+                onLeave: item => this._windowPreview?.onIconLeave(item),
+                onInteract: () => this._windowPreview?.hideImmediate(),
+            }
         );
         this._container.set_child(this._dash);
 
@@ -1415,6 +1455,7 @@ export default class GoogleDockThemeExtension extends Extension {
 
         Main.uiGroup?.add_style_class_name('google-dock-enabled');
         Main.panel?.add_style_class_name('google-dock-transparent-panel');
+        this._syncTopBarPills();
         this._lockScreen = new LockScreenManager();
         this._lockScreen.enable();
         this._watchMaximizedWindows();
@@ -1451,7 +1492,9 @@ export default class GoogleDockThemeExtension extends Extension {
             },
             onOpenChanged: isOpen => {
                 this._syncShowAppsChecked(isOpen);
-                if (!isOpen)
+                if (isOpen)
+                    this._windowPreview?.hideImmediate();
+                else
                     this._lastSuperOpenUs = 0;
             },
             onSuperTap: () => this._handleSuperTap(),
@@ -1475,22 +1518,44 @@ export default class GoogleDockThemeExtension extends Extension {
             onToggleShortcut: () => this._toggleTaskManager(),
         });
 
-        // Wire our dock's Show Apps button, Super key, Super+C, Super+Alt+Space, and Super+T
+        // Centered Clipboard History panel (Super + Alt + V)
+        this._clipboardPanel = new ClipboardHistoryPanel({
+            settings: this._settings,
+            onToggleShortcut: () => this._toggleClipboardPanel(),
+        });
+        this._clipboardPanel.setTrackingEnabled(
+            this._settings.get_boolean('enable-clipboard-history')
+        );
+
+        // Dynamic Material You Accent Engine (wallpaper-extracted or preset)
+        this._accentTheme = new AccentThemeManager({
+            settings: this._settings,
+            onPaletteChanged: palette => {
+                this._systemTheme?.setAccentPalette(palette);
+                this._sysMonPanel?.setAccentColor(palette?.hex);
+            },
+        });
+        this._accentTheme.enable();
+
+        // Wire our dock's Show Apps button, Super key, and global utility shortcuts
         this._connectShowApps();
         this._disableNativeAppGrid();
         this._interceptSuperKey();
         this._bindSystemMonitorShortcut();
         this._bindFileSearchShortcut();
         this._bindTaskManagerShortcut();
+        this._bindClipboardShortcut();
 
         // Keep dock sized and centered on monitor / scale / allocation changes
         Main.layoutManager.connectObject(
             'monitors-changed', () => {
                 this._updateGeometry();
+                this._windowPreview?.hideImmediate();
                 this._appsPanel?.repositionIfOpen();
                 this._sysMonPanel?.repositionIfOpen();
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
+                this._clipboardPanel?.repositionIfOpen();
             },
             'startup-complete', () => this._updateGeometry(),
             this
@@ -1502,10 +1567,12 @@ export default class GoogleDockThemeExtension extends Extension {
                 this._dash.applyIconGap();
                 this._dash._styleAllItems();
                 this._updateGeometry();
+                this._windowPreview?.hideImmediate();
                 this._appsPanel?.repositionIfOpen();
                 this._sysMonPanel?.repositionIfOpen();
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
+                this._clipboardPanel?.repositionIfOpen();
             },
             this
         );
@@ -1520,23 +1587,48 @@ export default class GoogleDockThemeExtension extends Extension {
             this._settings.connect('changed::dock-mode', () => {
                 this._dash.applyDockMode();
                 this._updateGeometry();
+                this._windowPreview?.hideImmediate();
                 this._appsPanel?.repositionIfOpen();
                 this._sysMonPanel?.repositionIfOpen();
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
+                this._clipboardPanel?.repositionIfOpen();
             }),
             this._settings.connect('changed::dock-transparency', () => {
                 this._dash.applyTransparency();
+                this._windowPreview?.applyTransparency();
                 this._appsPanel?.applyTransparency();
                 this._sysMonPanel?.applyTransparency();
                 this._fileSearchPanel?.applyTransparency();
                 this._taskMgrPanel?.applyTransparency();
+                this._clipboardPanel?.applyTransparency();
             }),
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
             }),
             this._settings.connect('changed::override-system-theme', () => {
                 this._syncSystemTheme();
+            }),
+            this._settings.connect('changed::accent-mode', () => {
+                this._accentTheme?.refresh();
+            }),
+            this._settings.connect('changed::topbar-pills', () => {
+                this._syncTopBarPills();
+            }),
+            this._settings.connect('changed::enable-window-previews', () => {
+                this._windowPreview?.setEnabled(
+                    this._settings.get_boolean('enable-window-previews')
+                );
+            }),
+            this._settings.connect('changed::enable-clipboard-history', () => {
+                this._clipboardPanel?.setTrackingEnabled(
+                    this._settings.get_boolean('enable-clipboard-history')
+                );
+            }),
+            this._settings.connect('changed::enable-inline-calculator', () => {
+                this._fileSearchPanel?.setCalculatorEnabled(
+                    this._settings.get_boolean('enable-inline-calculator')
+                );
             })
         );
 
@@ -1550,6 +1642,25 @@ export default class GoogleDockThemeExtension extends Extension {
         this._onSessionModeUpdated();
     }
 
+    _isAnyPanelOpen() {
+        return Boolean(
+            this._appsPanel?.isOpen ||
+            this._sysMonPanel?.isOpen ||
+            this._fileSearchPanel?.isOpen ||
+            this._taskMgrPanel?.isOpen ||
+            this._clipboardPanel?.isOpen
+        );
+    }
+
+    _syncTopBarPills() {
+        if (!Main.panel || !this._settings)
+            return;
+        if (this._settings.get_boolean('topbar-pills'))
+            Main.panel.add_style_class_name('google-dock-topbar-pills');
+        else
+            Main.panel.remove_style_class_name('google-dock-topbar-pills');
+    }
+
     _isLockScreenMode() {
         return Boolean(
             Main.sessionMode.isLocked ||
@@ -1559,10 +1670,12 @@ export default class GoogleDockThemeExtension extends Extension {
 
     _onSessionModeUpdated() {
         if (this._isLockScreenMode()) {
+            this._windowPreview?.hideImmediate();
             this._appsPanel?.close({ immediate: true });
             this._sysMonPanel?.close({ immediate: true });
             this._fileSearchPanel?.close({ immediate: true });
             this._taskMgrPanel?.close({ immediate: true });
+            this._clipboardPanel?.close({ immediate: true });
             if (this._container)
                 this._container.visible = false;
             Main.panel?.remove_style_class_name('google-dock-panel-maximized');
@@ -1863,6 +1976,7 @@ export default class GoogleDockThemeExtension extends Extension {
 
         Main.overview.connectObject(
             'showing', () => {
+                this._windowPreview?.hideImmediate();
                 if (this._appsPanel?.isOpen)
                     this._appsPanel.close();
                 if (this._sysMonPanel?.isOpen)
@@ -1871,6 +1985,8 @@ export default class GoogleDockThemeExtension extends Extension {
                     this._fileSearchPanel.close({ immediate: true });
                 if (this._taskMgrPanel?.isOpen)
                     this._taskMgrPanel.close({ immediate: true });
+                if (this._clipboardPanel?.isOpen)
+                    this._clipboardPanel.close({ immediate: true });
                 this._schedulePanelBgUpdate();
             },
             'hiding', () => this._schedulePanelBgUpdate(),
@@ -2014,12 +2130,15 @@ export default class GoogleDockThemeExtension extends Extension {
             return;
         }
 
+        this._windowPreview?.hideImmediate();
         if (this._appsPanel?.isOpen)
             this._appsPanel.close({ immediate: true });
         if (this._fileSearchPanel?.isOpen)
             this._fileSearchPanel.close({ immediate: true });
         if (this._taskMgrPanel?.isOpen)
             this._taskMgrPanel.close({ immediate: true });
+        if (this._clipboardPanel?.isOpen)
+            this._clipboardPanel.close({ immediate: true });
 
         this._sysMonPanel.open();
     }
@@ -2056,12 +2175,15 @@ export default class GoogleDockThemeExtension extends Extension {
             return;
         }
 
+        this._windowPreview?.hideImmediate();
         if (this._appsPanel?.isOpen)
             this._appsPanel.close({ immediate: true });
         if (this._sysMonPanel?.isOpen)
             this._sysMonPanel.close({ immediate: true });
         if (this._taskMgrPanel?.isOpen)
             this._taskMgrPanel.close({ immediate: true });
+        if (this._clipboardPanel?.isOpen)
+            this._clipboardPanel.close({ immediate: true });
 
         this._fileSearchPanel.open();
     }
@@ -2098,14 +2220,62 @@ export default class GoogleDockThemeExtension extends Extension {
             return;
         }
 
+        this._windowPreview?.hideImmediate();
         if (this._appsPanel?.isOpen)
             this._appsPanel.close({ immediate: true });
         if (this._sysMonPanel?.isOpen)
             this._sysMonPanel.close({ immediate: true });
         if (this._fileSearchPanel?.isOpen)
             this._fileSearchPanel.close({ immediate: true });
+        if (this._clipboardPanel?.isOpen)
+            this._clipboardPanel.close({ immediate: true });
 
         this._taskMgrPanel.open();
+    }
+
+    _bindClipboardShortcut() {
+        Main.wm.addKeybinding(
+            'toggle-clipboard-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+            () => this._toggleClipboardPanel()
+        );
+    }
+
+    _unbindClipboardShortcut() {
+        try {
+            Main.wm.removeKeybinding('toggle-clipboard-shortcut');
+        } catch {
+            // Keybinding already removed
+        }
+    }
+
+    _toggleClipboardPanel() {
+        if (this._isLockScreenMode() || !this._clipboardPanel)
+            return;
+
+        const nowUs = GLib.get_monotonic_time();
+        if (this._lastClipboardToggleUs > 0 && (nowUs - this._lastClipboardToggleUs) < SUPER_DEDUP_US)
+            return;
+        this._lastClipboardToggleUs = nowUs;
+
+        if (this._clipboardPanel.isOpen) {
+            this._clipboardPanel.close();
+            return;
+        }
+
+        this._windowPreview?.hideImmediate();
+        if (this._appsPanel?.isOpen)
+            this._appsPanel.close({ immediate: true });
+        if (this._sysMonPanel?.isOpen)
+            this._sysMonPanel.close({ immediate: true });
+        if (this._fileSearchPanel?.isOpen)
+            this._fileSearchPanel.close({ immediate: true });
+        if (this._taskMgrPanel?.isOpen)
+            this._taskMgrPanel.close({ immediate: true });
+
+        this._clipboardPanel.open();
     }
 
     _handleSuperTap() {
@@ -2116,6 +2286,14 @@ export default class GoogleDockThemeExtension extends Extension {
         if (this._lastSuperEventUs > 0 && (nowUs - this._lastSuperEventUs) < SUPER_DEDUP_US)
             return;
         this._lastSuperEventUs = nowUs;
+
+        this._windowPreview?.hideImmediate();
+
+        if (this._clipboardPanel?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._clipboardPanel.close();
+            return;
+        }
 
         if (this._taskMgrPanel?.isOpen) {
             this._lastSuperOpenUs = 0;
@@ -2282,11 +2460,22 @@ export default class GoogleDockThemeExtension extends Extension {
         this._dateMenuOrigParent = null;
         this._dateMenuOrigIndex = 0;
 
+        this._unbindClipboardShortcut();
         this._unbindTaskManagerShortcut();
         this._unbindFileSearchShortcut();
         this._unbindSystemMonitorShortcut();
         this._restoreSuperKey();
         this._restoreNativeAppGrid();
+
+        if (this._accentTheme) {
+            this._accentTheme.disable();
+            this._accentTheme = null;
+        }
+
+        if (this._clipboardPanel) {
+            this._clipboardPanel.destroy();
+            this._clipboardPanel = null;
+        }
 
         if (this._taskMgrPanel) {
             this._taskMgrPanel.destroy();
@@ -2308,6 +2497,11 @@ export default class GoogleDockThemeExtension extends Extension {
             this._appsPanel = null;
         }
 
+        if (this._windowPreview) {
+            this._windowPreview.destroy();
+            this._windowPreview = null;
+        }
+
         if (this._lockScreen) {
             this._lockScreen.disable();
             this._lockScreen = null;
@@ -2324,6 +2518,7 @@ export default class GoogleDockThemeExtension extends Extension {
         this._restoreOverviewBackgroundStyle();
         this._restoreDateMenuStyle();
         this._restoreQuickSettingsStyle();
+        Main.panel?.remove_style_class_name('google-dock-topbar-pills');
         Main.panel?.remove_style_class_name('google-dock-panel-maximized');
         Main.panel?.remove_style_class_name('google-dock-transparent-panel');
 

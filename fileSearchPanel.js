@@ -11,6 +11,343 @@ const SEARCH_DEBOUNCE_MS = 140;
 const MAX_RAW_CANDIDATES = 140;
 const MAX_DISPLAY_RESULTS = 30;
 
+const LINEAR_UNITS = {
+    // Length (meters)
+    mm: { group: 'length', factor: 0.001, label: 'mm' },
+    millimeter: { group: 'length', factor: 0.001, label: 'mm' },
+    millimeters: { group: 'length', factor: 0.001, label: 'mm' },
+    cm: { group: 'length', factor: 0.01, label: 'cm' },
+    centimeter: { group: 'length', factor: 0.01, label: 'cm' },
+    centimeters: { group: 'length', factor: 0.01, label: 'cm' },
+    m: { group: 'length', factor: 1, label: 'm' },
+    meter: { group: 'length', factor: 1, label: 'm' },
+    meters: { group: 'length', factor: 1, label: 'm' },
+    metre: { group: 'length', factor: 1, label: 'm' },
+    metres: { group: 'length', factor: 1, label: 'm' },
+    km: { group: 'length', factor: 1000, label: 'km' },
+    kilometer: { group: 'length', factor: 1000, label: 'km' },
+    kilometers: { group: 'length', factor: 1000, label: 'km' },
+    in: { group: 'length', factor: 0.0254, label: 'in' },
+    inch: { group: 'length', factor: 0.0254, label: 'in' },
+    inches: { group: 'length', factor: 0.0254, label: 'in' },
+    ft: { group: 'length', factor: 0.3048, label: 'ft' },
+    foot: { group: 'length', factor: 0.3048, label: 'ft' },
+    feet: { group: 'length', factor: 0.3048, label: 'ft' },
+    yd: { group: 'length', factor: 0.9144, label: 'yd' },
+    yard: { group: 'length', factor: 0.9144, label: 'yd' },
+    yards: { group: 'length', factor: 0.9144, label: 'yd' },
+    mi: { group: 'length', factor: 1609.344, label: 'mi' },
+    mile: { group: 'length', factor: 1609.344, label: 'mi' },
+    miles: { group: 'length', factor: 1609.344, label: 'mi' },
+    // Mass (grams)
+    mg: { group: 'mass', factor: 0.001, label: 'mg' },
+    g: { group: 'mass', factor: 1, label: 'g' },
+    gram: { group: 'mass', factor: 1, label: 'g' },
+    grams: { group: 'mass', factor: 1, label: 'g' },
+    kg: { group: 'mass', factor: 1000, label: 'kg' },
+    kilogram: { group: 'mass', factor: 1000, label: 'kg' },
+    kilograms: { group: 'mass', factor: 1000, label: 'kg' },
+    oz: { group: 'mass', factor: 28.349523125, label: 'oz' },
+    ounce: { group: 'mass', factor: 28.349523125, label: 'oz' },
+    ounces: { group: 'mass', factor: 28.349523125, label: 'oz' },
+    lb: { group: 'mass', factor: 453.59237, label: 'lb' },
+    lbs: { group: 'mass', factor: 453.59237, label: 'lb' },
+    pound: { group: 'mass', factor: 453.59237, label: 'lb' },
+    pounds: { group: 'mass', factor: 453.59237, label: 'lb' },
+    st: { group: 'mass', factor: 6350.29318, label: 'st' },
+    stone: { group: 'mass', factor: 6350.29318, label: 'st' },
+    // Volume (liters)
+    ml: { group: 'volume', factor: 0.001, label: 'mL' },
+    l: { group: 'volume', factor: 1, label: 'L' },
+    liter: { group: 'volume', factor: 1, label: 'L' },
+    liters: { group: 'volume', factor: 1, label: 'L' },
+    litre: { group: 'volume', factor: 1, label: 'L' },
+    litres: { group: 'volume', factor: 1, label: 'L' },
+    floz: { group: 'volume', factor: 0.0295735296, label: 'fl oz' },
+    cup: { group: 'volume', factor: 0.2365882365, label: 'cups' },
+    cups: { group: 'volume', factor: 0.2365882365, label: 'cups' },
+    pt: { group: 'volume', factor: 0.473176473, label: 'pt' },
+    pint: { group: 'volume', factor: 0.473176473, label: 'pt' },
+    gal: { group: 'volume', factor: 3.785411784, label: 'gal' },
+    gallon: { group: 'volume', factor: 3.785411784, label: 'gal' },
+    gallons: { group: 'volume', factor: 3.785411784, label: 'gal' },
+    // Data (bytes, decimal)
+    b: { group: 'data', factor: 1, label: 'B' },
+    kb: { group: 'data', factor: 1e3, label: 'KB' },
+    mb: { group: 'data', factor: 1e6, label: 'MB' },
+    gb: { group: 'data', factor: 1e9, label: 'GB' },
+    tb: { group: 'data', factor: 1e12, label: 'TB' },
+    kib: { group: 'data', factor: 1024, label: 'KiB' },
+    mib: { group: 'data', factor: 1024 ** 2, label: 'MiB' },
+    gib: { group: 'data', factor: 1024 ** 3, label: 'GiB' },
+    tib: { group: 'data', factor: 1024 ** 4, label: 'TiB' },
+    // Speed (m/s)
+    mps: { group: 'speed', factor: 1, label: 'm/s' },
+    kmh: { group: 'speed', factor: 1 / 3.6, label: 'km/h' },
+    kph: { group: 'speed', factor: 1 / 3.6, label: 'km/h' },
+    mph: { group: 'speed', factor: 0.44704, label: 'mph' },
+    knots: { group: 'speed', factor: 0.514444, label: 'kn' },
+    kn: { group: 'speed', factor: 0.514444, label: 'kn' },
+};
+
+const TEMP_UNIT_ALIASES = {
+    c: 'C', celsius: 'C', degc: 'C',
+    f: 'F', fahrenheit: 'F', degf: 'F',
+    k: 'K', kelvin: 'K',
+};
+
+function formatComputedNumber(num) {
+    if (!Number.isFinite(num))
+        return null;
+    const rounded = Math.abs(num) < 1e-12 ? 0 : num;
+    if (Number.isInteger(rounded) && Math.abs(rounded) < 1e15)
+        return rounded.toLocaleString('en-US');
+    const str = Number(rounded.toPrecision(10)).toString();
+    return str;
+}
+
+function tryUnitConversion(raw) {
+    const m = raw.trim().match(/^(-?\d+(?:\.\d+)?)\s*°?\s*([a-zA-Z/]+)\s+(?:to|in|as|=)\s+°?\s*([a-zA-Z/]+)$/i);
+    if (!m)
+        return null;
+
+    const inputVal = parseFloat(m[1]);
+    if (!Number.isFinite(inputVal))
+        return null;
+
+    const uFrom = m[2].toLowerCase().replace('/', '');
+    const uTo = m[3].toLowerCase().replace('/', '');
+
+    const tFrom = TEMP_UNIT_ALIASES[uFrom];
+    const tTo = TEMP_UNIT_ALIASES[uTo];
+    if (tFrom && tTo) {
+        let celsius = inputVal;
+        if (tFrom === 'F')
+            celsius = (inputVal - 32) * (5 / 9);
+        else if (tFrom === 'K')
+            celsius = inputVal - 273.15;
+
+        let out = celsius;
+        if (tTo === 'F')
+            out = celsius * (9 / 5) + 32;
+        else if (tTo === 'K')
+            out = celsius + 273.15;
+
+        const formatted = formatComputedNumber(Math.round(out * 100) / 100);
+        if (!formatted)
+            return null;
+        const degFrom = tFrom === 'K' ? 'K' : `°${tFrom}`;
+        const degTo = tTo === 'K' ? 'K' : `°${tTo}`;
+        return {
+            expression: `${inputVal}${degFrom} → ${degTo}`,
+            answer: `${formatted}${degTo}`,
+            copyText: `${formatted}${degTo}`,
+            category: 'Unit Conversion',
+        };
+    }
+
+    const fromDef = LINEAR_UNITS[uFrom];
+    const toDef = LINEAR_UNITS[uTo];
+    if (fromDef && toDef && fromDef.group === toDef.group) {
+        const result = (inputVal * fromDef.factor) / toDef.factor;
+        const formatted = formatComputedNumber(Math.round(result * 10000) / 10000);
+        if (!formatted)
+            return null;
+        return {
+            expression: `${inputVal} ${fromDef.label} → ${toDef.label}`,
+            answer: `${formatted} ${toDef.label}`,
+            copyText: `${formatted} ${toDef.label}`,
+            category: 'Unit Conversion',
+        };
+    }
+
+    return null;
+}
+
+function evalSafeArithmetic(expr) {
+    // Handle "X% of Y"
+    const pctMatch = expr.trim().match(/^(-?\d+(?:\.\d+)?)\s*%\s+of\s+(-?\d+(?:\.\d+)?)$/i);
+    if (pctMatch) {
+        const p = parseFloat(pctMatch[1]);
+        const base = parseFloat(pctMatch[2]);
+        const val = (p / 100) * base;
+        const formatted = formatComputedNumber(val);
+        return formatted
+            ? { expression: `${p}% of ${base}`, answer: formatted, copyText: String(val), category: 'Calculator' }
+            : null;
+    }
+
+    const normalized = expr.trim()
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-');
+
+    // Require at least one operator or function so plain numbers like "2026" don't trigger calculator
+    if (!/[+\-*/^%()]|\bsqrt\b/i.test(normalized))
+        return null;
+    if (/^[+-]?\d+(?:\.\d+)?$/.test(normalized))
+        return null;
+
+    // Tokenize numbers, operators, parentheses, sqrt, pi
+    const tokens = [];
+    let i = 0;
+    while (i < normalized.length) {
+        const ch = normalized[i];
+        if (/\s/.test(ch)) {
+            i++;
+            continue;
+        }
+        if (/\d|\./.test(ch)) {
+            let j = i;
+            let dotCount = 0;
+            while (j < normalized.length && /[\d.]/.test(normalized[j])) {
+                if (normalized[j] === '.')
+                    dotCount++;
+                j++;
+            }
+            if (dotCount > 1)
+                return null;
+            const num = parseFloat(normalized.slice(i, j));
+            if (!Number.isFinite(num))
+                return null;
+            tokens.push({ type: 'num', val: num });
+            i = j;
+            continue;
+        }
+        if ('+-*/^%()'.includes(ch)) {
+            tokens.push({ type: 'op', val: ch });
+            i++;
+            continue;
+        }
+        if (/[a-zA-Z]/.test(ch)) {
+            let j = i;
+            while (j < normalized.length && /[a-zA-Z]/.test(normalized[j]))
+                j++;
+            const word = normalized.slice(i, j).toLowerCase();
+            if (word === 'sqrt')
+                tokens.push({ type: 'fn', val: 'sqrt' });
+            else if (word === 'pi')
+                tokens.push({ type: 'num', val: Math.PI });
+            else
+                return null;
+            i = j;
+            continue;
+        }
+        return null;
+    }
+
+    if (tokens.length === 0)
+        return null;
+
+    let pos = 0;
+    const peek = () => tokens[pos] ?? null;
+    const consume = () => tokens[pos++];
+
+    const parseExpr = () => {
+        let left = parseTerm();
+        if (left === null)
+            return null;
+        while (peek()?.type === 'op' && (peek().val === '+' || peek().val === '-')) {
+            const op = consume().val;
+            const right = parseTerm();
+            if (right === null)
+                return null;
+            left = op === '+' ? left + right : left - right;
+        }
+        return left;
+    };
+
+    const parseTerm = () => {
+        let left = parsePower();
+        if (left === null)
+            return null;
+        while (peek()?.type === 'op' && (peek().val === '*' || peek().val === '/' || peek().val === '%')) {
+            const op = consume().val;
+            const right = parsePower();
+            if (right === null)
+                return null;
+            if ((op === '/' || op === '%') && right === 0)
+                return null;
+            left = op === '*' ? left * right : (op === '/' ? left / right : left % right);
+        }
+        return left;
+    };
+
+    const parsePower = () => {
+        const base = parseUnary();
+        if (base === null)
+            return null;
+        if (peek()?.type === 'op' && peek().val === '^') {
+            consume();
+            const exp = parsePower();
+            if (exp === null)
+                return null;
+            return Math.pow(base, exp);
+        }
+        return base;
+    };
+
+    const parseUnary = () => {
+        if (peek()?.type === 'op' && (peek().val === '+' || peek().val === '-')) {
+            const op = consume().val;
+            const inner = parseUnary();
+            return inner === null ? null : (op === '-' ? -inner : inner);
+        }
+        return parsePrimary();
+    };
+
+    const parsePrimary = () => {
+        const tok = peek();
+        if (!tok)
+            return null;
+        if (tok.type === 'num') {
+            consume();
+            return tok.val;
+        }
+        if (tok.type === 'fn' && tok.val === 'sqrt') {
+            consume();
+            if (peek()?.type !== 'op' || peek().val !== '(')
+                return null;
+            consume();
+            const val = parseExpr();
+            if (val === null || val < 0 || peek()?.val !== ')')
+                return null;
+            consume();
+            return Math.sqrt(val);
+        }
+        if (tok.type === 'op' && tok.val === '(') {
+            consume();
+            const val = parseExpr();
+            if (val === null || peek()?.val !== ')')
+                return null;
+            consume();
+            return val;
+        }
+        return null;
+    };
+
+    const value = parseExpr();
+    if (value === null || pos !== tokens.length || !Number.isFinite(value))
+        return null;
+
+    const formatted = formatComputedNumber(value);
+    if (!formatted)
+        return null;
+
+    return {
+        expression: normalized,
+        answer: formatted,
+        copyText: Number(value.toPrecision(10)).toString(),
+        category: 'Calculator',
+    };
+}
+
+function evaluateInlineAnswer(rawQuery) {
+    if (!rawQuery || rawQuery.trim().length < 2)
+        return null;
+    return tryUnitConversion(rawQuery) ?? evalSafeArithmetic(rawQuery);
+}
+
 const PRUNED_DIR_NAMES = new Set([
     '.cache',
     '.git',
@@ -110,8 +447,16 @@ export class FileSearchPanel {
         this._results = [];
         this._rowButtons = [];
         this._selectedIndex = -1;
+        this._inlineAnswer = null;
+        this._calculatorEnabled = this._settings?.get_boolean('enable-inline-calculator') ?? true;
 
         this._buildUI();
+    }
+
+    setCalculatorEnabled(enabled) {
+        this._calculatorEnabled = Boolean(enabled);
+        if (!this._calculatorEnabled)
+            this._hideCalcCard();
     }
 
     get isOpen() {
@@ -184,6 +529,10 @@ export class FileSearchPanel {
                     return Clutter.EVENT_STOP;
                 }
             } else if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter) {
+                if (this._inlineAnswer && this._results.length === 0) {
+                    this._copyInlineAnswer();
+                    return Clutter.EVENT_STOP;
+                }
                 if (this._results.length > 0) {
                     const idx = this._selectedIndex >= 0 ? this._selectedIndex : 0;
                     const item = this._results[idx];
@@ -243,6 +592,45 @@ export class FileSearchPanel {
         });
 
         this._panel.add_child(this._searchEntry);
+
+        // Instant inline Calculator / Unit Conversion card (hidden unless query evaluates)
+        this._calcCard = new St.BoxLayout({
+            style_class: 'google-dock-filesearch-calc-card',
+            orientation: Clutter.Orientation.HORIZONTAL,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+            visible: false,
+        });
+
+        const calcTextCol = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        this._calcMetaLabel = new St.Label({
+            style_class: 'google-dock-filesearch-calc-meta',
+            x_align: Clutter.ActorAlign.START,
+        });
+        this._calcValueLabel = new St.Label({
+            style_class: 'google-dock-filesearch-calc-value',
+            x_align: Clutter.ActorAlign.START,
+        });
+        calcTextCol.add_child(this._calcMetaLabel);
+        calcTextCol.add_child(this._calcValueLabel);
+
+        const calcCopyBtn = new St.Button({
+            style_class: 'google-dock-filesearch-calc-copy',
+            label: 'Copy',
+            can_focus: true,
+            track_hover: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        calcCopyBtn.connect('clicked', () => this._copyInlineAnswer());
+
+        this._calcCard.add_child(calcTextCol);
+        this._calcCard.add_child(calcCopyBtn);
+        this._panel.add_child(this._calcCard);
 
         // Scrollable results list below the search input
         this._scrollView = new St.ScrollView({
@@ -305,18 +693,56 @@ export class FileSearchPanel {
         }
     }
 
+    _hideCalcCard() {
+        this._inlineAnswer = null;
+        if (this._calcCard)
+            this._calcCard.hide();
+    }
+
+    _updateCalcCard(rawQuery) {
+        if (!this._calculatorEnabled) {
+            this._hideCalcCard();
+            return;
+        }
+
+        const result = evaluateInlineAnswer(rawQuery);
+        if (!result) {
+            this._hideCalcCard();
+            return;
+        }
+
+        this._inlineAnswer = result;
+        this._calcMetaLabel.text = `${result.category} · ${result.expression}`;
+        this._calcValueLabel.text = `= ${result.answer}`;
+        this._calcCard.show();
+    }
+
+    _copyInlineAnswer() {
+        if (!this._inlineAnswer)
+            return;
+
+        const clipboard = St.Clipboard.get_default();
+        clipboard.set_text(St.ClipboardType.CLIPBOARD, this._inlineAnswer.copyText);
+        clipboard.set_text(St.ClipboardType.PRIMARY, this._inlineAnswer.copyText);
+        this.close();
+    }
+
     _scheduleSearch(rawText) {
         this._cancelActiveSearch();
         this._searchSeq++;
 
         const query = rawText.trim();
+        this._updateCalcCard(query);
+
         if (!query) {
-            this._clearResults('Type to search files & folders · Super + Alt + Space to close');
+            this._clearResults('Type to search files, calculate, or convert units · Super + Alt + Space to close');
             return;
         }
 
         const seq = this._searchSeq;
-        this._statusLabel.text = 'Searching files...';
+        this._statusLabel.text = this._inlineAnswer
+            ? 'Enter to copy answer · Searching matching files...'
+            : 'Searching files...';
 
         this._debounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SEARCH_DEBOUNCE_MS, () => {
             this._debounceId = 0;
@@ -529,7 +955,11 @@ export class FileSearchPanel {
 
     _renderCandidates(rawPaths, queryLower, tokens, queryWantsHidden, isPartial = false) {
         if (rawPaths.length === 0) {
-            this._clearResults('No matching files found');
+            this._clearResults(
+                this._inlineAnswer
+                    ? 'Enter to copy answer · No matching files'
+                    : 'No matching files found'
+            );
             return;
         }
 
@@ -872,7 +1302,8 @@ export class FileSearchPanel {
 
         this._searchEntry.set_text('');
         this._searchEntry.secondary_icon = null;
-        this._clearResults('Type to search files & folders · Super + Alt + Space to close');
+        this._hideCalcCard();
+        this._clearResults('Type to search files, calculate, or convert units · Super + Alt + Space to close');
 
         this.applyTransparency();
         this._backdrop.show();

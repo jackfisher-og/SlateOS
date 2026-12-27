@@ -26,7 +26,40 @@
     <key name="override-system-theme" type="b">
       <default>true</default>
       <summary>Force Dark #1a1a1a System Theme</summary>
-      <description>Override GTK4/Libadwaita, GTK3, and GNOME Shell window themes to use #1a1a1a backgrounds and darker accent panels.</description>
+      <description>Override GTK4/Libadwaita, GTK3, and GNOME Shell window themes to use #1a1a1a backgrounds, darker accent panels, and Material You accent colors.</description>
+    </key>
+    <key name="accent-mode" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="lavender"/>
+        <choice value="blue"/>
+        <choice value="sage"/>
+        <choice value="peach"/>
+        <choice value="rose"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Material You Accent Color</summary>
+      <description>Extract accent color automatically from the active wallpaper ('auto') or choose a curated Material You palette preset.</description>
+    </key>
+    <key name="topbar-pills" type="b">
+      <default>true</default>
+      <summary>Top Bar Translucent Pill Clusters</summary>
+      <description>Wrap the top bar clock and system indicators in subtle translucent #1a1a1a pills when no window is maximized.</description>
+    </key>
+    <key name="enable-window-previews" type="b">
+      <default>true</default>
+      <summary>Dock Hover Window Previews</summary>
+      <description>Show live window preview cards when hovering open apps in the dock.</description>
+    </key>
+    <key name="enable-clipboard-history" type="b">
+      <default>true</default>
+      <summary>Clipboard History Tracking</summary>
+      <description>Track recently copied text snippets for the Super+Alt+V Clipboard History panel.</description>
+    </key>
+    <key name="enable-inline-calculator" type="b">
+      <default>true</default>
+      <summary>Inline Calculator and Unit Converter</summary>
+      <description>Show instant math and unit conversion results inside the File Search panel.</description>
     </key>
     <key name="toggle-system-monitor-shortcut" type="as">
       <default><![CDATA[['<Super>c']]]></default>
@@ -42,6 +75,11 @@
       <default><![CDATA[['<Super>t']]]></default>
       <summary>Toggle Task Manager Panel</summary>
       <description>Global keyboard shortcut to open or close the centered foreground and background task manager panel.</description>
+    </key>
+    <key name="toggle-clipboard-shortcut" type="as">
+      <default><![CDATA[['<Super><Alt>v']]]></default>
+      <summary>Toggle Clipboard History Panel</summary>
+      <description>Global keyboard shortcut to open or close the centered clipboard history panel.</description>
     </key>
   </schema>
 </schemalist>

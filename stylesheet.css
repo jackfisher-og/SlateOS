@@ -56,6 +56,50 @@
     transition-duration: 200ms;
 }
 
+/* Google-styled workspace indicator pills in top bar */
+#panel.google-dock-transparent-panel .workspace-dot {
+    background-color: rgba(255, 255, 255, 0.42);
+    border-radius: 999px;
+    transition-duration: 180ms;
+}
+
+#panel.google-dock-transparent-panel .workspace-dot.active,
+#panel.google-dock-transparent-panel .workspace-dot:checked {
+    background-color: #c8cdfa;
+}
+
+/* Optional ChromeOS-style translucent #1a1a1a pill clusters on transparent desktop top bar */
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button {
+    background-color: rgba(26, 26, 26, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    margin: 3px 3px;
+    padding: 0 11px;
+    color: #f4f4f8;
+    transition-duration: 180ms;
+}
+
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button:hover,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button:active,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button:checked {
+    background-color: rgba(38, 38, 46, 0.92);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills:overview .panel-button,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.lock-screen .panel-button,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.unlock-screen .panel-button {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button:hover,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: transparent;
+}
+
 /* Control Centre (Quick Settings) — Material 3 Expressive styling on #1a1a1a */
 .google-dock-quick-settings.popup-menu-content,
 .google-dock-quick-settings.quick-settings {
@@ -1859,4 +1903,503 @@
 
 .google-dock-taskmgr-status.error {
     color: #f28b82;
+}
+
+/* ============================================================================
+ * Remaining GNOME Shell Surfaces: OSD, Alt+Tab, Workspace Switcher, Dialogs
+ * ============================================================================ */
+
+/* Volume / Brightness / Caps Lock OSD pill */
+.google-dock-enabled .osd-window {
+    background-color: rgba(26, 26, 26, 0.94);
+    color: #f4f4f8;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 14px 22px;
+    spacing: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .osd-window StIcon {
+    color: #c8cdfa;
+}
+
+.google-dock-enabled .osd-window .level {
+    height: 12px;
+    -barlevel-height: 12px;
+    -barlevel-background-color: #25252b;
+    -barlevel-active-background-color: #c8cdfa;
+    -barlevel-overdrive-color: #f28b82;
+    -barlevel-border-width: 0;
+    -barlevel-border-color: transparent;
+    -barlevel-active-border-color: transparent;
+    -barlevel-overdrive-border-color: transparent;
+}
+
+/* Alt+Tab App Switcher & Workspace Switcher */
+.google-dock-enabled .switcher-list,
+.google-dock-enabled .workspace-switcher-container {
+    background-color: rgba(26, 26, 26, 0.95);
+    color: #f4f4f8;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 16px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .switcher-list .item-box {
+    border-radius: 20px;
+    border: 2px solid transparent;
+    padding: 10px;
+    transition-duration: 140ms;
+}
+
+.google-dock-enabled .switcher-list .item-box:hover {
+    background-color: #25252b;
+}
+
+.google-dock-enabled .switcher-list .item-box:selected,
+.google-dock-enabled .switcher-list .item-box:focus {
+    background-color: rgba(200, 205, 250, 0.20);
+    border: 2px solid #c8cdfa;
+    color: #ffffff;
+}
+
+.google-dock-enabled .ws-switcher-box {
+    background-color: #25252b;
+    border-radius: 14px;
+    border: 2px solid transparent;
+}
+
+.google-dock-enabled .ws-switcher-active-up,
+.google-dock-enabled .ws-switcher-active-down,
+.google-dock-enabled .ws-switcher-active-left,
+.google-dock-enabled .ws-switcher-active-right {
+    background-color: rgba(200, 205, 250, 0.24);
+    border: 2px solid #c8cdfa;
+    border-radius: 14px;
+}
+
+/* System Modal Dialogs (Power Off, Restart, Polkit Auth, Prompts) */
+.google-dock-enabled .modal-dialog {
+    background-color: #1a1a1a;
+    color: #f4f4f8;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48);
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .modal-dialog .modal-dialog-content-box {
+    padding: 24px 26px 18px 26px;
+    spacing: 14px;
+}
+
+.google-dock-enabled .modal-dialog .headline,
+.google-dock-enabled .modal-dialog .message-dialog-title,
+.google-dock-enabled .end-session-dialog-subject {
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 600;
+    color: #f4f4f8;
+}
+
+.google-dock-enabled .modal-dialog .message-dialog-description,
+.google-dock-enabled .end-session-dialog-description {
+    font-family: 'Google Sans', sans-serif;
+    color: #b4b7c6;
+}
+
+.google-dock-enabled .modal-dialog StEntry,
+.google-dock-enabled .prompt-dialog-password-entry {
+    background-color: #25252b;
+    color: #f4f4f8;
+    caret-color: #c8cdfa;
+    selected-color: #181822;
+    selection-background-color: #c8cdfa;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 9px 16px;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-enabled .modal-dialog StEntry:focus,
+.google-dock-enabled .prompt-dialog-password-entry:focus {
+    background-color: #2a2b34;
+    border: 2px solid #c8cdfa;
+}
+
+.google-dock-enabled .modal-dialog .modal-dialog-button-box {
+    padding: 0 18px 18px 18px;
+    spacing: 10px;
+}
+
+.google-dock-enabled .modal-dialog .modal-dialog-linked-button,
+.google-dock-enabled .modal-dialog .button {
+    background-color: #25252b;
+    color: #ececf2;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 10px 18px;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 500;
+    transition-duration: 150ms;
+}
+
+.google-dock-enabled .modal-dialog .modal-dialog-linked-button:hover,
+.google-dock-enabled .modal-dialog .button:hover {
+    background-color: #32333f;
+    color: #ffffff;
+}
+
+.google-dock-enabled .modal-dialog .modal-dialog-linked-button:default,
+.google-dock-enabled .modal-dialog .button:default,
+.google-dock-enabled .modal-dialog .modal-dialog-linked-button:focus,
+.google-dock-enabled .end-session-dialog .modal-dialog-linked-button:last-child:hover {
+    background-color: #c8cdfa;
+    color: #181822;
+    border-color: transparent;
+    font-weight: 600;
+}
+
+/* ============================================================================
+ * Inline Calculator & Unit Converter Card (inside File Search Panel)
+ * ============================================================================ */
+
+.google-dock-filesearch-calc-card {
+    background-color: rgba(200, 205, 250, 0.14);
+    border: 1px solid rgba(200, 205, 250, 0.28);
+    border-radius: 18px;
+    padding: 12px 16px;
+    spacing: 12px;
+}
+
+.google-dock-filesearch-calc-meta {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #b4b8cc;
+}
+
+.google-dock-filesearch-calc-value {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    font-feature-settings: "tnum";
+    color: #c8cdfa;
+}
+
+.google-dock-filesearch-calc-copy {
+    background-color: #25252b;
+    color: #f4f4f8;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 6px 14px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    transition-duration: 140ms;
+}
+
+.google-dock-filesearch-calc-copy:hover,
+.google-dock-filesearch-calc-copy:focus {
+    background-color: #c8cdfa;
+    color: #181822;
+    border-color: transparent;
+}
+
+/* ============================================================================
+ * Centered Clipboard History Panel (Super + Alt + V)
+ * ============================================================================ */
+
+.google-dock-clipboard-backdrop {
+    background-color: transparent;
+}
+
+.google-dock-clipboard-panel {
+    background-color: #1a1a1a;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 20px;
+    spacing: 12px;
+    font-family: 'Google Sans', sans-serif;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+}
+
+.google-dock-clipboard-header {
+    spacing: 10px;
+    padding: 0 2px;
+}
+
+.google-dock-clipboard-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #f4f4f8;
+}
+
+.google-dock-clipboard-subtitle {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #9b9eb0;
+}
+
+.google-dock-clipboard-clear-btn {
+    background-color: #25252b;
+    color: #d6d8e4;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    border: none;
+    transition-duration: 140ms;
+}
+
+.google-dock-clipboard-clear-btn:hover {
+    background-color: rgba(242, 139, 130, 0.22);
+    color: #f28b82;
+}
+
+.google-dock-clipboard-shortcut {
+    font-family: 'Google Sans Code', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #b2b5c6;
+    background-color: #25252b;
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+
+.google-dock-clipboard-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background-color: #25252b;
+    color: #d8dae6;
+    border: none;
+    transition-duration: 160ms;
+}
+
+.google-dock-clipboard-close:hover,
+.google-dock-clipboard-close:focus {
+    background-color: #343440;
+    color: #ffffff;
+}
+
+.google-dock-clipboard-search {
+    background-color: #25252b;
+    color: #f4f4f8;
+    caret-color: #c8cdfa;
+    selected-color: #181822;
+    selection-background-color: #c8cdfa;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 9px 14px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+}
+
+.google-dock-clipboard-search:focus {
+    background-color: #292a33;
+    border: 2px solid #c8cdfa;
+    padding: 8px 13px;
+}
+
+.google-dock-clipboard-search StLabel.hint-text {
+    color: #8f92a6;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-clipboard-search-icon {
+    color: #a6a9bc;
+    margin-right: 4px;
+}
+
+.google-dock-clipboard-scroll {
+    padding: 2px 0;
+}
+
+.google-dock-clipboard-scroll StScrollBar {
+    min-width: 8px;
+    padding: 0;
+}
+
+.google-dock-clipboard-scroll StScrollBar StBin#trough {
+    background-color: transparent;
+    border-radius: 999px;
+}
+
+.google-dock-clipboard-scroll StScrollBar StButton#vhandle {
+    background-color: rgba(200, 205, 250, 0.30);
+    border-radius: 999px;
+    margin: 0;
+}
+
+.google-dock-clipboard-scroll StScrollBar StButton#vhandle:hover,
+.google-dock-clipboard-scroll StScrollBar StButton#vhandle:active {
+    background-color: rgba(200, 205, 250, 0.65);
+}
+
+.google-dock-clipboard-list {
+    spacing: 6px;
+    padding-right: 10px;
+}
+
+.google-dock-clipboard-row {
+    background-color: #232329;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 10px 12px;
+    transition-duration: 120ms;
+}
+
+.google-dock-clipboard-row:hover {
+    background-color: #292a33;
+}
+
+.google-dock-clipboard-row.selected {
+    background-color: #2c2d38;
+    border-color: rgba(200, 205, 250, 0.28);
+}
+
+.google-dock-clipboard-row-box {
+    spacing: 8px;
+}
+
+.google-dock-clipboard-row-text {
+    spacing: 3px;
+}
+
+.google-dock-clipboard-row-preview {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #f4f4f8;
+}
+
+.google-dock-clipboard-row-meta {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #8f92a6;
+}
+
+.google-dock-clipboard-pin-btn,
+.google-dock-clipboard-del-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background-color: transparent;
+    color: #8f92a6;
+    border: none;
+    transition-duration: 140ms;
+}
+
+.google-dock-clipboard-pin-btn.pinned {
+    color: #c8cdfa;
+    background-color: rgba(200, 205, 250, 0.12);
+}
+
+.google-dock-clipboard-pin-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+.google-dock-clipboard-del-btn:hover {
+    background-color: rgba(242, 139, 130, 0.20);
+    color: #f28b82;
+}
+
+.google-dock-clipboard-empty {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    color: #8f92a6;
+    padding: 40px 16px;
+}
+
+.google-dock-clipboard-status {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #8f92a6;
+    padding: 0 4px;
+}
+
+/* ============================================================================
+ * Dock Hover Window Previews Popup
+ * ============================================================================ */
+
+.google-dock-winpreview-popup {
+    background-color: #1a1a1a;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 12px 14px 14px 14px;
+    spacing: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-winpreview-header {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #d8dae6;
+    padding: 0 2px;
+}
+
+.google-dock-winpreview-row {
+    spacing: 10px;
+}
+
+.google-dock-winpreview-card {
+    background-color: #25252b;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    padding: 8px;
+    transition-duration: 140ms;
+}
+
+.google-dock-winpreview-card:hover {
+    background-color: #2d2e38;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.google-dock-winpreview-card.focused {
+    border-color: rgba(200, 205, 250, 0.45);
+}
+
+.google-dock-winpreview-card-box {
+    spacing: 6px;
+}
+
+.google-dock-winpreview-card-top {
+    spacing: 6px;
+}
+
+.google-dock-winpreview-card-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #f2f2f6;
+    max-width: 150px;
+}
+
+.google-dock-winpreview-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background-color: transparent;
+    color: #9b9eb0;
+    border: none;
+    transition-duration: 130ms;
+}
+
+.google-dock-winpreview-close:hover {
+    background-color: #f28b82;
+    color: #181822;
+}
+
+.google-dock-winpreview-thumb {
+    background-color: #141418;
+    border-radius: 10px;
 }
