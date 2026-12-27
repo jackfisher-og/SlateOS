@@ -274,7 +274,7 @@ export class TaskManagerPanel {
             style_class: 'google-dock-taskmgr-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
-            overlay_scrollbars: true,
+            overlay_scrollbars: false,
             enable_mouse_scrolling: true,
             x_expand: true,
             y_expand: true,

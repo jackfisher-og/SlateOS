@@ -1461,8 +1461,35 @@
     padding: 2px 0;
 }
 
+.google-dock-filesearch-scroll StScrollBar,
+.google-dock-taskmgr-scroll StScrollBar {
+    min-width: 8px;
+    padding: 0;
+}
+
+.google-dock-filesearch-scroll StScrollBar StBin#trough,
+.google-dock-taskmgr-scroll StScrollBar StBin#trough {
+    background-color: transparent;
+    border-radius: 999px;
+}
+
+.google-dock-filesearch-scroll StScrollBar StButton#vhandle,
+.google-dock-taskmgr-scroll StScrollBar StButton#vhandle {
+    background-color: rgba(200, 205, 250, 0.30);
+    border-radius: 999px;
+    margin: 0;
+}
+
+.google-dock-filesearch-scroll StScrollBar StButton#vhandle:hover,
+.google-dock-filesearch-scroll StScrollBar StButton#vhandle:active,
+.google-dock-taskmgr-scroll StScrollBar StButton#vhandle:hover,
+.google-dock-taskmgr-scroll StScrollBar StButton#vhandle:active {
+    background-color: rgba(200, 205, 250, 0.65);
+}
+
 .google-dock-filesearch-list {
     spacing: 4px;
+    padding-right: 10px;
 }
 
 .google-dock-filesearch-row {
@@ -1675,7 +1702,7 @@
 }
 
 .google-dock-taskmgr-col-header {
-    padding: 2px 12px 0 12px;
+    padding: 2px 30px 0 12px;
     spacing: 10px;
 }
 
@@ -1707,6 +1734,7 @@
 
 .google-dock-taskmgr-list {
     spacing: 5px;
+    padding-right: 10px;
 }
 
 .google-dock-taskmgr-section {
