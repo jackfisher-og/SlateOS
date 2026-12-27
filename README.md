@@ -41,10 +41,11 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 - **Task Manager (`Super + T`)**: Lists all running **Foreground** (windowed apps with icons) and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) termination controls (protecting PID 1 and `gnome-shell`).
 - **Clipboard History (`Super + Alt + V`)**: ChromeOS-style centered clipboard manager that tracks recent copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/Enter re-copy.
 
-### Top Bar, Shell Menus, OSDs & Dialogs
+### Top Bar, Compact Center Status Pills, Menus & Dialogs
 - **Adaptive Top Bar & Pill Clusters**: Transparent top bar on the desktop with optional ChromeOS-style translucent `#1a1a1a` pill capsules and accent-styled workspace dots that seamlessly merge into a solid `#1a1a1a` top bar whenever a normal window is maximized, with Date & Time anchored to the far left.
+- **Compact Top-Center Status & OSD Pills**: Replaces GNOME's large bottom-center OSD popups with sleek, animated compact pills in the center of the top bar for **Volume** (up/down/mute/unmute), **Mic** (mute/unmute), **Brightness**, **Wi-Fi**, **Bluetooth**, **Aeroplane Mode**, **Do Not Disturb**, **Night Light**, **Power Mode**, **Charging / Unplugged**, and **USB / Bluetooth / Drive Connected & Disconnected** events.
 - **Material 3 Expressive Control Centre & Submenus**: Restyles Quick Settings and all expandable submenus (Power Off, Wi-Fi, Bluetooth, Power Mode, etc.) with `#1a1a1a` surfaces, `#25252b` pill tiles, chunky sliders, and synced Material You active accents.
-- **Date/Time Panel, Notifications, OSDs, Switchers & System Dialogs**: Applies the same `#1a1a1a` / `#25252b` / Material You accent styling to the calendar popover, top-of-screen notification banners, Volume/Brightness/Caps Lock OSD pills, Alt+Tab & Workspace switchers, and Power Off / Restart / Polkit authentication dialogs.
+- **Date/Time Panel, Notifications, Switchers & System Dialogs**: Applies the same `#1a1a1a` / `#25252b` / Material You accent styling to the calendar popover, top-of-screen notification banners, Alt+Tab & Workspace switchers, and Power Off / Restart / Polkit authentication dialogs.
 
 ### Lock Screen
 - **Stacked 24-Hour Clock**: Replaces the horizontal lock screen clock with a Googlebook/Pixel-inspired vertically stacked 24-hour clock (hours above minutes) in **Google Sans** above a `#c8cdfa` lavender date.

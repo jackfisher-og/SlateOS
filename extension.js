@@ -23,6 +23,7 @@ import { PhoneMirrorManager } from './phoneMirror.js';
 import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
+import { TopBarOsdPill } from './topBarOsdPill.js';
 import { DockWindowPreviewPopup } from './windowPreviewPopup.js';
 
 const ICON_SIZE = 28;
@@ -1527,12 +1528,17 @@ export default class GoogleDockThemeExtension extends Extension {
             this._settings.get_boolean('enable-clipboard-history')
         );
 
+        // Compact Top-Center Status / OSD Pill replacing stock GNOME OSD popups
+        this._topOsdPill = new TopBarOsdPill();
+        this._topOsdPill.enable();
+
         // Dynamic Material You Accent Engine (wallpaper-extracted or preset)
         this._accentTheme = new AccentThemeManager({
             settings: this._settings,
             onPaletteChanged: palette => {
                 this._systemTheme?.setAccentPalette(palette);
                 this._sysMonPanel?.setAccentColor(palette?.hex);
+                this._topOsdPill?.setAccentColor(palette?.hex);
             },
         });
         this._accentTheme.enable();
@@ -1670,6 +1676,7 @@ export default class GoogleDockThemeExtension extends Extension {
 
     _onSessionModeUpdated() {
         if (this._isLockScreenMode()) {
+            this._topOsdPill?.hide();
             this._windowPreview?.hideImmediate();
             this._appsPanel?.close({ immediate: true });
             this._sysMonPanel?.close({ immediate: true });
@@ -2466,6 +2473,11 @@ export default class GoogleDockThemeExtension extends Extension {
         this._unbindSystemMonitorShortcut();
         this._restoreSuperKey();
         this._restoreNativeAppGrid();
+
+        if (this._topOsdPill) {
+            this._topOsdPill.disable();
+            this._topOsdPill = null;
+        }
 
         if (this._accentTheme) {
             this._accentTheme.disable();

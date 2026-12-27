@@ -434,10 +434,11 @@ export class SystemMonitorPanel {
         card.add_child(topRow);
 
         // Progress track & fill bar
-        const track = new St.Widget({
+        const track = new St.Bin({
             style_class: 'google-dock-sysmon-bar-track',
             x_expand: true,
-            layout_manager: new Clutter.BinLayout(),
+            x_align: Clutter.ActorAlign.START,
+            y_align: Clutter.ActorAlign.CENTER,
         });
 
         const fill = new St.Widget({
@@ -446,7 +447,7 @@ export class SystemMonitorPanel {
             y_align: Clutter.ActorAlign.FILL,
             y_expand: true,
         });
-        track.add_child(fill);
+        track.set_child(fill);
         card.add_child(track);
 
         // Bottom stats: Used (left) & Maximum (right)
