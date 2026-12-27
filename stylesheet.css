@@ -73,6 +73,7 @@
     background-color: rgba(26, 26, 26, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 999px;
+    box-shadow: none;
     margin: 3px 3px;
     padding: 0 11px;
     color: #f4f4f8;
@@ -84,20 +85,61 @@
 #panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button:checked {
     background-color: rgba(38, 38, 46, 0.92);
     border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+}
+
+/* Date/Time button has inner IndicatorPads around .clock — style .clock directly
+   so the pill fits snugly around the clock text with no extra outer width or double-pill */
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display:hover,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display:active,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display:checked {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
+
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display .clock {
+    background-color: rgba(26, 26, 26, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    box-shadow: none;
+    margin: 3px 3px;
+    padding: 0 11px;
+    color: #f4f4f8;
+    transition-duration: 180ms;
+}
+
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display:hover .clock,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display:active .clock,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills .panel-button.clock-display:checked .clock {
+    background-color: rgba(38, 38, 46, 0.92);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
 }
 
 #panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button,
 #panel.google-dock-transparent-panel.google-dock-topbar-pills:overview .panel-button,
 #panel.google-dock-transparent-panel.google-dock-topbar-pills.lock-screen .panel-button,
-#panel.google-dock-transparent-panel.google-dock-topbar-pills.unlock-screen .panel-button {
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.unlock-screen .panel-button,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button.clock-display .clock,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills:overview .panel-button.clock-display .clock,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.lock-screen .panel-button.clock-display .clock,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.unlock-screen .panel-button.clock-display .clock {
     background-color: transparent;
     border-color: transparent;
+    box-shadow: none;
 }
 
 #panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button:hover,
-#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button:checked {
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button:checked,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button.clock-display:hover .clock,
+#panel.google-dock-transparent-panel.google-dock-topbar-pills.google-dock-panel-maximized .panel-button.clock-display:checked .clock {
     background-color: rgba(255, 255, 255, 0.10);
     border-color: transparent;
+    box-shadow: none;
 }
 
 /* Control Centre (Quick Settings) — Material 3 Expressive styling on #1a1a1a */
