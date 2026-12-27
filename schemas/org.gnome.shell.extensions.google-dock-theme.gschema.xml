@@ -28,5 +28,20 @@
       <summary>Force Dark #1a1a1a System Theme</summary>
       <description>Override GTK4/Libadwaita, GTK3, and GNOME Shell window themes to use #1a1a1a backgrounds and darker accent panels.</description>
     </key>
+    <key name="toggle-system-monitor-shortcut" type="as">
+      <default><![CDATA[['<Super>c']]]></default>
+      <summary>Toggle System Monitor Panel</summary>
+      <description>Global keyboard shortcut to open or close the centered CPU, RAM, SSD and GPU capacity panel.</description>
+    </key>
+    <key name="toggle-file-search-shortcut" type="as">
+      <default><![CDATA[['<Super><Alt>space']]]></default>
+      <summary>Toggle File Search Panel</summary>
+      <description>Global keyboard shortcut to open or close the centered system file search panel.</description>
+    </key>
+    <key name="toggle-task-manager-shortcut" type="as">
+      <default><![CDATA[['<Super>t']]]></default>
+      <summary>Toggle Task Manager Panel</summary>
+      <description>Global keyboard shortcut to open or close the centered foreground and background task manager panel.</description>
+    </key>
   </schema>
 </schemalist>

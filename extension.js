@@ -15,9 +15,12 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
 import { GoogleAppsPanel } from './appsPanel.js';
+import { FileSearchPanel } from './fileSearchPanel.js';
 import { LockScreenManager } from './lockScreen.js';
 import { PhoneMirrorManager } from './phoneMirror.js';
+import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
+import { TaskManagerPanel } from './taskManagerPanel.js';
 
 const ICON_SIZE = 28;
 const ICON_PADDING = 5;
@@ -1384,6 +1387,9 @@ export default class GoogleDockThemeExtension extends Extension {
         this._origStateAdjUpper = null;
         this._lastSuperOpenUs = 0;
         this._lastSuperEventUs = 0;
+        this._lastSysMonToggleUs = 0;
+        this._lastFileSearchToggleUs = 0;
+        this._lastTaskMgrToggleUs = 0;
         this._syncingShowApps = false;
         this._settingsSignalIds = [];
 
@@ -1451,16 +1457,40 @@ export default class GoogleDockThemeExtension extends Extension {
             onSuperTap: () => this._handleSuperTap(),
         });
 
-        // Wire our dock's Show Apps button and single Super key press to the Apps Panel
+        // Centered System Capacity Monitor panel (Super + C)
+        this._sysMonPanel = new SystemMonitorPanel({
+            settings: this._settings,
+            onToggleShortcut: () => this._toggleSystemMonitor(),
+        });
+
+        // Centered System File Search panel (Super + Alt + Space)
+        this._fileSearchPanel = new FileSearchPanel({
+            settings: this._settings,
+            onToggleShortcut: () => this._toggleFileSearch(),
+        });
+
+        // Centered Task Manager panel (Super + T)
+        this._taskMgrPanel = new TaskManagerPanel({
+            settings: this._settings,
+            onToggleShortcut: () => this._toggleTaskManager(),
+        });
+
+        // Wire our dock's Show Apps button, Super key, Super+C, Super+Alt+Space, and Super+T
         this._connectShowApps();
         this._disableNativeAppGrid();
         this._interceptSuperKey();
+        this._bindSystemMonitorShortcut();
+        this._bindFileSearchShortcut();
+        this._bindTaskManagerShortcut();
 
         // Keep dock sized and centered on monitor / scale / allocation changes
         Main.layoutManager.connectObject(
             'monitors-changed', () => {
                 this._updateGeometry();
                 this._appsPanel?.repositionIfOpen();
+                this._sysMonPanel?.repositionIfOpen();
+                this._fileSearchPanel?.repositionIfOpen();
+                this._taskMgrPanel?.repositionIfOpen();
             },
             'startup-complete', () => this._updateGeometry(),
             this
@@ -1473,6 +1503,9 @@ export default class GoogleDockThemeExtension extends Extension {
                 this._dash._styleAllItems();
                 this._updateGeometry();
                 this._appsPanel?.repositionIfOpen();
+                this._sysMonPanel?.repositionIfOpen();
+                this._fileSearchPanel?.repositionIfOpen();
+                this._taskMgrPanel?.repositionIfOpen();
             },
             this
         );
@@ -1488,10 +1521,16 @@ export default class GoogleDockThemeExtension extends Extension {
                 this._dash.applyDockMode();
                 this._updateGeometry();
                 this._appsPanel?.repositionIfOpen();
+                this._sysMonPanel?.repositionIfOpen();
+                this._fileSearchPanel?.repositionIfOpen();
+                this._taskMgrPanel?.repositionIfOpen();
             }),
             this._settings.connect('changed::dock-transparency', () => {
                 this._dash.applyTransparency();
                 this._appsPanel?.applyTransparency();
+                this._sysMonPanel?.applyTransparency();
+                this._fileSearchPanel?.applyTransparency();
+                this._taskMgrPanel?.applyTransparency();
             }),
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
@@ -1521,6 +1560,9 @@ export default class GoogleDockThemeExtension extends Extension {
     _onSessionModeUpdated() {
         if (this._isLockScreenMode()) {
             this._appsPanel?.close({ immediate: true });
+            this._sysMonPanel?.close({ immediate: true });
+            this._fileSearchPanel?.close({ immediate: true });
+            this._taskMgrPanel?.close({ immediate: true });
             if (this._container)
                 this._container.visible = false;
             Main.panel?.remove_style_class_name('google-dock-panel-maximized');
@@ -1823,6 +1865,12 @@ export default class GoogleDockThemeExtension extends Extension {
             'showing', () => {
                 if (this._appsPanel?.isOpen)
                     this._appsPanel.close();
+                if (this._sysMonPanel?.isOpen)
+                    this._sysMonPanel.close({ immediate: true });
+                if (this._fileSearchPanel?.isOpen)
+                    this._fileSearchPanel.close({ immediate: true });
+                if (this._taskMgrPanel?.isOpen)
+                    this._taskMgrPanel.close({ immediate: true });
                 this._schedulePanelBgUpdate();
             },
             'hiding', () => this._schedulePanelBgUpdate(),
@@ -1934,6 +1982,132 @@ export default class GoogleDockThemeExtension extends Extension {
         );
     }
 
+    _bindSystemMonitorShortcut() {
+        Main.wm.addKeybinding(
+            'toggle-system-monitor-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+            () => this._toggleSystemMonitor()
+        );
+    }
+
+    _unbindSystemMonitorShortcut() {
+        try {
+            Main.wm.removeKeybinding('toggle-system-monitor-shortcut');
+        } catch {
+            // Keybinding already removed
+        }
+    }
+
+    _toggleSystemMonitor() {
+        if (this._isLockScreenMode() || !this._sysMonPanel)
+            return;
+
+        const nowUs = GLib.get_monotonic_time();
+        if (this._lastSysMonToggleUs > 0 && (nowUs - this._lastSysMonToggleUs) < SUPER_DEDUP_US)
+            return;
+        this._lastSysMonToggleUs = nowUs;
+
+        if (this._sysMonPanel.isOpen) {
+            this._sysMonPanel.close();
+            return;
+        }
+
+        if (this._appsPanel?.isOpen)
+            this._appsPanel.close({ immediate: true });
+        if (this._fileSearchPanel?.isOpen)
+            this._fileSearchPanel.close({ immediate: true });
+        if (this._taskMgrPanel?.isOpen)
+            this._taskMgrPanel.close({ immediate: true });
+
+        this._sysMonPanel.open();
+    }
+
+    _bindFileSearchShortcut() {
+        Main.wm.addKeybinding(
+            'toggle-file-search-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+            () => this._toggleFileSearch()
+        );
+    }
+
+    _unbindFileSearchShortcut() {
+        try {
+            Main.wm.removeKeybinding('toggle-file-search-shortcut');
+        } catch {
+            // Keybinding already removed
+        }
+    }
+
+    _toggleFileSearch() {
+        if (this._isLockScreenMode() || !this._fileSearchPanel)
+            return;
+
+        const nowUs = GLib.get_monotonic_time();
+        if (this._lastFileSearchToggleUs > 0 && (nowUs - this._lastFileSearchToggleUs) < SUPER_DEDUP_US)
+            return;
+        this._lastFileSearchToggleUs = nowUs;
+
+        if (this._fileSearchPanel.isOpen) {
+            this._fileSearchPanel.close();
+            return;
+        }
+
+        if (this._appsPanel?.isOpen)
+            this._appsPanel.close({ immediate: true });
+        if (this._sysMonPanel?.isOpen)
+            this._sysMonPanel.close({ immediate: true });
+        if (this._taskMgrPanel?.isOpen)
+            this._taskMgrPanel.close({ immediate: true });
+
+        this._fileSearchPanel.open();
+    }
+
+    _bindTaskManagerShortcut() {
+        Main.wm.addKeybinding(
+            'toggle-task-manager-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+            () => this._toggleTaskManager()
+        );
+    }
+
+    _unbindTaskManagerShortcut() {
+        try {
+            Main.wm.removeKeybinding('toggle-task-manager-shortcut');
+        } catch {
+            // Keybinding already removed
+        }
+    }
+
+    _toggleTaskManager() {
+        if (this._isLockScreenMode() || !this._taskMgrPanel)
+            return;
+
+        const nowUs = GLib.get_monotonic_time();
+        if (this._lastTaskMgrToggleUs > 0 && (nowUs - this._lastTaskMgrToggleUs) < SUPER_DEDUP_US)
+            return;
+        this._lastTaskMgrToggleUs = nowUs;
+
+        if (this._taskMgrPanel.isOpen) {
+            this._taskMgrPanel.close();
+            return;
+        }
+
+        if (this._appsPanel?.isOpen)
+            this._appsPanel.close({ immediate: true });
+        if (this._sysMonPanel?.isOpen)
+            this._sysMonPanel.close({ immediate: true });
+        if (this._fileSearchPanel?.isOpen)
+            this._fileSearchPanel.close({ immediate: true });
+
+        this._taskMgrPanel.open();
+    }
+
     _handleSuperTap() {
         if (this._isLockScreenMode())
             return;
@@ -1942,6 +2116,24 @@ export default class GoogleDockThemeExtension extends Extension {
         if (this._lastSuperEventUs > 0 && (nowUs - this._lastSuperEventUs) < SUPER_DEDUP_US)
             return;
         this._lastSuperEventUs = nowUs;
+
+        if (this._taskMgrPanel?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._taskMgrPanel.close();
+            return;
+        }
+
+        if (this._fileSearchPanel?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._fileSearchPanel.close();
+            return;
+        }
+
+        if (this._sysMonPanel?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._sysMonPanel.close();
+            return;
+        }
 
         if (Main.overview.visible) {
             this._lastSuperOpenUs = 0;
@@ -2090,8 +2282,26 @@ export default class GoogleDockThemeExtension extends Extension {
         this._dateMenuOrigParent = null;
         this._dateMenuOrigIndex = 0;
 
+        this._unbindTaskManagerShortcut();
+        this._unbindFileSearchShortcut();
+        this._unbindSystemMonitorShortcut();
         this._restoreSuperKey();
         this._restoreNativeAppGrid();
+
+        if (this._taskMgrPanel) {
+            this._taskMgrPanel.destroy();
+            this._taskMgrPanel = null;
+        }
+
+        if (this._fileSearchPanel) {
+            this._fileSearchPanel.destroy();
+            this._fileSearchPanel = null;
+        }
+
+        if (this._sysMonPanel) {
+            this._sysMonPanel.destroy();
+            this._sysMonPanel = null;
+        }
 
         if (this._appsPanel) {
             this._appsPanel.destroy();
