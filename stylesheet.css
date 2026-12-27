@@ -2545,3 +2545,40 @@
     background-color: #141418;
     border-radius: 10px;
 }
+
+/* ============================================================================
+ * Radial File Converter Pinwheel (Drag file + Super + X)
+ * ============================================================================ */
+
+.google-dock-converter-slice-label {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f4f4f8;
+    text-align: center;
+}
+
+.google-dock-converter-slice-label.hovered {
+    color: #181822;
+}
+
+.google-dock-converter-center-label {
+    font-family: 'Google Sans Code', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #b4b8cc;
+    text-align: center;
+}
+
+.google-dock-converter-caption {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f4f4f8;
+    background-color: rgba(26, 26, 26, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 6px 14px;
+    max-width: 360px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+}

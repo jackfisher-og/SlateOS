@@ -81,5 +81,10 @@
       <summary>Toggle Clipboard History Panel</summary>
       <description>Global keyboard shortcut to open or close the centered clipboard history panel.</description>
     </key>
+    <key name="toggle-file-converter-shortcut" type="as">
+      <default><![CDATA[['<Super>x']]]></default>
+      <summary>Open File Converter Pinwheel</summary>
+      <description>Global keyboard shortcut while dragging (or after copying) a file to open the radial file-type converter pinwheel at the cursor.</description>
+    </key>
   </schema>
 </schemalist>

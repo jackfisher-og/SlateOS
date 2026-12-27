@@ -16,6 +16,7 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 | **`Super + Alt + Space`** | Toggle the centered **File Search** panel to search files and folders on your system. |
 | **`Super + T`** | Toggle the centered **Task Manager** panel listing all running foreground and background tasks. |
 | **`Super + Alt + V`** | Toggle the centered **Clipboard History** panel to search, pin, and re-copy recent text snippets. |
+| **`Super + X`** *(while dragging a file)* | Open the radial **File Converter Pinwheel** at the cursor; drop onto a format slice to save a converted copy in the original folder. |
 | **`Escape`** | Clear the active search/filter input, or close the currently open panel. |
 
 ---
@@ -40,6 +41,7 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 - **System File Search & Inline Calculator (`Super + Alt + Space`)**: Spotlight-style centered search bar that searches files and folders across your home directory asynchronously (excluding `.desktop` app launchers and noisy cache/build directories) and evaluates inline math (`145 * 1.2`, `18% of 450`, `sqrt(144)`) and unit conversions (`72f to c`, `10km to mi`, `4gb to mb`) instantaneously at the top of the panel. Supports `Up`/`Down` navigation, `Enter` to open or copy, and `Shift + Enter` (or the folder button) to reveal in Files.
 - **Task Manager (`Super + T`)**: Lists all running **Foreground** (windowed apps with icons) and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) termination controls (protecting PID 1 and `gnome-shell`).
 - **Clipboard History (`Super + Alt + V`)**: ChromeOS-style centered clipboard manager that tracks recent copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/Enter re-copy.
+- **Built-In Radial File Converter (`Super + X`)**: Click and drag any supported file (or copy it with `Ctrl + C`) and press **`Super + X`** to summon a radial pinwheel centered at the cursor with context-aware target formats (**Images**, **Documents**, **Spreadsheets**, **Presentations**, **PDF**, **Audio**, **Video**, **Data**, and **Archives**). Dropping the file onto a slice creates a non-overwriting converted copy directly in the original folder and reports progress via the top-center status pill.
 
 ### Top Bar, Compact Center Status Pills, Menus & Dialogs
 - **Adaptive Top Bar & Pill Clusters**: Transparent top bar on the desktop with optional ChromeOS-style translucent `#1a1a1a` pill capsules and accent-styled workspace dots that seamlessly merge into a solid `#1a1a1a` top bar whenever a normal window is maximized, with Date & Time anchored to the far left.
@@ -74,7 +76,7 @@ Configure these live in **Extensions Manager** → **Google Dock Theme** → **S
   - **Material You Accent Color**: Choose **Auto (Wallpaper)** or a preset (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**).
   - **Force `#1a1a1a` Dark Window Theme**: Toggle GTK4/Libadwaita and GTK3 dark surface and accent overrides.
 - **Panels & Shortcuts Tab**:
-  - Rebind or reset global shortcuts for **System Capacity**, **File Search**, **Task Manager**, and **Clipboard History**.
+  - Rebind or reset global shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, and **File Converter Pinwheel**.
   - Toggle **Clipboard History Tracking** and **Inline Calculator & Unit Converter**.
 
 ---

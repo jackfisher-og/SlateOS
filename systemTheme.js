@@ -228,8 +228,14 @@ function buildGtk3ThemeCss(palette) {
 
 window.background,
 dialog.background,
-messagedialog.background {
+messagedialog.background,
+filechooser,
+filechooser .dialog-vbox,
+actionbar,
+actionbar > revealer > box,
+toolbar {
     background-color: #1a1a1a;
+    background-image: none;
     color: #f2f2f2;
 }
 
@@ -242,10 +248,104 @@ headerbar,
 }
 
 placessidebar,
+placessidebar viewport,
+placessidebar list,
 .sidebar,
 stacksidebar {
     background-color: #131313;
+    color: #e6e8f0;
+}
+
+placessidebar row,
+placessidebar row label,
+placessidebar row image {
+    color: #e6e8f0;
+}
+
+placessidebar row:hover {
+    background-color: #22232a;
+}
+
+placessidebar row:selected,
+placessidebar row:selected label,
+placessidebar row:selected image {
+    background-color: ${accent};
+    color: ${ink};
+}
+
+.view,
+treeview.view,
+iconview.view,
+textview text,
+scrolledwindow,
+list {
+    background-color: #161616;
     color: #f2f2f2;
+}
+
+treeview.view header button {
+    background-color: #1a1a1a;
+    background-image: none;
+    color: #a8abb8;
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+.view:selected,
+.view:selected:focus,
+treeview.view:selected,
+treeview.view:selected:focus,
+iconview:selected,
+row:selected {
+    background-color: ${accent};
+    color: ${ink};
+}
+
+filechooser .path-bar,
+.path-bar {
+    background-color: #1a1a1a;
+}
+
+button,
+.path-bar button,
+combobox button {
+    background-color: #25252b;
+    background-image: none;
+    color: #f2f2f2;
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: none;
+    text-shadow: none;
+}
+
+button:hover,
+.path-bar button:hover,
+combobox button:hover {
+    background-color: #30313c;
+    color: #ffffff;
+}
+
+button:checked,
+.path-bar button:checked,
+button.suggested-action {
+    background-color: ${accent};
+    background-image: none;
+    color: ${ink};
+    border-color: transparent;
+}
+
+button.suggested-action label {
+    color: ${ink};
+}
+
+entry {
+    background-color: #222228;
+    background-image: none;
+    color: #f2f2f2;
+    border-color: rgba(255, 255, 255, 0.12);
+    caret-color: ${accent};
+}
+
+entry:focus {
+    border-color: ${accent};
 }
 
 popover.background,
@@ -253,6 +353,13 @@ menu,
 .menu {
     background-color: #1a1a1a;
     color: #f2f2f2;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+menu menuitem:hover,
+.menu menuitem:hover {
+    background-color: ${accent};
+    color: ${ink};
 }
 ${COLOR_BLOCK_END}`;
 }
@@ -297,6 +404,7 @@ export class SystemThemeManager {
         this._fontsInstalled = false;
         this._accentPalette = { hex: '#c8cdfa', inkHex: '#181822' };
         this._prevColorScheme = null;
+        this._prevGtkTheme = null;
         this._prevFonts = null;
         this._interfaceSettings = null;
         this._wmSettings = null;
@@ -660,8 +768,13 @@ export class SystemThemeManager {
             this._prevColorScheme = currentScheme;
             if (currentScheme !== 'prefer-dark')
                 iface.set_string('color-scheme', 'prefer-dark');
+
+            const currentGtkTheme = iface.get_string('gtk-theme');
+            this._prevGtkTheme = currentGtkTheme;
+            if (!/dark$/i.test(currentGtkTheme))
+                iface.set_string('gtk-theme', 'Adwaita-dark');
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to set color-scheme: ${e.message}`);
+            console.error(`[GoogleDockTheme] Failed to set dark scheme/gtk-theme: ${e.message}`);
         }
 
         this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette));
@@ -683,11 +796,17 @@ export class SystemThemeManager {
                 if (current === 'prefer-dark' && this._prevColorScheme !== 'prefer-dark')
                     this._interfaceSettings.set_string('color-scheme', this._prevColorScheme);
             }
+            if (this._interfaceSettings && this._prevGtkTheme !== null) {
+                const currentTheme = this._interfaceSettings.get_string('gtk-theme');
+                if (currentTheme === 'Adwaita-dark' && this._prevGtkTheme !== 'Adwaita-dark')
+                    this._interfaceSettings.set_string('gtk-theme', this._prevGtkTheme);
+            }
         } catch {
             // Ignore restore errors during shutdown
         }
 
         this._prevColorScheme = null;
+        this._prevGtkTheme = null;
         if (!this._fontsInstalled)
             this._interfaceSettings = null;
     }

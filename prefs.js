@@ -218,6 +218,16 @@ export default class GoogleDockThemePreferences extends ExtensionPreferences {
             subtitle: 'Search, pin, and re-copy recent clipboard text snippets',
         });
 
+        this._addShortcutRow({
+            window,
+            group: hotkeysGroup,
+            settings,
+            signalIds,
+            key: 'toggle-file-converter-shortcut',
+            title: 'File Converter Pinwheel',
+            subtitle: 'Drag a file and press to open the radial format converter at the cursor',
+        });
+
         const modulesGroup = new Adw.PreferencesGroup({
             title: 'Utility Features',
             description: 'Toggle optional background tracking and inline tools.',

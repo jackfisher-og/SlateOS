@@ -17,6 +17,7 @@ import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewContro
 import { AccentThemeManager } from './accentTheme.js';
 import { GoogleAppsPanel } from './appsPanel.js';
 import { ClipboardHistoryPanel } from './clipboardPanel.js';
+import { FileConverterPinwheel } from './fileConverterPinwheel.js';
 import { FileSearchPanel } from './fileSearchPanel.js';
 import { LockScreenManager } from './lockScreen.js';
 import { PhoneMirrorManager } from './phoneMirror.js';
@@ -1419,6 +1420,7 @@ export default class GoogleDockThemeExtension extends Extension {
         this._lastFileSearchToggleUs = 0;
         this._lastTaskMgrToggleUs = 0;
         this._lastClipboardToggleUs = 0;
+        this._lastFileConverterToggleUs = 0;
         this._syncingShowApps = false;
         this._settingsSignalIds = [];
 
@@ -1532,6 +1534,12 @@ export default class GoogleDockThemeExtension extends Extension {
         this._topOsdPill = new TopBarOsdPill();
         this._topOsdPill.enable();
 
+        // Radial File Converter Pinwheel (Drag file + Super + X)
+        this._fileConverter = new FileConverterPinwheel({
+            onNotify: opts => this._topOsdPill?.showPill(opts),
+        });
+        this._fileConverter.enable();
+
         // Dynamic Material You Accent Engine (wallpaper-extracted or preset)
         this._accentTheme = new AccentThemeManager({
             settings: this._settings,
@@ -1539,6 +1547,7 @@ export default class GoogleDockThemeExtension extends Extension {
                 this._systemTheme?.setAccentPalette(palette);
                 this._sysMonPanel?.setAccentColor(palette?.hex);
                 this._topOsdPill?.setAccentColor(palette?.hex);
+                this._fileConverter?.setAccentColor(palette?.hex);
             },
         });
         this._accentTheme.enable();
@@ -1551,6 +1560,7 @@ export default class GoogleDockThemeExtension extends Extension {
         this._bindFileSearchShortcut();
         this._bindTaskManagerShortcut();
         this._bindClipboardShortcut();
+        this._bindFileConverterShortcut();
 
         // Keep dock sized and centered on monitor / scale / allocation changes
         Main.layoutManager.connectObject(
@@ -1677,6 +1687,7 @@ export default class GoogleDockThemeExtension extends Extension {
     _onSessionModeUpdated() {
         if (this._isLockScreenMode()) {
             this._topOsdPill?.hide();
+            this._fileConverter?.close();
             this._windowPreview?.hideImmediate();
             this._appsPanel?.close({ immediate: true });
             this._sysMonPanel?.close({ immediate: true });
@@ -2285,6 +2296,37 @@ export default class GoogleDockThemeExtension extends Extension {
         this._clipboardPanel.open();
     }
 
+    _bindFileConverterShortcut() {
+        Main.wm.addKeybinding(
+            'toggle-file-converter-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+            () => this._triggerFileConverter()
+        );
+    }
+
+    _unbindFileConverterShortcut() {
+        try {
+            Main.wm.removeKeybinding('toggle-file-converter-shortcut');
+        } catch {
+            // Keybinding already removed
+        }
+    }
+
+    _triggerFileConverter() {
+        if (this._isLockScreenMode() || !this._fileConverter)
+            return;
+
+        const nowUs = GLib.get_monotonic_time();
+        if (this._lastFileConverterToggleUs > 0 && (nowUs - this._lastFileConverterToggleUs) < SUPER_DEDUP_US)
+            return;
+        this._lastFileConverterToggleUs = nowUs;
+
+        this._windowPreview?.hideImmediate();
+        this._fileConverter.triggerAtCursor();
+    }
+
     _handleSuperTap() {
         if (this._isLockScreenMode())
             return;
@@ -2467,12 +2509,18 @@ export default class GoogleDockThemeExtension extends Extension {
         this._dateMenuOrigParent = null;
         this._dateMenuOrigIndex = 0;
 
+        this._unbindFileConverterShortcut();
         this._unbindClipboardShortcut();
         this._unbindTaskManagerShortcut();
         this._unbindFileSearchShortcut();
         this._unbindSystemMonitorShortcut();
         this._restoreSuperKey();
         this._restoreNativeAppGrid();
+
+        if (this._fileConverter) {
+            this._fileConverter.disable();
+            this._fileConverter = null;
+        }
 
         if (this._topOsdPill) {
             this._topOsdPill.disable();
