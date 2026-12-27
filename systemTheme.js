@@ -588,32 +588,43 @@ export class SystemThemeManager {
                 if (!GLib.file_test(srcPath, GLib.FileTest.IS_REGULAR))
                     continue;
 
+                const srcFile = Gio.File.new_for_path(srcPath);
                 const destPath = GLib.build_filenamev([destDir, fontName]);
                 const destFile = Gio.File.new_for_path(destPath);
 
-                let needsLink = true;
+                // Copy actual .ttf files (not symlinks!) so Flatpak sandboxes
+                // (e.g. Extension Manager), which bind-mount ~/.local/share/fonts
+                // without the extension directory, can read every font cleanly.
+                let needsCopy = true;
                 if (destFile.query_exists(null)) {
                     try {
-                        const info = destFile.query_info(
-                            'standard::symlink-target',
+                        const destInfo = destFile.query_info(
+                            'standard::is-symlink,standard::size',
                             Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS,
                             null
                         );
-                        if (info.get_symlink_target() === srcPath)
-                            needsLink = false;
-                        else
+                        if (destInfo.get_is_symlink()) {
                             destFile.delete(null);
+                        } else {
+                            const srcInfo = srcFile.query_info(
+                                'standard::size',
+                                Gio.FileQueryInfoFlags.NONE,
+                                null
+                            );
+                            if (destInfo.get_size() === srcInfo.get_size())
+                                needsCopy = false;
+                        }
                     } catch {
                         try {
                             destFile.delete(null);
                         } catch {
-                            needsLink = false;
+                            needsCopy = false;
                         }
                     }
                 }
 
-                if (needsLink) {
-                    destFile.make_symbolic_link(srcPath, null);
+                if (needsCopy) {
+                    srcFile.copy(destFile, Gio.FileCopyFlags.OVERWRITE, null, null);
                     cacheDirty = true;
                 }
             }

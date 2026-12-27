@@ -83,31 +83,59 @@ Configure these live in **Extensions Manager** → **Google Dock Theme** → **S
 
 ## Installation
 
-1. Symlink (or copy) this directory into your GNOME Shell extensions folder using the extension UUID (`google-dock-theme@local`):
+### Requirements
+- **GNOME Shell 45 – 51** (Wayland or X11)
+- `git` and `glib-compile-schemas` (included with GLib on most Linux distributions)
+
+### Install from GitHub
+
+1. Clone the repository directly into your GNOME Shell extensions directory using the extension UUID (`google-dock-theme@local`):
 
    ```bash
-   ln -s /home/jackfisher/GoogleDockTheme ~/.local/share/gnome-shell/extensions/google-dock-theme@local
+   mkdir -p ~/.local/share/gnome-shell/extensions
+   git clone https://github.com/jackfisher-og/GoogleDockTheme.git ~/.local/share/gnome-shell/extensions/google-dock-theme@local
    ```
 
-2. If you modify the GSettings schema XML, recompile it:
+2. Compile the GSettings schema:
 
    ```bash
-   glib-compile-schemas /home/jackfisher/GoogleDockTheme/schemas/
+   glib-compile-schemas ~/.local/share/gnome-shell/extensions/google-dock-theme@local/schemas/
    ```
 
-3. **Log out and log back in** (required on Wayland so GNOME Shell loads `metadata.json`, `unlock-dialog` session mode, and compiled schemas), then enable **Google Dock Theme** in **Extensions Manager** or via CLI:
+3. **Log out and log back in** (required on Wayland so GNOME Shell loads `metadata.json`, `unlock-dialog` session mode, and the compiled schema).
+
+4. Enable **Google Dock Theme** using **Extension Manager** or via the terminal:
 
    ```bash
    gnome-extensions enable google-dock-theme@local
    ```
 
+### Updating
+
+```bash
+cd ~/.local/share/gnome-shell/extensions/google-dock-theme@local
+git pull
+glib-compile-schemas schemas/
+```
+
+Then **log out and log back in** to load the updated extension modules.
+
+### Uninstalling
+
+```bash
+gnome-extensions disable google-dock-theme@local
+rm -rf ~/.local/share/gnome-shell/extensions/google-dock-theme@local
+```
+
+Disabling the extension automatically restores your previous system fonts, Fontconfig rules, GTK3/GTK4 themes, and GNOME Shell defaults.
+
 ---
 
-## Optional Setup: Phone Screen Mirroring (`scrcpy`)
+## Phone Screen Mirroring (`scrcpy`)
 
-The dock's phone mirroring button only appears when **`scrcpy`** and **`adb`** are installed and an Android device is connected.
+The dock includes an optional Android phone mirroring button that automatically appears next to the **G** launcher pill whenever **`scrcpy`** and **`adb`** are installed and a device is connected. Clicking it launches (or focuses) `scrcpy`, and the `scrcpy` window is kept out of the dock's app list.
 
-### 1. Install `scrcpy`
+### Install `scrcpy`
 
 - **Fedora**:
   ```bash
@@ -123,9 +151,9 @@ The dock's phone mirroring button only appears when **`scrcpy`** and **`adb`** a
   sudo pacman -S scrcpy
   ```
 
-### 2. Enable USB Debugging on Android
+### USB Debugging Setup (Android)
 
-1. Open **Settings → About Phone** and tap **Build Number** 7 times to unlock **Developer Options**.
-2. Open **Settings → System → Developer Options** and enable **USB Debugging**.
-3. Connect your phone via USB and tap **Allow** on the USB Debugging prompt.
-4. A slate circular phone icon will automatically appear next to the **G** pill button in the dock—click it to launch or focus your phone screen.
+1. On your Android phone, open **Settings → About Phone** and tap **Build Number** 7 times to unlock **Developer Options**.
+2. Go to **Settings → System → Developer Options** and enable **USB Debugging**.
+3. Connect your phone to your PC with a USB cable and tap **Allow** on the **Allow USB debugging?** prompt on your phone (optionally check *Always allow from this computer*).
+4. Once authorized, a slate circular phone icon will automatically appear to the right of the **G** pill button in the dock—click it to start or focus screen mirroring.
