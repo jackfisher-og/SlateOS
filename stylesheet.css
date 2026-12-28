@@ -974,9 +974,17 @@
     border-radius: 999px;
     padding: 0;
     margin: 0;
-    border: none;
+    border: 1px solid transparent;
     box-shadow: none;
     transition-duration: 320ms;
+}
+
+#dash.slateos .dash-item-container .slateos-phone-circle.wireless {
+    border: 1.5px solid rgba(200, 205, 250, 0.55);
+}
+
+#dash.slateos .dash-item-container .slateos-phone-circle.disconnected {
+    opacity: 0.65;
 }
 
 #dash.slateos .dash-item-container .slateos-phone-button:hover .slateos-phone-circle,
@@ -2715,4 +2723,274 @@
 .slateos-osk-key.enter-key.pressed {
     background-color: #d8dcfb;
     color: #181822;
+}
+
+/* ============================================================================
+ * Centered Wireless Phone Mirroring Panel (scrcpy Wireless Debugging)
+ * ============================================================================ */
+
+.slateos-wireless-backdrop {
+    background-color: transparent;
+}
+
+.slateos-wireless-panel {
+    background-color: #1a1a1a;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 20px;
+    spacing: 14px;
+    font-family: 'Google Sans', sans-serif;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+}
+
+.slateos-wireless-header {
+    spacing: 8px;
+    padding: 0 2px;
+}
+
+.slateos-wireless-title-col {
+    spacing: 2px;
+}
+
+.slateos-wireless-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #f4f4f8;
+}
+
+.slateos-wireless-subtitle {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #9b9eb0;
+}
+
+.slateos-wireless-icon-btn,
+.slateos-wireless-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background-color: #25252b;
+    color: #d8dae6;
+    border: none;
+    transition-duration: 160ms;
+}
+
+.slateos-wireless-icon-btn:hover,
+.slateos-wireless-icon-btn:focus,
+.slateos-wireless-close:hover,
+.slateos-wireless-close:focus {
+    background-color: #343440;
+    color: #ffffff;
+}
+
+.slateos-wireless-devices {
+    spacing: 8px;
+}
+
+.slateos-wireless-section-label {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #c8cdfa;
+    padding: 2px 4px 0 4px;
+}
+
+.slateos-wireless-device-row {
+    background-color: #232329;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 10px 12px;
+    spacing: 10px;
+}
+
+.slateos-wireless-device-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: #31323f;
+}
+
+.slateos-wireless-device-icon {
+    color: #c8cdfa;
+}
+
+.slateos-wireless-device-info {
+    spacing: 2px;
+}
+
+.slateos-wireless-device-name {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f4f4f8;
+}
+
+.slateos-wireless-device-serial {
+    font-family: 'Google Sans Code', monospace;
+    font-size: 11px;
+    color: #8f92a6;
+}
+
+.slateos-wireless-tabs {
+    spacing: 8px;
+}
+
+.slateos-wireless-tab {
+    background-color: #25252b;
+    color: #cfd1de;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    transition-duration: 140ms;
+}
+
+.slateos-wireless-tab:hover {
+    background-color: #30313c;
+    color: #ffffff;
+}
+
+.slateos-wireless-tab.active {
+    background-color: #c8cdfa;
+    color: #181822;
+    font-weight: 600;
+}
+
+.slateos-wireless-body {
+    spacing: 10px;
+}
+
+.slateos-wireless-hint {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    color: #a4a6b8;
+    padding: 0 2px;
+}
+
+.slateos-wireless-chips {
+    spacing: 6px;
+}
+
+.slateos-wireless-chip {
+    background-color: rgba(200, 205, 250, 0.14);
+    color: #c8cdfa;
+    border: 1px solid rgba(200, 205, 250, 0.28);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: 'Google Sans Code', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    transition-duration: 140ms;
+}
+
+.slateos-wireless-chip:hover,
+.slateos-wireless-chip:focus {
+    background-color: rgba(200, 205, 250, 0.24);
+    border-color: rgba(200, 205, 250, 0.55);
+}
+
+.slateos-wireless-entry {
+    background-color: #25252b;
+    color: #f4f4f8;
+    caret-color: #c8cdfa;
+    selected-color: #181822;
+    selection-background-color: #c8cdfa;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 10px 16px;
+    font-family: 'Google Sans Code', monospace;
+    font-size: 13px;
+    transition-duration: 150ms;
+}
+
+.slateos-wireless-entry:focus {
+    background-color: #292a33;
+    border: 2px solid #c8cdfa;
+    padding: 9px 15px;
+}
+
+.slateos-wireless-entry StLabel.hint-text {
+    font-family: 'Google Sans', sans-serif;
+    color: #8f92a6;
+}
+
+.slateos-wireless-primary-btn,
+.slateos-wireless-mirror-btn {
+    background-color: #c8cdfa;
+    color: #181822;
+    border-radius: 999px;
+    border: none;
+    padding: 9px 16px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition-duration: 140ms;
+}
+
+.slateos-wireless-mirror-btn {
+    padding: 6px 14px;
+    font-size: 12px;
+}
+
+.slateos-wireless-primary-btn:hover,
+.slateos-wireless-primary-btn:focus,
+.slateos-wireless-mirror-btn:hover,
+.slateos-wireless-mirror-btn:focus {
+    background-color: #d8dcfb;
+    color: #181822;
+}
+
+.slateos-wireless-secondary-btn {
+    background-color: #31323f;
+    color: #ececf2;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 6px 12px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    transition-duration: 140ms;
+}
+
+.slateos-wireless-secondary-btn:hover,
+.slateos-wireless-secondary-btn:focus {
+    background-color: #3e4050;
+    color: #ffffff;
+}
+
+.slateos-wireless-danger-btn {
+    background-color: rgba(242, 139, 130, 0.14);
+    color: #f28b82;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 139, 130, 0.28);
+    padding: 6px 12px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    transition-duration: 140ms;
+}
+
+.slateos-wireless-danger-btn:hover,
+.slateos-wireless-danger-btn:focus {
+    background-color: #f28b82;
+    color: #181822;
+    border-color: transparent;
+}
+
+.slateos-wireless-status {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #8f92a6;
+    padding: 2px 4px 0 4px;
+}
+
+.slateos-wireless-status.success {
+    color: #81c995;
+}
+
+.slateos-wireless-status.error {
+    color: #f28b82;
 }

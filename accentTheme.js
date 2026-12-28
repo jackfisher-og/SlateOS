@@ -364,11 +364,12 @@ function buildDynamicAccentCss(palette) {
     color: ${inkHex};
 }
 
-/* Apps Panel, System Monitor, File Search, Task Manager, Clipboard, Window Previews */
+/* Apps Panel, System Monitor, File Search, Task Manager, Clipboard, Wireless Phone, Window Previews */
 .slateos-search-entry:focus,
 .slateos-filesearch-entry:focus,
 .slateos-taskmgr-search:focus,
-.slateos-clipboard-search:focus {
+.slateos-clipboard-search:focus,
+.slateos-wireless-entry:focus {
     border-color: ${hex};
     caret-color: ${hex};
     selection-background-color: ${hex};
@@ -383,8 +384,15 @@ function buildDynamicAccentCss(palette) {
 .slateos-clipboard-pin-btn.pinned,
 .slateos-apps-url-icon,
 .slateos-apps-url-subtitle,
+.slateos-wireless-section-label,
+.slateos-wireless-device-icon,
+.slateos-wireless-chip,
 .slateos-osk-key.latched {
     color: ${hex};
+}
+
+#dash.slateos .dash-item-container .slateos-phone-circle.wireless {
+    border-color: ${soft55};
 }
 
 .slateos-filesearch-row.selected,
@@ -394,13 +402,16 @@ function buildDynamicAccentCss(palette) {
 }
 
 .slateos-filesearch-calc-card,
-.slateos-apps-url-card {
+.slateos-apps-url-card,
+.slateos-wireless-chip {
     background-color: ${soft14};
     border-color: ${soft28};
 }
 
 .slateos-apps-url-card:hover,
-.slateos-apps-url-card:focus {
+.slateos-apps-url-card:focus,
+.slateos-wireless-chip:hover,
+.slateos-wireless-chip:focus {
     background-color: ${soft24};
     border-color: ${soft55};
 }
@@ -410,12 +421,19 @@ function buildDynamicAccentCss(palette) {
 .slateos-taskmgr-tab.active,
 .slateos-clipboard-copy-badge,
 .slateos-apps-url-hint,
+.slateos-wireless-tab.active,
+.slateos-wireless-primary-btn,
+.slateos-wireless-mirror-btn,
 .slateos-osk-key.enter-key,
 .slateos-osk-key.locked {
     background-color: ${hex};
     color: ${inkHex};
 }
 
+.slateos-wireless-primary-btn:hover,
+.slateos-wireless-primary-btn:focus,
+.slateos-wireless-mirror-btn:hover,
+.slateos-wireless-mirror-btn:focus,
 .slateos-osk-key.enter-key:hover,
 .slateos-osk-key.enter-key.pressed {
     background-color: ${hoverHex};

@@ -9,10 +9,12 @@ import St from 'gi://St';
 
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import { AccentThemeManager } from './accentTheme.js';
 import { SlateOSAppsPanel } from './appsPanel.js';
@@ -20,7 +22,7 @@ import { ClipboardHistoryPanel } from './clipboardPanel.js';
 import { FileConverterPinwheel } from './fileConverterPinwheel.js';
 import { FileSearchPanel } from './fileSearchPanel.js';
 import { LockScreenManager } from './lockScreen.js';
-import { PhoneMirrorManager } from './phoneMirror.js';
+import { PhoneMirrorManager, PhoneWirelessPanel } from './phoneMirror.js';
 import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
@@ -194,11 +196,14 @@ function isPixbufCircular(pixbuf) {
 
 const SlateOSDash = GObject.registerClass(
 class SlateOSDash extends Dash.Dash {
-    _init(settings, extensionPath, onLayoutChanged, previewCallbacks = null) {
+    _init(settings, extensionPath, onLayoutChanged, previewCallbacks = null, phoneCallbacks = null) {
         this._settings = settings;
         this._extensionPath = extensionPath;
         this._onLayoutChanged = onLayoutChanged;
         this._previewCallbacks = previewCallbacks;
+        this._phoneCallbacks = phoneCallbacks;
+        this._phoneMenu = null;
+        this._phoneMenuManager = null;
 
         super._init();
 
@@ -255,10 +260,13 @@ class SlateOSDash extends Dash.Dash {
             this._iconTheme = null;
             this._googleLauncherGIcon = null;
             this._googlePill = null;
+            this._closePhoneMenu();
+            this._phoneMenuManager = null;
             if (this._phoneMirror) {
                 this._phoneMirror.destroy();
                 this._phoneMirror = null;
             }
+            this._phoneCallbacks = null;
             this._phoneContainer = null;
             this._phoneButton = null;
             this._phoneCircle = null;
@@ -292,7 +300,24 @@ class SlateOSDash extends Dash.Dash {
         this.applyIconGap();
         this._adjustIconSize();
 
-        this._phoneMirror = new PhoneMirrorManager(device => this._onPhoneDeviceChanged(device));
+        this._phoneMirror = new PhoneMirrorManager({
+            settings: this._settings,
+            onDeviceChanged: (device, devices) => this._onPhoneDeviceChanged(device, devices),
+            onNotify: opts => this._phoneCallbacks?.onNotify?.(opts),
+            onRequestWirelessSetup: () => this._phoneCallbacks?.onOpenWirelessSetup?.(),
+        });
+        this.syncPhoneButtonVisibility();
+    }
+
+    get phoneMirror() {
+        return this._phoneMirror;
+    }
+
+    syncPhoneButtonVisibility() {
+        this._onPhoneDeviceChanged(
+            this._phoneMirror?.currentDevice ?? null,
+            this._phoneMirror?.devices ?? []
+        );
     }
 
     isFloating() {
@@ -387,8 +412,18 @@ class SlateOSDash extends Dash.Dash {
                 this._phoneContainer.hideLabel();
         });
 
+        this._phoneButton.connect('button-press-event', (_actor, event) => {
+            if (event.get_button() === 3) {
+                this._phoneContainer.hideLabel();
+                this._openPhoneContextMenu();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+
         this._phoneButton.connect('clicked', () => {
             this._phoneContainer.hideLabel();
+            this._closePhoneMenu();
             this._phoneMirror?.launch();
         });
 
@@ -396,17 +431,129 @@ class SlateOSDash extends Dash.Dash {
         this._dashContainer.insert_child_at_index(this._phoneContainer, 1);
     }
 
-    _onPhoneDeviceChanged(device) {
+    _closePhoneMenu() {
+        const menu = this._phoneMenu;
+        if (!menu)
+            return;
+        this._phoneMenu = null;
+        if (menu.isOpen)
+            menu.close(BoxPointer.PopupAnimation.NONE);
+        this._phoneMenuManager?.removeMenu(menu);
+        menu.destroy();
+    }
+
+    _openPhoneContextMenu() {
+        this._closePhoneMenu();
+        if (!this._phoneButton || !this._phoneMirror?.isAvailable)
+            return;
+
+        if (!this._phoneMenuManager)
+            this._phoneMenuManager = new PopupMenu.PopupMenuManager(this._phoneButton);
+
+        const menu = new PopupMenu.PopupMenu(this._phoneButton, 0.5, St.Side.BOTTOM);
+        menu.actor.add_style_class_name('slateos-phone-menu');
+        if (menu.box)
+            menu.box.set_style('background-color: #1a1a1a;');
+
+        const devices = this._phoneMirror.devices;
+        if (devices.length > 0) {
+            for (const dev of devices) {
+                const name = dev.model || dev.serial;
+                const mode = dev.transport === 'wireless' ? 'Wireless' : 'USB';
+                const itemLabel = dev.state === 'unauthorized'
+                    ? `${name} (${mode} — Authorize on Phone)`
+                    : `Mirror ${name} (${mode})`;
+                menu.addAction(itemLabel, () => this._phoneMirror?.launch(dev));
+            }
+            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        }
+
+        const usbDev = this._phoneMirror.usbDevice;
+        if (usbDev) {
+            menu.addAction('Switch to Wireless (TCP/IP)', () => {
+                this._phoneMirror?.enableWirelessFromUsb(usbDev);
+            });
+        }
+
+        menu.addAction('Wireless Debugging Setup…', () => {
+            this._phoneCallbacks?.onOpenWirelessSetup?.();
+        });
+
+        if (this._phoneMirror.hasWirelessDevice) {
+            menu.addAction('Disconnect Wireless', () => {
+                this._phoneMirror?.disconnectWireless();
+            });
+        }
+
+        menu.addAction('Rescan Devices', () => {
+            this._phoneMirror?.refreshNow({ triggerWirelessAutoConnect: true });
+        });
+
+        Main.uiGroup.add_child(menu.actor);
+        this._phoneMenuManager.addMenu(menu);
+        this._phoneMenu = menu;
+
+        menu.connect('open-state-changed', (_m, isOpen) => {
+            if (isOpen)
+                return;
+            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                if (this._phoneMenu === menu) {
+                    this._phoneMenu = null;
+                    this._phoneMenuManager?.removeMenu(menu);
+                    menu.destroy();
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+
+        menu.open(BoxPointer.PopupAnimation.FULL);
+    }
+
+    _onPhoneDeviceChanged(device, _devices = []) {
         if (!this._phoneContainer)
             return;
 
-        if (!device) {
+        let alwaysShow = false;
+        try {
+            alwaysShow = Boolean(
+                this._phoneMirror?.isAvailable &&
+                this._settings?.get_boolean('phone-always-show-button')
+            );
+        } catch {
+            alwaysShow = false;
+        }
+
+        if (!device && !alwaysShow) {
             this._phoneContainer.hideLabel();
             this._phoneContainer.visible = false;
+            this._phoneCircle?.remove_style_class_name('wireless');
+            this._phoneCircle?.remove_style_class_name('disconnected');
         } else {
-            const label = device.state === 'unauthorized'
-                ? 'Authorize USB Debugging on Phone'
-                : (device.model ? `Mirror ${device.model}` : 'Mirror Phone');
+            let label;
+            if (!device) {
+                label = 'Connect Phone Wirelessly';
+                this._phoneCircle?.remove_style_class_name('wireless');
+                this._phoneCircle?.add_style_class_name('disconnected');
+            } else if (device.state === 'unauthorized') {
+                label = device.transport === 'wireless'
+                    ? 'Authorize Wireless Debugging on Phone'
+                    : 'Authorize USB Debugging on Phone';
+                this._phoneCircle?.remove_style_class_name('disconnected');
+                if (device.transport === 'wireless')
+                    this._phoneCircle?.add_style_class_name('wireless');
+                else
+                    this._phoneCircle?.remove_style_class_name('wireless');
+            } else {
+                const name = device.model ? `Mirror ${device.model}` : 'Mirror Phone';
+                const mode = device.transport === 'wireless' ? 'Wireless' : 'USB';
+                label = `${name} (${mode})`;
+                this._phoneCircle?.remove_style_class_name('disconnected');
+                if (device.transport === 'wireless')
+                    this._phoneCircle?.add_style_class_name('wireless');
+                else
+                    this._phoneCircle?.remove_style_class_name('wireless');
+            }
+
             this._phoneContainer.setLabelText(label);
             if (this._phoneContainer.label &&
                 !this._phoneContainer.label.has_style_class_name('slateos-tooltip'))
@@ -1448,6 +1595,10 @@ export default class SlateOSExtension extends Extension {
                 },
                 onLeave: item => this._windowPreview?.onIconLeave(item),
                 onInteract: () => this._windowPreview?.hideImmediate(),
+            },
+            {
+                onNotify: opts => this._topOsdPill?.showPill(opts),
+                onOpenWirelessSetup: () => this._openPhoneWirelessPanel(),
             }
         );
         this._container.set_child(this._dash);
@@ -1531,6 +1682,12 @@ export default class SlateOSExtension extends Extension {
             this._settings.get_boolean('enable-clipboard-history')
         );
 
+        // Centered Wireless Phone Mirroring panel (pair & connect Android over Wi-Fi)
+        this._phoneWirelessPanel = new PhoneWirelessPanel({
+            settings: this._settings,
+            phoneMirror: this._dash.phoneMirror,
+        });
+
         // Compact Top-Center Status / OSD Pill replacing stock GNOME OSD popups
         this._topOsdPill = new TopBarOsdPill();
         this._topOsdPill.enable();
@@ -1583,6 +1740,7 @@ export default class SlateOSExtension extends Extension {
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
+                this._phoneWirelessPanel?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             'startup-complete', () => this._updateGeometry(),
@@ -1601,6 +1759,7 @@ export default class SlateOSExtension extends Extension {
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
+                this._phoneWirelessPanel?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             this
@@ -1622,6 +1781,7 @@ export default class SlateOSExtension extends Extension {
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
+                this._phoneWirelessPanel?.repositionIfOpen();
             }),
             this._settings.connect('changed::dock-transparency', () => {
                 this._dash.applyTransparency();
@@ -1631,6 +1791,7 @@ export default class SlateOSExtension extends Extension {
                 this._fileSearchPanel?.applyTransparency();
                 this._taskMgrPanel?.applyTransparency();
                 this._clipboardPanel?.applyTransparency();
+                this._phoneWirelessPanel?.applyTransparency();
             }),
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
@@ -1663,6 +1824,9 @@ export default class SlateOSExtension extends Extension {
                 this._touchKeyboard?.setEnabled(
                     this._settings.get_boolean('enable-touch-keyboard')
                 );
+            }),
+            this._settings.connect('changed::phone-always-show-button', () => {
+                this._dash?.syncPhoneButtonVisibility();
             })
         );
 
@@ -1682,8 +1846,28 @@ export default class SlateOSExtension extends Extension {
             this._sysMonPanel?.isOpen ||
             this._fileSearchPanel?.isOpen ||
             this._taskMgrPanel?.isOpen ||
-            this._clipboardPanel?.isOpen
+            this._clipboardPanel?.isOpen ||
+            this._phoneWirelessPanel?.isOpen
         );
+    }
+
+    _openPhoneWirelessPanel() {
+        if (this._isLockScreenMode() || !this._phoneWirelessPanel)
+            return;
+
+        this._windowPreview?.hideImmediate();
+        if (this._appsPanel?.isOpen)
+            this._appsPanel.close({ immediate: true });
+        if (this._sysMonPanel?.isOpen)
+            this._sysMonPanel.close({ immediate: true });
+        if (this._fileSearchPanel?.isOpen)
+            this._fileSearchPanel.close({ immediate: true });
+        if (this._taskMgrPanel?.isOpen)
+            this._taskMgrPanel.close({ immediate: true });
+        if (this._clipboardPanel?.isOpen)
+            this._clipboardPanel.close({ immediate: true });
+
+        this._phoneWirelessPanel.open();
     }
 
     _syncTopBarPills() {
@@ -1713,6 +1897,7 @@ export default class SlateOSExtension extends Extension {
             this._fileSearchPanel?.close({ immediate: true });
             this._taskMgrPanel?.close({ immediate: true });
             this._clipboardPanel?.close({ immediate: true });
+            this._phoneWirelessPanel?.close({ immediate: true });
             if (this._container)
                 this._container.visible = false;
             Main.panel?.remove_style_class_name('slateos-panel-maximized');
@@ -2024,6 +2209,8 @@ export default class SlateOSExtension extends Extension {
                     this._taskMgrPanel.close({ immediate: true });
                 if (this._clipboardPanel?.isOpen)
                     this._clipboardPanel.close({ immediate: true });
+                if (this._phoneWirelessPanel?.isOpen)
+                    this._phoneWirelessPanel.close({ immediate: true });
                 this._schedulePanelBgUpdate();
             },
             'hiding', () => this._schedulePanelBgUpdate(),
@@ -2176,6 +2363,8 @@ export default class SlateOSExtension extends Extension {
             this._taskMgrPanel.close({ immediate: true });
         if (this._clipboardPanel?.isOpen)
             this._clipboardPanel.close({ immediate: true });
+        if (this._phoneWirelessPanel?.isOpen)
+            this._phoneWirelessPanel.close({ immediate: true });
 
         this._sysMonPanel.open();
     }
@@ -2221,6 +2410,8 @@ export default class SlateOSExtension extends Extension {
             this._taskMgrPanel.close({ immediate: true });
         if (this._clipboardPanel?.isOpen)
             this._clipboardPanel.close({ immediate: true });
+        if (this._phoneWirelessPanel?.isOpen)
+            this._phoneWirelessPanel.close({ immediate: true });
 
         this._fileSearchPanel.open();
     }
@@ -2266,6 +2457,8 @@ export default class SlateOSExtension extends Extension {
             this._fileSearchPanel.close({ immediate: true });
         if (this._clipboardPanel?.isOpen)
             this._clipboardPanel.close({ immediate: true });
+        if (this._phoneWirelessPanel?.isOpen)
+            this._phoneWirelessPanel.close({ immediate: true });
 
         this._taskMgrPanel.open();
     }
@@ -2311,6 +2504,8 @@ export default class SlateOSExtension extends Extension {
             this._fileSearchPanel.close({ immediate: true });
         if (this._taskMgrPanel?.isOpen)
             this._taskMgrPanel.close({ immediate: true });
+        if (this._phoneWirelessPanel?.isOpen)
+            this._phoneWirelessPanel.close({ immediate: true });
 
         this._clipboardPanel.open();
     }
@@ -2356,6 +2551,12 @@ export default class SlateOSExtension extends Extension {
         this._lastSuperEventUs = nowUs;
 
         this._windowPreview?.hideImmediate();
+
+        if (this._phoneWirelessPanel?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._phoneWirelessPanel.close();
+            return;
+        }
 
         if (this._clipboardPanel?.isOpen) {
             this._lastSuperOpenUs = 0;
@@ -2554,6 +2755,11 @@ export default class SlateOSExtension extends Extension {
         if (this._accentTheme) {
             this._accentTheme.disable();
             this._accentTheme = null;
+        }
+
+        if (this._phoneWirelessPanel) {
+            this._phoneWirelessPanel.destroy();
+            this._phoneWirelessPanel = null;
         }
 
         if (this._clipboardPanel) {

@@ -59,8 +59,8 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 - **Google Sans Everywhere**: Bundles and installs the full **Google Sans** (`400`–`700`, normal & italic) and **Google Sans Code** monospace families, configuring GNOME GSettings (`font-name`, `document-font-name`, `monospace-font-name`, `titlebar-font`), user Fontconfig rules (`sans-serif`, `system-ui`, `monospace`, and common Linux UI fonts), GTK4/GTK3 CSS, and GNOME Shell CSS—with automatic backup and restoration when disabled.
 - **Optional `#1a1a1a` Dark Window Theme & Accent Sync**: Forces `prefer-dark` and injects managed `#1a1a1a` / `#141414` / `#131313` dark theme overrides plus synced `--accent-bg-color` / `--accent-color` variables for GTK4/Libadwaita and GTK3 applications (cleanly removed on disable or toggle off).
 
-### Phone Screen Mirroring (Optional)
-- **Automatic Android Mirroring Button**: When `scrcpy` and `adb` are installed and an Android device is connected, a matching slate circular phone icon automatically appears next to the **G** pill button. Clicking it launches (or focuses) `scrcpy`, and the `scrcpy` window is suppressed from cluttering the dock's app icons.
+### Phone Screen Mirroring (USB & Wireless Debugging)
+- **Automatic USB & Wireless Android Mirroring**: When `scrcpy` and `adb` are installed and an Android device is connected over **USB** or **Wireless Debugging** (including Android 11+ mDNS auto-discovery), a matching slate circular phone icon automatically appears next to the **G** pill button (with an accent ring when wireless). Left-click to launch or focus `scrcpy`, or **right-click** to open the **Wireless Phone Mirroring** panel, switch a USB phone to Wireless TCP/IP in one click, or disconnect. The `scrcpy` window is suppressed from cluttering the dock's app icons.
 
 ---
 
@@ -79,6 +79,7 @@ Configure these live in **Extensions Manager** → **SlateOS** → **Settings**:
 - **Panels & Shortcuts Tab**:
   - Rebind or reset global shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, and **File Converter Pinwheel**.
   - Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, and **SlateOS Touch Keyboard**.
+  - Configure **Phone Mirroring (scrcpy)**: toggle **Auto-Connect Wireless Debugging** and **Always Show Phone Button in Dock**, save/connect an `IP:Port`, or pair a new Android 11+ phone with a 6-digit pairing code.
 
 ---
 
@@ -132,9 +133,9 @@ Disabling the extension automatically restores your previous system fonts, Fontc
 
 ---
 
-## Phone Screen Mirroring (`scrcpy`)
+## Phone Screen Mirroring (`scrcpy` — USB & Wireless Debugging)
 
-The dock includes an optional Android phone mirroring button that automatically appears next to the **G** launcher pill whenever **`scrcpy`** and **`adb`** are installed and a device is connected. Clicking it launches (or focuses) `scrcpy`, and the `scrcpy` window is kept out of the dock's app list.
+The dock includes an optional Android phone mirroring button next to the **G** launcher pill whenever **`scrcpy`** and **`adb`** are installed and a phone is connected via **USB** or **Wireless Debugging** (or always visible if **Always Show Phone Button in Dock** is enabled in Settings). Left-clicking launches or focuses `scrcpy`; right-clicking opens quick actions for **Wireless Debugging Setup…**, **Switch to Wireless (TCP/IP)**, and **Disconnect Wireless**. *Note that USB debugging is noticeably faster and smoother than Wireless.*
 
 ### Install `scrcpy`
 
@@ -152,9 +153,17 @@ The dock includes an optional Android phone mirroring button that automatically 
   sudo pacman -S scrcpy
   ```
 
-### USB Debugging Setup (Android)
+### Wireless Debugging Setup (Android 11+, No Cable Required)
 
-1. On your Android phone, open **Settings → About Phone** and tap **Build Number** 7 times to unlock **Developer Options**.
-2. Go to **Settings → System → Developer Options** and enable **USB Debugging**.
-3. Connect your phone to your PC with a USB cable and tap **Allow** on the **Allow USB debugging?** prompt on your phone (optionally check *Always allow from this computer*).
-4. Once authorized, a slate circular phone icon will automatically appear to the right of the **G** pill button in the dock—click it to start or focus screen mirroring.
+1. Enable **Developer Options** on your phone (**Settings → About Phone → tap Build Number 7 times**).
+2. Connect your phone and PC to the same Wi-Fi network, then go to **Settings → System → Developer Options → Wireless debugging** and turn it on.
+3. Tap **Pair device with pairing code** on your phone.
+4. Open **Wireless Phone Mirroring** (right-click the dock phone button → **Wireless Debugging Setup…**, or enable **Always Show Phone Button in Dock** and click it, or use **SlateOS Settings → Phone Mirroring → Pair…**).
+5. Select the auto-detected pairing address (or type the `IP:Port`) and enter the **6-digit pairing code**, then click **Pair & Connect**.
+6. Once paired, SlateOS automatically discovers and connects to your phone over Wi-Fi whenever Wireless Debugging is enabled.
+
+### USB Debugging & One-Click USB → Wireless
+
+1. Enable **USB Debugging** under **Developer Options** and plug your phone into your PC.
+2. Tap **Allow** on the **Allow USB debugging?** prompt on your phone.
+3. Click the dock phone icon to mirror over USB, or right-click it and choose **Switch to Wireless (TCP/IP)** to switch `adbd` to port `5555` and connect over Wi-Fi so you can unplug the cable.

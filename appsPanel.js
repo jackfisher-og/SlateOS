@@ -72,6 +72,7 @@ export class SlateOSAppsPanel {
             name: 'slateOSAppsBackdrop',
             style_class: 'slateos-apps-backdrop',
             reactive: true,
+            can_focus: true,
             visible: false,
         });
 
@@ -95,9 +96,20 @@ export class SlateOSAppsPanel {
         this._backdrop.connect('captured-event', (_actor, event) => {
             const eventType = event.type();
 
-            if (eventType === Clutter.EventType.BUTTON_PRESS) {
-                if (this._superKeyDown)
+            if (eventType === Clutter.EventType.BUTTON_PRESS ||
+                eventType === Clutter.EventType.TOUCH_BEGIN) {
+                if (eventType === Clutter.EventType.BUTTON_PRESS && this._superKeyDown)
                     this._superComboUsed = true;
+
+                const source = event.get_source?.();
+                const inPanel = Boolean(source && this._panel.contains(source));
+                const inSearch = Boolean(source && this._searchEntry.contains(source));
+                if (inPanel && !inSearch &&
+                    (global.stage.key_focus === this._searchEntry.clutter_text ||
+                     global.stage.key_focus === this._searchEntry)) {
+                    global.stage.set_key_focus(this._backdrop);
+                }
+
                 return Clutter.EVENT_PROPAGATE;
             }
 
@@ -169,6 +181,22 @@ export class SlateOSAppsPanel {
             track_hover: true,
             x_expand: true,
             primary_icon: searchIcon,
+        });
+
+        const activateSearchEntry = () => {
+            this._searchEntry.grab_key_focus();
+            global.stage.set_key_focus(this._searchEntry.clutter_text);
+        };
+
+        this._searchEntry.connect('button-press-event', () => {
+            activateSearchEntry();
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        this._searchEntry.connect('touch-event', (_actor, event) => {
+            if (event.type() === Clutter.EventType.TOUCH_BEGIN)
+                activateSearchEntry();
+            return Clutter.EVENT_PROPAGATE;
         });
 
         this._searchEntry.connect('secondary-icon-clicked', () => {
@@ -613,9 +641,9 @@ export class SlateOSAppsPanel {
                     const nextFocus = Shell.WindowTracker.get_default().focus_app;
                     if (nextFocus && nextFocus !== origFocusApp) {
                         this.close();
-                    } else if (this._searchEntry?.get_stage()) {
-                        this._searchEntry.grab_key_focus();
-                        global.stage.set_key_focus(this._searchEntry.clutter_text);
+                    } else if (this._backdrop?.get_stage()) {
+                        this._backdrop.grab_key_focus();
+                        global.stage.set_key_focus(this._backdrop);
                     }
                 }
                 return GLib.SOURCE_REMOVE;
@@ -707,8 +735,8 @@ export class SlateOSAppsPanel {
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
 
-        this._searchEntry.grab_key_focus();
-        global.stage.set_key_focus(this._searchEntry.clutter_text);
+        this._backdrop.grab_key_focus();
+        global.stage.set_key_focus(this._backdrop);
 
         this._onOpenChanged?.(true);
     }

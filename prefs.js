@@ -1,5 +1,7 @@
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -259,6 +261,43 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             key: 'enable-touch-keyboard',
             title: 'SlateOS Touch Keyboard',
             subtitle: 'Show a Pixel-styled QWERTY keyboard when tapping an input field on a touchscreen',
+        });
+
+        // Phone Mirroring (scrcpy — USB & Wireless Debugging)
+        const phoneGroup = new Adw.PreferencesGroup({
+            title: 'Phone Mirroring (scrcpy)',
+            description: 'Mirror Android phones over USB or Android Wireless Debugging. Right-click the dock phone icon anytime for pairing and wireless controls.',
+        });
+        shortcutsPage.add(phoneGroup);
+
+        this._addSwitchRow({
+            group: phoneGroup,
+            settings,
+            signalIds,
+            key: 'phone-wireless-auto-connect',
+            title: 'Auto-Connect Wireless Debugging',
+            subtitle: 'Automatically discover paired Android 11+ devices via mDNS and reconnect to the saved address',
+        });
+
+        this._addSwitchRow({
+            group: phoneGroup,
+            settings,
+            signalIds,
+            key: 'phone-always-show-button',
+            title: 'Always Show Phone Button in Dock',
+            subtitle: 'Keep the phone icon visible even when disconnected so you can open Wireless Debugging setup with one click',
+        });
+
+        this._addWirelessAddressRow({
+            group: phoneGroup,
+            settings,
+            signalIds,
+        });
+
+        this._addWirelessPairRow({
+            window,
+            group: phoneGroup,
+            settings,
         });
 
         window.connect('close-request', () => {
@@ -528,5 +567,219 @@ export default class SlateOSPreferences extends ExtensionPreferences {
         row.add_suffix(scale);
         row.activatable_widget = scale;
         group.add(row);
+    }
+
+    _addWirelessAddressRow({ group, settings, signalIds }) {
+        const row = new Adw.ActionRow({
+            title: 'Wireless Debugging Address',
+            subtitle: 'Saved IP:Port (e.g. 192.168.1.42:41357 or 192.168.1.42:5555)',
+        });
+
+        const box = new Gtk.Box({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            spacing: 8,
+            valign: Gtk.Align.CENTER,
+        });
+
+        const entry = new Gtk.Entry({
+            placeholder_text: '192.168.1.42:5555',
+            text: settings.get_string('phone-wireless-address'),
+            width_chars: 20,
+            valign: Gtk.Align.CENTER,
+        });
+
+        let updating = false;
+        const saveAddress = () => {
+            const val = entry.get_text().trim();
+            if (settings.get_string('phone-wireless-address') !== val) {
+                updating = true;
+                settings.set_string('phone-wireless-address', val);
+                updating = false;
+            }
+        };
+
+        entry.connect('changed', () => {
+            if (!updating)
+                saveAddress();
+        });
+
+        signalIds.push(settings.connect('changed::phone-wireless-address', () => {
+            if (updating)
+                return;
+            const current = settings.get_string('phone-wireless-address');
+            if (entry.get_text() !== current) {
+                updating = true;
+                entry.set_text(current);
+                updating = false;
+            }
+        }));
+
+        const connectBtn = new Gtk.Button({
+            label: 'Connect',
+            valign: Gtk.Align.CENTER,
+        });
+
+        const runConnect = () => {
+            saveAddress();
+            const addr = entry.get_text().trim();
+            const adbPath = GLib.find_program_in_path('adb');
+            if (!adbPath) {
+                row.set_subtitle('adb not found in PATH — install android-tools');
+                return;
+            }
+            if (!addr) {
+                row.set_subtitle('Enter an IP:Port shown under Wireless debugging');
+                return;
+            }
+            const endpoint = addr.includes(':') ? addr : `${addr}:5555`;
+            connectBtn.sensitive = false;
+            row.set_subtitle(`Connecting to ${endpoint}…`);
+            this._runAdbAsync([adbPath, 'connect', endpoint], (ok, out) => {
+                connectBtn.sensitive = true;
+                const firstLine = (out || '').split('\n').map(s => s.trim()).filter(Boolean)[0];
+                row.set_subtitle(firstLine || (ok ? `Connected to ${endpoint}` : `Failed to connect to ${endpoint}`));
+            });
+        };
+
+        entry.connect('activate', runConnect);
+        connectBtn.connect('clicked', runConnect);
+
+        box.append(entry);
+        box.append(connectBtn);
+        row.add_suffix(box);
+        group.add(row);
+    }
+
+    _addWirelessPairRow({ window, group, settings }) {
+        const row = new Adw.ActionRow({
+            title: 'Pair New Phone (Android 11+)',
+            subtitle: 'Pair once using Wireless debugging → Pair device with pairing code',
+        });
+
+        const pairBtn = new Gtk.Button({
+            label: 'Pair…',
+            valign: Gtk.Align.CENTER,
+        });
+        pairBtn.connect('clicked', () => this._openWirelessPairDialog(window, settings));
+
+        row.add_suffix(pairBtn);
+        group.add(row);
+    }
+
+    _openWirelessPairDialog(parentWindow, settings) {
+        const dialog = new Gtk.Window({
+            title: 'Pair Android Wireless Debugging',
+            transient_for: parentWindow,
+            modal: true,
+            resizable: false,
+            default_width: 400,
+        });
+
+        const box = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 12,
+            margin_top: 20,
+            margin_bottom: 20,
+            margin_start: 20,
+            margin_end: 20,
+        });
+
+        const desc = new Gtk.Label({
+            label: 'On your phone, open Developer options → Wireless debugging → Pair device with pairing code, then enter the values below.',
+            wrap: true,
+            xalign: 0,
+            css_classes: ['dim-label'],
+        });
+        box.append(desc);
+
+        const addrEntry = new Gtk.Entry({
+            placeholder_text: 'Pairing IP:Port (e.g. 192.168.1.42:37123)',
+        });
+        const codeEntry = new Gtk.Entry({
+            placeholder_text: '6-digit Wi-Fi pairing code',
+        });
+        box.append(addrEntry);
+        box.append(codeEntry);
+
+        const statusLabel = new Gtk.Label({
+            label: '',
+            wrap: true,
+            xalign: 0,
+            css_classes: ['dim-label'],
+        });
+        box.append(statusLabel);
+
+        const btnBox = new Gtk.Box({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            spacing: 8,
+            halign: Gtk.Align.END,
+        });
+
+        const cancelBtn = new Gtk.Button({ label: 'Close' });
+        cancelBtn.connect('clicked', () => dialog.close());
+
+        const submitBtn = new Gtk.Button({
+            label: 'Pair',
+            css_classes: ['suggested-action'],
+        });
+
+        const doPair = () => {
+            const adbPath = GLib.find_program_in_path('adb');
+            if (!adbPath) {
+                statusLabel.set_label('adb not found in PATH.');
+                return;
+            }
+            const addr = addrEntry.get_text().trim();
+            const code = codeEntry.get_text().replace(/[\s-]+/g, '').trim();
+            if (!addr || !code) {
+                statusLabel.set_label('Enter both the Pairing IP:Port and 6-digit code.');
+                return;
+            }
+            submitBtn.sensitive = false;
+            statusLabel.set_label(`Pairing with ${addr}…`);
+            this._runAdbAsync([adbPath, 'pair', addr, code], (ok, out) => {
+                submitBtn.sensitive = true;
+                const firstLine = (out || '').split('\n').map(s => s.trim()).filter(Boolean)[0];
+                if (ok && (out || '').toLowerCase().includes('successfully paired')) {
+                    statusLabel.set_label('Paired! SlateOS will auto-connect via Wireless Debugging.');
+                    // Trigger auto-connect refresh if wireless auto-connect is enabled
+                    if (settings.get_boolean('phone-wireless-auto-connect')) {
+                        const prev = settings.get_string('phone-wireless-address');
+                        settings.set_string('phone-wireless-address', prev);
+                    }
+                } else {
+                    statusLabel.set_label(firstLine || 'Pairing failed. Double-check the port and code.');
+                }
+            });
+        };
+
+        submitBtn.connect('clicked', doPair);
+        codeEntry.connect('activate', doPair);
+
+        btnBox.append(cancelBtn);
+        btnBox.append(submitBtn);
+        box.append(btnBox);
+
+        dialog.set_child(box);
+        dialog.present();
+    }
+
+    _runAdbAsync(argv, callback) {
+        try {
+            const proc = Gio.Subprocess.new(
+                argv,
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
+            );
+            proc.communicate_utf8_async(null, null, (source, res) => {
+                try {
+                    const [, stdout, stderr] = source.communicate_utf8_finish(res);
+                    callback(source.get_successful(), `${stdout ?? ''}\n${stderr ?? ''}`.trim());
+                } catch (e) {
+                    callback(false, e.message);
+                }
+            });
+        } catch (e) {
+            callback(false, e.message);
+        }
     }
 }

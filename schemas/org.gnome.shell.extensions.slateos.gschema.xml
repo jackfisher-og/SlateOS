@@ -66,6 +66,21 @@
       <summary>SlateOS Touch On-Screen Keyboard</summary>
       <description>Automatically show a Pixel / Gboard-styled QWERTY keyboard when tapping any text input field on a touchscreen.</description>
     </key>
+    <key name="phone-wireless-auto-connect" type="b">
+      <default>true</default>
+      <summary>Auto-Connect Wireless Phone Mirroring</summary>
+      <description>Automatically discover paired Android 11+ Wireless Debugging devices via mDNS and reconnect to the saved wireless IP:port.</description>
+    </key>
+    <key name="phone-always-show-button" type="b">
+      <default>false</default>
+      <summary>Always Show Phone Mirroring Button</summary>
+      <description>Keep the phone mirroring button visible in the dock even when no phone is connected so you can open Wireless Debugging setup directly.</description>
+    </key>
+    <key name="phone-wireless-address" type="s">
+      <default>''</default>
+      <summary>Saved Wireless Debugging Address</summary>
+      <description>Last connected Android Wireless Debugging IP:port address used for quick reconnects.</description>
+    </key>
     <key name="toggle-system-monitor-shortcut" type="as">
       <default><![CDATA[['<Super>c']]]></default>
       <summary>Toggle System Monitor Panel</summary>
