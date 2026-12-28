@@ -2994,3 +2994,86 @@
 .slateos-wireless-status.error {
     color: #f28b82;
 }
+
+/* ============================================================================
+ * Centered First-Run Welcome Pop-Up
+ * ============================================================================ */
+
+.slateos-welcome-backdrop {
+    background-color: rgba(0, 0, 0, 0.36);
+}
+
+.slateos-welcome-panel {
+    background-color: #1a1a1a;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 24px 30px 24px 30px;
+    spacing: 14px;
+    font-family: 'Google Sans', sans-serif;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.48);
+}
+
+.slateos-welcome-banner {
+    border-radius: 16px;
+    margin-bottom: 4px;
+}
+
+.slateos-welcome-header {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #f4f4f8;
+    text-align: center;
+}
+
+.slateos-welcome-body {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: #b4b7c6;
+    text-align: center;
+    padding: 0 6px;
+}
+
+.slateos-welcome-links {
+    spacing: 10px;
+    padding-top: 8px;
+}
+
+.slateos-welcome-link {
+    background-color: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition-duration: 150ms;
+}
+
+.slateos-welcome-link.primary {
+    color: #c8cdfa;
+}
+
+.slateos-welcome-link.primary:hover,
+.slateos-welcome-link.primary:focus {
+    background-color: rgba(200, 205, 250, 0.14);
+    color: #d8dcfb;
+}
+
+.slateos-welcome-link.secondary {
+    color: #9b9eb0;
+    font-weight: 500;
+}
+
+.slateos-welcome-link.secondary:hover,
+.slateos-welcome-link.secondary:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #e4e6f2;
+}
+
+.slateos-welcome-link-sep {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    color: #5e6172;
+}

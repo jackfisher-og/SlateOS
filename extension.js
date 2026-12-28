@@ -28,6 +28,7 @@ import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
 import { TopBarOsdPill } from './topBarOsdPill.js';
 import { SlateOSTouchKeyboard } from './touchKeyboard.js';
+import { WelcomePopup } from './welcomePopup.js';
 import { DockWindowPreviewPopup } from './windowPreviewPopup.js';
 
 const ICON_SIZE = 28;
@@ -1551,6 +1552,11 @@ export default class SlateOSExtension extends Extension {
         this._dateMenuMoveIdleId = 0;
         this._panelBgIdleId = 0;
         this._workspacesOpenIdleId = 0;
+        this._welcomeDelayId = 0;
+        this._welcomeShownThisSession = false;
+        this._startupOverviewIdleId = 0;
+        this._startupOverviewTimeoutId = 0;
+        this._suppressStartupOverview = Boolean(Main.layoutManager._startingUp);
         this._containerWidthForced = false;
         this._dateMenuOrigParent = null;
         this._dateMenuOrigIndex = 0;
@@ -1688,6 +1694,12 @@ export default class SlateOSExtension extends Extension {
             phoneMirror: this._dash.phoneMirror,
         });
 
+        // Centered Welcome Pop-Up on first enable / startup until "Do not show again"
+        this._welcomePopup = new WelcomePopup({
+            settings: this._settings,
+            extensionPath: this.path,
+        });
+
         // Compact Top-Center Status / OSD Pill replacing stock GNOME OSD popups
         this._topOsdPill = new TopBarOsdPill();
         this._topOsdPill.enable();
@@ -1741,9 +1753,13 @@ export default class SlateOSExtension extends Extension {
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
                 this._phoneWirelessPanel?.repositionIfOpen();
+                this._welcomePopup?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
-            'startup-complete', () => this._updateGeometry(),
+            'startup-complete', () => {
+                this._updateGeometry();
+                this._handleStartupComplete();
+            },
             this
         );
 
@@ -1760,6 +1776,7 @@ export default class SlateOSExtension extends Extension {
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
                 this._phoneWirelessPanel?.repositionIfOpen();
+                this._welcomePopup?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             this
@@ -1782,6 +1799,7 @@ export default class SlateOSExtension extends Extension {
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
                 this._phoneWirelessPanel?.repositionIfOpen();
+                this._welcomePopup?.repositionIfOpen();
             }),
             this._settings.connect('changed::dock-transparency', () => {
                 this._dash.applyTransparency();
@@ -1792,6 +1810,7 @@ export default class SlateOSExtension extends Extension {
                 this._taskMgrPanel?.applyTransparency();
                 this._clipboardPanel?.applyTransparency();
                 this._phoneWirelessPanel?.applyTransparency();
+                this._welcomePopup?.applyTransparency();
             }),
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
@@ -1838,6 +1857,79 @@ export default class SlateOSExtension extends Extension {
 
         this._updateGeometry();
         this._onSessionModeUpdated();
+        if (!Main.layoutManager._startingUp)
+            this._maybeShowWelcomePopup();
+    }
+
+    _activateFirstWorkspaceAndHideOverview() {
+        try {
+            const firstWorkspace = global.workspace_manager.get_workspace_by_index(0);
+            if (firstWorkspace && global.workspace_manager.get_active_workspace() !== firstWorkspace)
+                firstWorkspace.activate(global.get_current_time());
+        } catch {
+            // Ignore workspace switch errors during startup
+        }
+
+        if (Main.overview.visible || Main.overview._shown)
+            Main.overview.hide();
+    }
+
+    _handleStartupComplete() {
+        if (!this._suppressStartupOverview) {
+            this._maybeShowWelcomePopup();
+            return;
+        }
+
+        this._activateFirstWorkspaceAndHideOverview();
+
+        if (!this._startupOverviewIdleId) {
+            this._startupOverviewIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                this._startupOverviewIdleId = 0;
+                if (this._suppressStartupOverview)
+                    this._activateFirstWorkspaceAndHideOverview();
+                this._maybeShowWelcomePopup();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+
+        // Stop suppressing overview shortly after startup finishes so manual Workspaces stays unaffected
+        if (this._startupOverviewTimeoutId) {
+            GLib.Source.remove(this._startupOverviewTimeoutId);
+            this._startupOverviewTimeoutId = 0;
+        }
+        this._startupOverviewTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+            this._startupOverviewTimeoutId = 0;
+            this._suppressStartupOverview = false;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _maybeShowWelcomePopup() {
+        if (this._welcomeShownThisSession || this._welcomeDelayId || !this._welcomePopup || !this._settings)
+            return;
+        if (this._isLockScreenMode() || Main.layoutManager._startingUp)
+            return;
+
+        let shouldShow = false;
+        try {
+            shouldShow = this._settings.get_boolean('show-welcome-popup');
+        } catch {
+            shouldShow = false;
+        }
+        if (!shouldShow)
+            return;
+
+        this._welcomeDelayId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 450, () => {
+            this._welcomeDelayId = 0;
+            if (!this._welcomePopup || !this._settings || this._isLockScreenMode())
+                return GLib.SOURCE_REMOVE;
+            if (this._welcomeShownThisSession || !this._settings.get_boolean('show-welcome-popup'))
+                return GLib.SOURCE_REMOVE;
+
+            this._welcomeShownThisSession = true;
+            this._welcomePopup.open();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _isAnyPanelOpen() {
@@ -1847,7 +1939,8 @@ export default class SlateOSExtension extends Extension {
             this._fileSearchPanel?.isOpen ||
             this._taskMgrPanel?.isOpen ||
             this._clipboardPanel?.isOpen ||
-            this._phoneWirelessPanel?.isOpen
+            this._phoneWirelessPanel?.isOpen ||
+            this._welcomePopup?.isOpen
         );
     }
 
@@ -1898,6 +1991,7 @@ export default class SlateOSExtension extends Extension {
             this._taskMgrPanel?.close({ immediate: true });
             this._clipboardPanel?.close({ immediate: true });
             this._phoneWirelessPanel?.close({ immediate: true });
+            this._welcomePopup?.close({ immediate: true });
             if (this._container)
                 this._container.visible = false;
             Main.panel?.remove_style_class_name('slateos-panel-maximized');
@@ -1914,6 +2008,7 @@ export default class SlateOSExtension extends Extension {
             this._updateGeometry();
             this._updatePanelBackground();
             this._moveDateMenuLeft();
+            this._maybeShowWelcomePopup();
         }
     }
 
@@ -2080,6 +2175,22 @@ export default class SlateOSExtension extends Extension {
             this._workspacesOpenIdleId = 0;
         }
 
+        if (this._welcomeDelayId) {
+            GLib.Source.remove(this._welcomeDelayId);
+            this._welcomeDelayId = 0;
+        }
+
+        if (this._startupOverviewIdleId) {
+            GLib.Source.remove(this._startupOverviewIdleId);
+            this._startupOverviewIdleId = 0;
+        }
+
+        if (this._startupOverviewTimeoutId) {
+            GLib.Source.remove(this._startupOverviewTimeoutId);
+            this._startupOverviewTimeoutId = 0;
+        }
+        this._suppressStartupOverview = false;
+
         // Defer by one main-loop turn so the Apps Panel's POPUP modal grab and
         // Super key-release event fully unwind before Overview grabs focus.
         this._workspacesOpenIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
@@ -2211,7 +2322,15 @@ export default class SlateOSExtension extends Extension {
                     this._clipboardPanel.close({ immediate: true });
                 if (this._phoneWirelessPanel?.isOpen)
                     this._phoneWirelessPanel.close({ immediate: true });
+                if (this._welcomePopup?.isOpen)
+                    this._welcomePopup.close({ immediate: true });
                 this._schedulePanelBgUpdate();
+            },
+            'shown', () => {
+                if (this._suppressStartupOverview) {
+                    this._suppressStartupOverview = false;
+                    this._activateFirstWorkspaceAndHideOverview();
+                }
             },
             'hiding', () => this._schedulePanelBgUpdate(),
             'hidden', () => this._schedulePanelBgUpdate(),
@@ -2552,6 +2671,12 @@ export default class SlateOSExtension extends Extension {
 
         this._windowPreview?.hideImmediate();
 
+        if (this._welcomePopup?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._welcomePopup.close();
+            return;
+        }
+
         if (this._phoneWirelessPanel?.isOpen) {
             this._lastSuperOpenUs = 0;
             this._phoneWirelessPanel.close();
@@ -2714,6 +2839,22 @@ export default class SlateOSExtension extends Extension {
             this._workspacesOpenIdleId = 0;
         }
 
+        if (this._welcomeDelayId) {
+            GLib.Source.remove(this._welcomeDelayId);
+            this._welcomeDelayId = 0;
+        }
+
+        if (this._startupOverviewIdleId) {
+            GLib.Source.remove(this._startupOverviewIdleId);
+            this._startupOverviewIdleId = 0;
+        }
+
+        if (this._startupOverviewTimeoutId) {
+            GLib.Source.remove(this._startupOverviewTimeoutId);
+            this._startupOverviewTimeoutId = 0;
+        }
+        this._suppressStartupOverview = false;
+
         global.window_manager.disconnectObject(this);
         global.workspace_manager.disconnectObject(this);
 
@@ -2755,6 +2896,11 @@ export default class SlateOSExtension extends Extension {
         if (this._accentTheme) {
             this._accentTheme.disable();
             this._accentTheme = null;
+        }
+
+        if (this._welcomePopup) {
+            this._welcomePopup.destroy();
+            this._welcomePopup = null;
         }
 
         if (this._phoneWirelessPanel) {

@@ -1,85 +1,10 @@
+![SlateOS](SlateOS_banner.png)
+
 # SlateOS
 
-**SlateOS** is a GNOME Shell extension (compatible with **GNOME 45–51**) designed to give your Linux desktop a cohesive, Dark Google / Material 3 Expressive aesthetic and workflow.
+**SlateOS** is a lightweight OS mask for **GNOME Shell (45–51)** that transforms your Linux desktop into a cohesive, Dark Material 3 Expressive experience and workflow.
 
-Rather than changing just the dock, it unifies the entire desktop experience around a deep `#1a1a1a` palette, soft lavender (`#c8cdfa`) accents, system-wide **Google Sans** typography, an always-visible dock, a dedicated launcher and set of quick-access utility panels (file search, system capacity monitor, task manager), and a matching lock screen.
-
----
-
-## Global Hotkeys
-
-| Hotkey | Action |
-| :--- | :--- |
-| **`Super`** *(single tap)* | Toggle the floating **Apps Panel** (or close any currently open SlateOS panel / Workspaces View). |
-| **`Super` × 2** *(double tap)* | Open GNOME's `#1a1a1a` **Workspaces View**. |
-| **`Super + C`** | Toggle the centered **System Capacity** panel (**CPU**, **RAM**, **SSD**, and **GPU** used, maximum, and `%`). |
-| **`Super + Alt + Space`** | Toggle the centered **File Search** panel to search files and folders on your system. |
-| **`Super + T`** | Toggle the centered **Task Manager** panel listing all running foreground and background tasks. |
-| **`Super + Alt + V`** | Toggle the centered **Clipboard History** panel to search, pin, and re-copy recent text snippets. |
-| **`Super + X`** *(while dragging a file)* | Open the radial **File Converter Pinwheel** at the cursor; drop onto a format slice to save a converted copy in the original folder. |
-| **`Escape`** | Clear the active search/filter input, or close the currently open panel. |
-
----
-
-## Features
-
-### Dock & App Icons
-- **Always-Visible Bottom Dock**: Keeps the dock permanently visible without needing to open the Overview, hiding GNOME's default overview dash.
-- **Full & Floating Layouts**: Switch live between **Full** (spans the full width of the screen, flush with the bottom edge, `10px` top corners) and **Floating** (centered pill shape sitting `10px` above the bottom edge).
-- **Circular App Badges & Native Circle Detection**: Renders `28px` app icons inside solid `#ffffff` circles (`5px` padding → `38px` total), while automatically detecting natively circular icons (such as Chrome, Spotify, Netflix, and Discord) and displaying them at `38px` without an extra white ring.
-- **Custom Open & Focused Indicators**: Replaces GNOME's stock running dot with a subtle `2px` grey dot for open apps and a `2px` rounded grey bar (`75%` icon width) for the focused app, tucked cleanly beneath the icon without increasing dock height.
-- **Interactive Hover, Click, Previews & Drag-and-Drop**: Smoothly dims the icon badge on hover, applies a shrink-and-spring-back animation on click, displays live **Hover Window Previews** (with window thumbnails and close buttons) above open dock apps, and smoothly slides neighboring icons out of the way when rearranging pinned apps via drag-and-drop.
-- **Slate Google Launcher Pill**: Places a custom slate pill button (`google-white-icon.svg`) on the left side of the dock separated by padded `2px` dividers.
-
-### Apps Panel & Workspaces
-- **Floating Alphabetical Apps Panel**: Clicking the **G** pill or tapping **Super** opens a centered `#1a1a1a` 6-column searchable grid of installed applications styled with **Google Sans**. Typing any `https://` URL in the search bar displays an instant card and opens the URL directly in your default browser on `Enter` or click.
-- **Native Right-Click App Menus**: Right-clicking any app tile in the Apps Panel opens GNOME's native application context menu (pin/unpin, new window, app details, etc.).
-- **Dedicated Workspaces View**: Double-tapping **Super** opens GNOME's Workspaces View against a matching `#1a1a1a` background, while GNOME's built-in App Grid is disabled while the extension is active.
-
-### Quick-Access Utility Panels
-- **System Capacity Monitor (`Super + C`)**: Displays a 2×2 dashboard of **CPU**, **RAM**, **SSD**, and **GPU** (NVIDIA, AMD, and Intel telemetry) showing live **Used**, **Maximum**, and **Percentage** capacity with color-coded progress bars. Only polls while open.
-- **System File Search & Inline Calculator (`Super + Alt + Space`)**: Spotlight-style centered search bar that searches files and folders across your home directory asynchronously (excluding `.desktop` app launchers and noisy cache/build directories) and evaluates inline math (`145 * 1.2`, `18% of 450`, `sqrt(144)`) and unit conversions (`72f to c`, `10km to mi`, `4gb to mb`) instantaneously at the top of the panel. Supports `Up`/`Down` navigation, `Enter` to open or copy, and `Shift + Enter` (or the folder button) to reveal in Files.
-- **Task Manager (`Super + T`)**: Lists all running **Foreground** (windowed apps with icons) and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) termination controls (protecting PID 1 and `gnome-shell`).
-- **Clipboard History (`Super + Alt + V`)**: ChromeOS-style centered clipboard manager that tracks recent copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/Enter re-copy.
-- **Built-In Radial File Converter (`Super + X`)**: Click and drag any supported file (or copy it with `Ctrl + C`) and press **`Super + X`** to summon a radial pinwheel centered at the cursor with context-aware target formats (**Images**, **Documents**, **Spreadsheets**, **Presentations**, **PDF**, **Audio**, **Video**, **Data**, and **Archives**). Dropping the file onto a slice creates a non-overwriting converted copy directly in the original folder and reports progress via the top-center status pill.
-- **SlateOS / Pixel Touch Keyboard**: Automatically detects touchscreen taps on any text input field (across browsers, Electron/GTK/Qt apps, and GNOME Shell panels) and slides up a clean Material 3 Expressive QWERTY keyboard styled like Pixel Gboard—with a top number row, `?123` and `#+=` symbol layers, Shift/Caps Lock, repeating Backspace, wide pill spacebar, and a Material You accent Enter pill. Dismisses cleanly on tapping outside the keyboard or typing on a physical keyboard.
-
-### Top Bar, Compact Center Status Pills, Menus & Dialogs
-- **Adaptive Top Bar & Pill Clusters**: Transparent top bar on the desktop with optional ChromeOS-style translucent `#1a1a1a` pill capsules and accent-styled workspace dots that seamlessly merge into a solid `#1a1a1a` top bar whenever a normal window is maximized, with Date & Time anchored to the far left.
-- **Compact Top-Center Status & OSD Pills**: Replaces GNOME's large bottom-center OSD popups with sleek, animated compact pills in the center of the top bar for **Volume** (up/down/mute/unmute), **Mic** (mute/unmute), **Brightness**, **Wi-Fi**, **Bluetooth**, **Aeroplane Mode**, **Do Not Disturb**, **Night Light**, **Power Mode**, **Charging / Unplugged**, and **USB / Bluetooth / Drive Connected & Disconnected** events.
-- **Material 3 Expressive Control Centre & Submenus**: Restyles Quick Settings and all expandable submenus (Power Off, Wi-Fi, Bluetooth, Power Mode, etc.) with `#1a1a1a` surfaces, `#25252b` pill tiles, chunky sliders, and synced Material You active accents.
-- **Date/Time Panel, Notifications, Switchers & System Dialogs**: Applies the same `#1a1a1a` / `#25252b` / Material You accent styling to the calendar popover, top-of-screen notification banners, Alt+Tab & Workspace switchers, and Power Off / Restart / Polkit authentication dialogs.
-
-### Lock Screen
-- **Stacked 24-Hour Clock**: Replaces the horizontal lock screen clock with a Googlebook/Pixel-inspired vertically stacked 24-hour clock (hours above minutes) in **Google Sans** above a `#c8cdfa` lavender date.
-- **Dark Frosted Backdrop & Controls**: Darkens the lock screen's blurred wallpaper effect and styles the user avatar ring, pill password input (with lavender focus ring), action buttons, and lock screen notifications.
-
-### System-Wide Typography, Dynamic Material You Accents & Dark Theme
-- **Dynamic Material You Accent Engine**: Automatically extracts a pastel Material 3 accent color from your active GNOME wallpaper (updating live when you change wallpapers), or lets you choose from curated presets (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**) synced across GNOME Shell, Lock Screen, utility panels, and GTK4/GTK3 apps.
-- **Google Sans Everywhere**: Bundles and installs the full **Google Sans** (`400`–`700`, normal & italic) and **Google Sans Code** monospace families, configuring GNOME GSettings (`font-name`, `document-font-name`, `monospace-font-name`, `titlebar-font`), user Fontconfig rules (`sans-serif`, `system-ui`, `monospace`, and common Linux UI fonts), GTK4/GTK3 CSS, and GNOME Shell CSS—with automatic backup and restoration when disabled.
-- **Optional `#1a1a1a` Dark Window Theme & Accent Sync**: Forces `prefer-dark` and injects managed `#1a1a1a` / `#141414` / `#131313` dark theme overrides plus synced `--accent-bg-color` / `--accent-color` variables for GTK4/Libadwaita and GTK3 applications (cleanly removed on disable or toggle off).
-
-### Phone Screen Mirroring (USB & Wireless Debugging)
-- **Automatic USB & Wireless Android Mirroring**: When `scrcpy` and `adb` are installed and an Android device is connected over **USB** or **Wireless Debugging** (including Android 11+ mDNS auto-discovery), a matching slate circular phone icon automatically appears next to the **G** pill button (with an accent ring when wireless). Left-click to launch or focus `scrcpy`, or **right-click** to open the **Wireless Phone Mirroring** panel, switch a USB phone to Wireless TCP/IP in one click, or disconnect. The `scrcpy` window is suppressed from cluttering the dock's app icons.
-
----
-
-## Extension Settings
-
-Configure these live in **Extensions Manager** → **SlateOS** → **Settings**:
-
-- **Appearance Tab**:
-  - **Dock Layout**: Switch between **Full** (screen-width bottom bar) and **Floating** (centered pill `10px` above the bottom edge).
-  - **Dock Transparency**: Slider from `0%` (solid `#1a1a1a`) to `100%` (fully transparent), synced across the dock and floating panels.
-  - **Icon Gap**: Slider from `0 px` to `48 px` controlling spacing between dock app icons.
-  - **Dock Hover Window Previews**: Toggle live window preview popups above open dock icons.
-  - **Top Bar Pill Clusters**: Toggle translucent `#1a1a1a` desktop top bar pills.
-  - **Material You Accent Color**: Choose **Auto (Wallpaper)** or a preset (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**).
-  - **Force `#1a1a1a` Dark Window Theme**: Toggle GTK4/Libadwaita and GTK3 dark surface and accent overrides.
-- **Panels & Shortcuts Tab**:
-  - Rebind or reset global shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, and **File Converter Pinwheel**.
-  - Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, and **SlateOS Touch Keyboard**.
-  - Configure **Phone Mirroring (scrcpy)**: toggle **Auto-Connect Wireless Debugging** and **Always Show Phone Button in Dock**, save/connect an `IP:Port`, or pair a new Android 11+ phone with a 6-digit pairing code.
+Built around a deep `#1a1a1a` palette, dynamic Material You wallpaper accents, and system-wide **Google Sans** typography, SlateOS unifies the dock, top bar, Quick Settings, dialogs, lock screen, GTK3/GTK4 apps, and a built-in suite of quick-access desktop utilities—including an Apps Panel, File Search & Inline Calculator, System Capacity Monitor, Task Manager, Clipboard History, Radial File Converter, Touch On-Screen Keyboard, and USB/Wireless Android Phone Mirroring.
 
 ---
 
@@ -129,13 +54,89 @@ gnome-extensions disable slateos@local
 rm -rf ~/.local/share/gnome-shell/extensions/slateos@local
 ```
 
-Disabling the extension automatically restores your previous system fonts, Fontconfig rules, GTK3/GTK4 themes, and GNOME Shell defaults.
+Disabling SlateOS automatically restores your previous system fonts, Fontconfig rules, GTK3/GTK4 themes, and GNOME Shell defaults.
+
+---
+
+## Global Hotkeys
+
+| Hotkey | Action |
+| :--- | :--- |
+| **`Super`** *(single tap)* | Toggle the floating **Apps Panel** (or close any currently open SlateOS panel / Workspaces View). |
+| **`Super` × 2** *(double tap)* | Open GNOME's `#1a1a1a` **Workspaces View**. |
+| **`Super + C`** | Toggle the centered **System Capacity** panel (**CPU**, **RAM**, **SSD**, and **GPU** used, maximum, and `%`). |
+| **`Super + Alt + Space`** | Toggle the centered **File Search** panel to search files, calculate math, and convert units. |
+| **`Super + T`** | Toggle the centered **Task Manager** panel listing running foreground and background tasks. |
+| **`Super + Alt + V`** | Toggle the centered **Clipboard History** panel to search, pin, and re-copy recent text snippets. |
+| **`Super + X`** *(while dragging or after copying a file)* | Open the radial **File Converter Pinwheel** at the cursor; drop onto a format slice to save a converted copy in the original folder. |
+| **`Escape`** | Clear the active search/filter input, or close the currently open panel. |
+
+---
+
+## Features
+
+### Desktop & Dock
+- **Direct First-Workspace Startup**: Automatically dismisses GNOME's default login Overview so your session opens straight onto the first workspace.
+- **Always-Visible Bottom Dock**: Keeps the dock permanently visible on the desktop while hiding GNOME's built-in overview dash.
+- **Full & Floating Layouts**: Switch live between **Full** (screen-width bottom bar with `10px` top corners) and **Floating** (centered pill floating `10px` above the bottom edge).
+- **Circular App Badges & Native Circle Detection**: Renders `28px` icons inside solid `#ffffff` circles (`5px` padding → `38px` total) and automatically detects natively circular icons (such as Chrome, Spotify, Netflix, and Discord) to display them cleanly at `38px` without an extra white ring.
+- **Minimal Open & Focused Indicators**: Replaces GNOME's stock running dot with a subtle `2px` grey dot for open apps and a `2px` rounded grey bar (`75%` icon width) for the focused app.
+- **Interactive Animations, Hover Previews & Drag-and-Drop**: Smooth hover dimming, click shrink-and-spring feedback, live **Hover Window Previews** (with thumbnails and close buttons), and fluid icon shifting when reordering pinned apps.
+- **Slate Launcher Pill & First-Run Welcome**: Features a slate pill launcher button on the left side of the dock and a centered welcome pop-up on first launch with **Continue** and **Do not show again** actions.
+
+### Launcher & Workspaces
+- **Floating Alphabetical Apps Panel**: Clicking the launcher pill or tapping **`Super`** opens a centered `#1a1a1a` 6-column searchable grid of installed apps. The search bar activates only when tapped or clicked (avoiding accidental on-screen keyboard pop-ups), and typing any `https://` URL displays an instant card to open it in your default browser.
+- **Native Right-Click App Menus**: Right-clicking any app tile opens GNOME's native application context menu (pin/unpin, new window, app details, etc.).
+- **Dedicated Workspaces View**: Double-tapping **`Super`** opens GNOME's Workspaces View against a matching `#1a1a1a` background, while GNOME's built-in App Grid is disabled.
+
+### Utility Panels & Touch Input
+- **System Capacity Monitor (`Super + C`)**: Live 2×2 dashboard of **CPU**, **RAM**, **SSD**, and **GPU** (NVIDIA, AMD, and Intel telemetry) showing **Used**, **Maximum**, and **Percentage** with color-coded progress bars (polls only while open).
+- **File Search, Inline Calculator & Unit Converter (`Super + Alt + Space`)**: Asynchronous home-directory file and folder search (excluding `.desktop` launchers and cache/build folders) with instant inline math (`145 * 1.2`, `18% of 450`, `sqrt(144)`) and unit conversions (`72f to c`, `10km to mi`, `4gb to mb`). Press `Enter` to open/copy or `Shift + Enter` to reveal in Files.
+- **Task Manager (`Super + T`)**: Lists running **Foreground** and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) controls (protecting PID 1 and `gnome-shell`).
+- **Clipboard History (`Super + Alt + V`)**: Tracks recently copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/`Enter` re-copy.
+- **Radial File Converter Pinwheel (`Super + X`)**: Drag (or copy) a supported file and press **`Super + X`** to open a context-aware radial converter at the cursor supporting **Images**, **Documents**, **Spreadsheets**, **Presentations**, **PDF**, **Audio**, **Video**, **Data**, and **Archives**—saving a non-overwriting converted copy in the original folder.
+- **SlateOS / Pixel Touch Keyboard**: Automatically detects touchscreen taps on text inputs across browsers, Electron/GTK/Qt apps, and GNOME Shell panels, sliding up a Material 3 Expressive QWERTY touch keyboard with number strip, `?123` / `#+=` symbol layers, Shift/Caps Lock, repeating Backspace, and a Material You accent Enter pill. Dismisses automatically on physical keyboard input or outside taps.
+
+### Top Bar, Status Pills, Menus & Lock Screen
+- **Adaptive Top Bar & Pill Clusters**: Transparent desktop top bar with optional translucent `#1a1a1a` pill clusters and accent workspace dots that merge seamlessly into a solid `#1a1a1a` bar whenever a window is maximized, with Date & Time anchored to the far left.
+- **Compact Top-Center Status & OSD Pills**: Replaces GNOME's large bottom OSD popups with animated compact pills in the top center for **Volume**, **Mic**, **Brightness**, **Wi-Fi**, **Bluetooth**, **Aeroplane Mode**, **Do Not Disturb**, **Night Light**, **Power Mode**, **Charging / Unplugged**, and **USB / Bluetooth / Drive** events.
+- **Material 3 Expressive Menus & Dialogs**: Restyles Quick Settings, expandable submenus, the calendar/notification popover, notification banners, Alt+Tab & Workspace switchers, and system modal dialogs (Power Off, Restart, Polkit auth) with unified `#1a1a1a` / `#25252b` surfaces and synced Material You accents.
+- **Dark Stacked-Clock Lock Screen**: Replaces the horizontal lock screen clock with a vertically stacked 24-hour clock in **Google Sans** above an accent-colored date, paired with a darkened frosted backdrop, ringed avatar, pill password entry, and themed lock screen notifications.
+
+### Theme, Dynamic Material You Accents & Typography
+- **Dynamic Material You Accent Engine**: Automatically extracts a pastel Material 3 accent color from your active wallpaper (updating live on wallpaper changes), or lets you pick from curated presets (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**) synced across GNOME Shell, Lock Screen, panels, and GTK3/GTK4 apps.
+- **Google Sans Everywhere**: Bundles and installs **Google Sans** (`400`–`700`, normal & italic) and **Google Sans Code**, configuring GNOME GSettings, user Fontconfig rules, GTK3/GTK4 CSS, and GNOME Shell CSS with automatic backup and restoration on disable.
+- **Optional `#1a1a1a` Dark Window Theme**: Forces `prefer-dark` and applies managed `#1a1a1a` / `#141414` / `#131313` surfaces plus synced `--accent-bg-color` / `--accent-color` variables to GTK4/Libadwaita and GTK3 apps.
+
+---
+
+## Extension Settings
+
+Configure everything live in **Extension Manager** → **SlateOS** → **Settings**:
+
+### Appearance Tab
+- **Dock Layout**: Switch between **Full** and **Floating**.
+- **Dock Transparency**: Slider from `0%` (solid `#1a1a1a`) to `100%` (fully transparent), synced across the dock and floating panels.
+- **Icon Gap**: Slider from `0 px` to `48 px` controlling spacing between dock icons.
+- **Dock Hover Window Previews**: Toggle live window preview popups above open dock icons.
+- **Top Bar Pill Clusters**: Toggle translucent `#1a1a1a` desktop top bar pills.
+- **Material You Accent Color**: Choose **Auto (Wallpaper)** or a preset (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**).
+- **Force `#1a1a1a` Dark Window Theme**: Toggle GTK4/Libadwaita and GTK3 dark surface and accent overrides.
+
+### Panels & Shortcuts Tab
+- **Global Hotkeys**: Rebind or reset shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, and **File Converter Pinwheel**.
+- **Utility Features**: Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, and **SlateOS Touch Keyboard**.
+- **Phone Mirroring (`scrcpy`)**: Toggle **Auto-Connect Wireless Debugging** and **Always Show Phone Button in Dock**, save/connect a Wireless Debugging `IP:Port`, or pair a new Android 11+ phone with a 6-digit pairing code.
 
 ---
 
 ## Phone Screen Mirroring (`scrcpy` — USB & Wireless Debugging)
 
-The dock includes an optional Android phone mirroring button next to the **G** launcher pill whenever **`scrcpy`** and **`adb`** are installed and a phone is connected via **USB** or **Wireless Debugging** (or always visible if **Always Show Phone Button in Dock** is enabled in Settings). Left-clicking launches or focuses `scrcpy`; right-clicking opens quick actions for **Wireless Debugging Setup…**, **Switch to Wireless (TCP/IP)**, and **Disconnect Wireless**. *Note that USB debugging is noticeably faster and smoother than Wireless.*
+When **`scrcpy`** and **`adb`** are installed, a slate circular phone button automatically appears next to the launcher pill whenever an Android phone is connected over **USB** or **Wireless Debugging** (with an accent border when connected wirelessly, or always visible if **Always Show Phone Button in Dock** is enabled).
+
+- **Left-click**: Launch or focus `scrcpy` (or open **Wireless Phone Mirroring** if disconnected).
+- **Right-click**: Switch between connected USB/Wireless devices, open **Wireless Debugging Setup…**, run **Switch to Wireless (TCP/IP)**, **Disconnect Wireless**, or **Rescan Devices**.
+- The `scrcpy` window is kept out of the dock's app list. *Note that USB debugging is noticeably faster and smoother than Wireless.*
 
 ### Install `scrcpy`
 
@@ -158,7 +159,7 @@ The dock includes an optional Android phone mirroring button next to the **G** l
 1. Enable **Developer Options** on your phone (**Settings → About Phone → tap Build Number 7 times**).
 2. Connect your phone and PC to the same Wi-Fi network, then go to **Settings → System → Developer Options → Wireless debugging** and turn it on.
 3. Tap **Pair device with pairing code** on your phone.
-4. Open **Wireless Phone Mirroring** (right-click the dock phone button → **Wireless Debugging Setup…**, or enable **Always Show Phone Button in Dock** and click it, or use **SlateOS Settings → Phone Mirroring → Pair…**).
+4. Open **Wireless Phone Mirroring** (right-click the dock phone button → **Wireless Debugging Setup…**, enable **Always Show Phone Button in Dock** and click it, or use **SlateOS Settings → Phone Mirroring → Pair…**).
 5. Select the auto-detected pairing address (or type the `IP:Port`) and enter the **6-digit pairing code**, then click **Pair & Connect**.
 6. Once paired, SlateOS automatically discovers and connects to your phone over Wi-Fi whenever Wireless Debugging is enabled.
 

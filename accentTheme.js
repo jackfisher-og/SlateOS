@@ -387,8 +387,15 @@ function buildDynamicAccentCss(palette) {
 .slateos-wireless-section-label,
 .slateos-wireless-device-icon,
 .slateos-wireless-chip,
+.slateos-welcome-link.primary,
 .slateos-osk-key.latched {
     color: ${hex};
+}
+
+.slateos-welcome-link.primary:hover,
+.slateos-welcome-link.primary:focus {
+    background-color: ${soft14};
+    color: ${hoverHex};
 }
 
 #dash.slateos .dash-item-container .slateos-phone-circle.wireless {

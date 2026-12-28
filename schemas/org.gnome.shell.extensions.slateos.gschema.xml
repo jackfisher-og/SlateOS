@@ -81,6 +81,11 @@
       <summary>Saved Wireless Debugging Address</summary>
       <description>Last connected Android Wireless Debugging IP:port address used for quick reconnects.</description>
     </key>
+    <key name="show-welcome-popup" type="b">
+      <default>true</default>
+      <summary>Show Welcome Pop-Up</summary>
+      <description>Show the SlateOS welcome pop-up on startup until dismissed with "Do not show again".</description>
+    </key>
     <key name="toggle-system-monitor-shortcut" type="as">
       <default><![CDATA[['<Super>c']]]></default>
       <summary>Toggle System Monitor Panel</summary>
