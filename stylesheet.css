@@ -1094,7 +1094,7 @@
 }
 
 .slateos-apps-panel {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     font-family: 'Google Sans', sans-serif;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -4055,7 +4055,7 @@
 
 /* Floating Apps Panel */
 .slateos-light-theme .slateos-apps-panel {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
