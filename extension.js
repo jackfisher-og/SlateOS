@@ -24,6 +24,7 @@ import { FileSearchPanel } from './fileSearchPanel.js';
 import { LockScreenManager } from './lockScreen.js';
 import { PhoneMirrorManager, PhoneWirelessPanel } from './phoneMirror.js';
 import { PointerCursorManager } from './pointerCursor.js';
+import { PowerMenuPanel } from './powerMenuPanel.js';
 import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
@@ -1576,6 +1577,9 @@ export default class SlateOSExtension extends Extension {
         this._lastTaskMgrToggleUs = 0;
         this._lastClipboardToggleUs = 0;
         this._lastFileConverterToggleUs = 0;
+        this._lastPowerMenuToggleUs = 0;
+        this._savedMediaKeyLogout = [];
+        this._mediaKeysSettings = null;
         this._syncingShowApps = false;
         this._settingsSignalIds = [];
 
@@ -1701,6 +1705,12 @@ export default class SlateOSExtension extends Extension {
             extensionPath: this.path,
         });
 
+        // Centered Power Options panel (Ctrl + Alt + Delete override)
+        this._powerMenuPanel = new PowerMenuPanel({
+            settings: this._settings,
+            onToggleShortcut: () => this._togglePowerMenu(),
+        });
+
         // Hand pointer cursor on all dock icons, top bar buttons, menus, and panel buttons
         this._pointerCursor = new PointerCursorManager();
         this._pointerCursor.enable();
@@ -1747,6 +1757,8 @@ export default class SlateOSExtension extends Extension {
         this._bindTaskManagerShortcut();
         this._bindClipboardShortcut();
         this._bindFileConverterShortcut();
+        this._overrideSystemCtrlAltDelete();
+        this._bindPowerMenuShortcut();
 
         // Keep dock sized and centered on monitor / scale / allocation changes
         Main.layoutManager.connectObject(
@@ -1760,6 +1772,7 @@ export default class SlateOSExtension extends Extension {
                 this._clipboardPanel?.repositionIfOpen();
                 this._phoneWirelessPanel?.repositionIfOpen();
                 this._welcomePopup?.repositionIfOpen();
+                this._powerMenuPanel?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             'startup-complete', () => {
@@ -1783,6 +1796,7 @@ export default class SlateOSExtension extends Extension {
                 this._clipboardPanel?.repositionIfOpen();
                 this._phoneWirelessPanel?.repositionIfOpen();
                 this._welcomePopup?.repositionIfOpen();
+                this._powerMenuPanel?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             this
@@ -1806,6 +1820,7 @@ export default class SlateOSExtension extends Extension {
                 this._clipboardPanel?.repositionIfOpen();
                 this._phoneWirelessPanel?.repositionIfOpen();
                 this._welcomePopup?.repositionIfOpen();
+                this._powerMenuPanel?.repositionIfOpen();
             }),
             this._settings.connect('changed::dock-transparency', () => {
                 this._dash.applyTransparency();
@@ -1817,6 +1832,7 @@ export default class SlateOSExtension extends Extension {
                 this._clipboardPanel?.applyTransparency();
                 this._phoneWirelessPanel?.applyTransparency();
                 this._welcomePopup?.applyTransparency();
+                this._powerMenuPanel?.applyTransparency();
             }),
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
@@ -1946,7 +1962,8 @@ export default class SlateOSExtension extends Extension {
             this._taskMgrPanel?.isOpen ||
             this._clipboardPanel?.isOpen ||
             this._phoneWirelessPanel?.isOpen ||
-            this._welcomePopup?.isOpen
+            this._welcomePopup?.isOpen ||
+            this._powerMenuPanel?.isOpen
         );
     }
 
@@ -1965,6 +1982,8 @@ export default class SlateOSExtension extends Extension {
             this._taskMgrPanel.close({ immediate: true });
         if (this._clipboardPanel?.isOpen)
             this._clipboardPanel.close({ immediate: true });
+        if (this._powerMenuPanel?.isOpen)
+            this._powerMenuPanel.close({ immediate: true });
 
         this._phoneWirelessPanel.open();
     }
@@ -1998,6 +2017,7 @@ export default class SlateOSExtension extends Extension {
             this._clipboardPanel?.close({ immediate: true });
             this._phoneWirelessPanel?.close({ immediate: true });
             this._welcomePopup?.close({ immediate: true });
+            this._powerMenuPanel?.close({ immediate: true });
             if (this._container)
                 this._container.visible = false;
             Main.panel?.remove_style_class_name('slateos-panel-maximized');
@@ -2330,6 +2350,8 @@ export default class SlateOSExtension extends Extension {
                     this._phoneWirelessPanel.close({ immediate: true });
                 if (this._welcomePopup?.isOpen)
                     this._welcomePopup.close({ immediate: true });
+                if (this._powerMenuPanel?.isOpen)
+                    this._powerMenuPanel.close({ immediate: true });
                 this._schedulePanelBgUpdate();
             },
             'shown', () => {
@@ -2490,6 +2512,8 @@ export default class SlateOSExtension extends Extension {
             this._clipboardPanel.close({ immediate: true });
         if (this._phoneWirelessPanel?.isOpen)
             this._phoneWirelessPanel.close({ immediate: true });
+        if (this._powerMenuPanel?.isOpen)
+            this._powerMenuPanel.close({ immediate: true });
 
         this._sysMonPanel.open();
     }
@@ -2537,6 +2561,8 @@ export default class SlateOSExtension extends Extension {
             this._clipboardPanel.close({ immediate: true });
         if (this._phoneWirelessPanel?.isOpen)
             this._phoneWirelessPanel.close({ immediate: true });
+        if (this._powerMenuPanel?.isOpen)
+            this._powerMenuPanel.close({ immediate: true });
 
         this._fileSearchPanel.open();
     }
@@ -2584,6 +2610,8 @@ export default class SlateOSExtension extends Extension {
             this._clipboardPanel.close({ immediate: true });
         if (this._phoneWirelessPanel?.isOpen)
             this._phoneWirelessPanel.close({ immediate: true });
+        if (this._powerMenuPanel?.isOpen)
+            this._powerMenuPanel.close({ immediate: true });
 
         this._taskMgrPanel.open();
     }
@@ -2631,6 +2659,8 @@ export default class SlateOSExtension extends Extension {
             this._taskMgrPanel.close({ immediate: true });
         if (this._phoneWirelessPanel?.isOpen)
             this._phoneWirelessPanel.close({ immediate: true });
+        if (this._powerMenuPanel?.isOpen)
+            this._powerMenuPanel.close({ immediate: true });
 
         this._clipboardPanel.open();
     }
@@ -2666,6 +2696,126 @@ export default class SlateOSExtension extends Extension {
         this._fileConverter.triggerAtCursor();
     }
 
+    _overrideSystemCtrlAltDelete() {
+        this._savedMediaKeyLogout = [];
+        try {
+            const schemaSource = Gio.SettingsSchemaSource.get_default();
+            const schema = schemaSource?.lookup('org.gnome.settings-daemon.plugins.media-keys', true);
+            if (!schema)
+                return;
+
+            const mediaKeys = new Gio.Settings({ settings_schema: schema });
+            this._mediaKeysSettings = mediaKeys;
+
+            const isCtrlAltDelete = accel => {
+                if (!accel || typeof accel !== 'string')
+                    return false;
+                const norm = accel.toLowerCase().replace(/\s+/g, '');
+                return (
+                    norm === '<control><alt>delete' ||
+                    norm === '<ctrl><alt>delete' ||
+                    norm === '<primary><alt>delete' ||
+                    norm === '<alt><control>delete' ||
+                    norm === '<alt><ctrl>delete'
+                );
+            };
+
+            for (const key of ['logout', 'logout-static']) {
+                if (!schema.has_key(key))
+                    continue;
+
+                const typeStr = schema.get_key(key).get_value_type().dup_string();
+                const prevUserValue = mediaKeys.get_user_value(key);
+
+                if (typeStr === 'as') {
+                    const current = mediaKeys.get_strv(key);
+                    if (current.some(isCtrlAltDelete)) {
+                        this._savedMediaKeyLogout.push({ key, prevUserValue });
+                        mediaKeys.set_strv(key, current.filter(a => !isCtrlAltDelete(a)));
+                    }
+                } else if (typeStr === 's') {
+                    const current = mediaKeys.get_string(key);
+                    if (isCtrlAltDelete(current)) {
+                        this._savedMediaKeyLogout.push({ key, prevUserValue });
+                        mediaKeys.set_string(key, '');
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn(`[SlateOS] Could not override media-keys logout shortcut: ${e.message}`);
+        }
+    }
+
+    _restoreSystemCtrlAltDelete() {
+        if (!this._mediaKeysSettings || !this._savedMediaKeyLogout)
+            return;
+
+        try {
+            for (const { key, prevUserValue } of this._savedMediaKeyLogout) {
+                if (prevUserValue)
+                    this._mediaKeysSettings.set_value(key, prevUserValue);
+                else
+                    this._mediaKeysSettings.reset(key);
+            }
+        } catch {
+            // Ignore restore errors during shutdown
+        }
+
+        this._savedMediaKeyLogout = [];
+        this._mediaKeysSettings = null;
+    }
+
+    _bindPowerMenuShortcut() {
+        Main.wm.addKeybinding(
+            'toggle-power-menu-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+            () => this._togglePowerMenu()
+        );
+    }
+
+    _unbindPowerMenuShortcut() {
+        try {
+            Main.wm.removeKeybinding('toggle-power-menu-shortcut');
+        } catch {
+            // Keybinding already removed
+        }
+    }
+
+    _togglePowerMenu() {
+        if (this._isLockScreenMode() || !this._powerMenuPanel)
+            return;
+
+        const nowUs = GLib.get_monotonic_time();
+        if (this._lastPowerMenuToggleUs > 0 && (nowUs - this._lastPowerMenuToggleUs) < SUPER_DEDUP_US)
+            return;
+        this._lastPowerMenuToggleUs = nowUs;
+
+        if (this._powerMenuPanel.isOpen) {
+            this._powerMenuPanel.close();
+            return;
+        }
+
+        this._windowPreview?.hideImmediate();
+        if (this._appsPanel?.isOpen)
+            this._appsPanel.close({ immediate: true });
+        if (this._sysMonPanel?.isOpen)
+            this._sysMonPanel.close({ immediate: true });
+        if (this._fileSearchPanel?.isOpen)
+            this._fileSearchPanel.close({ immediate: true });
+        if (this._taskMgrPanel?.isOpen)
+            this._taskMgrPanel.close({ immediate: true });
+        if (this._clipboardPanel?.isOpen)
+            this._clipboardPanel.close({ immediate: true });
+        if (this._phoneWirelessPanel?.isOpen)
+            this._phoneWirelessPanel.close({ immediate: true });
+        if (this._welcomePopup?.isOpen)
+            this._welcomePopup.close({ immediate: true });
+
+        this._powerMenuPanel.open();
+    }
+
     _handleSuperTap() {
         if (this._isLockScreenMode())
             return;
@@ -2676,6 +2826,12 @@ export default class SlateOSExtension extends Extension {
         this._lastSuperEventUs = nowUs;
 
         this._windowPreview?.hideImmediate();
+
+        if (this._powerMenuPanel?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._powerMenuPanel.close();
+            return;
+        }
 
         if (this._welcomePopup?.isOpen) {
             this._lastSuperOpenUs = 0;
@@ -2876,6 +3032,8 @@ export default class SlateOSExtension extends Extension {
         this._dateMenuOrigParent = null;
         this._dateMenuOrigIndex = 0;
 
+        this._unbindPowerMenuShortcut();
+        this._restoreSystemCtrlAltDelete();
         this._unbindFileConverterShortcut();
         this._unbindClipboardShortcut();
         this._unbindTaskManagerShortcut();
@@ -2907,6 +3065,11 @@ export default class SlateOSExtension extends Extension {
         if (this._accentTheme) {
             this._accentTheme.disable();
             this._accentTheme = null;
+        }
+
+        if (this._powerMenuPanel) {
+            this._powerMenuPanel.destroy();
+            this._powerMenuPanel = null;
         }
 
         if (this._welcomePopup) {

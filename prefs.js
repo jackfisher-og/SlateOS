@@ -230,6 +230,16 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             subtitle: 'Drag a file and press to open the radial format converter at the cursor',
         });
 
+        this._addShortcutRow({
+            window,
+            group: hotkeysGroup,
+            settings,
+            signalIds,
+            key: 'toggle-power-menu-shortcut',
+            title: 'Power Options Panel',
+            subtitle: 'Overrides Ctrl+Alt+Delete logout to show Suspend, Restart, Power Off, and Log Out',
+        });
+
         const modulesGroup = new Adw.PreferencesGroup({
             title: 'Utility Features',
             description: 'Toggle optional background tracking and inline tools.',

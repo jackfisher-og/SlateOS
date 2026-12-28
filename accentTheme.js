@@ -388,8 +388,43 @@ function buildDynamicAccentCss(palette) {
 .slateos-wireless-device-icon,
 .slateos-wireless-chip,
 .slateos-welcome-link.primary,
+.slateos-powermenu-icon,
 .slateos-osk-key.latched {
     color: ${hex};
+}
+
+.slateos-powermenu-icon.danger {
+    color: #f28b82;
+}
+
+.slateos-powermenu-card:hover,
+.slateos-powermenu-card.selected {
+    border-color: ${soft55};
+}
+
+.slateos-powermenu-card.danger:hover,
+.slateos-powermenu-card.danger.selected {
+    border-color: rgba(242, 139, 130, 0.55);
+}
+
+.slateos-powermenu-card:hover .slateos-powermenu-icon-badge,
+.slateos-powermenu-card.selected .slateos-powermenu-icon-badge {
+    background-color: ${hex};
+}
+
+.slateos-powermenu-card:hover .slateos-powermenu-icon,
+.slateos-powermenu-card.selected .slateos-powermenu-icon {
+    color: ${inkHex};
+}
+
+.slateos-powermenu-card.danger:hover .slateos-powermenu-icon-badge.danger,
+.slateos-powermenu-card.danger.selected .slateos-powermenu-icon-badge.danger {
+    background-color: #f28b82;
+}
+
+.slateos-powermenu-card.danger:hover .slateos-powermenu-icon.danger,
+.slateos-powermenu-card.danger.selected .slateos-powermenu-icon.danger {
+    color: #181822;
 }
 
 .slateos-welcome-link.primary:hover,

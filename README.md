@@ -69,6 +69,7 @@ Disabling SlateOS automatically restores your previous system fonts, Fontconfig 
 | **`Super + T`** | Toggle the centered **Task Manager** panel listing running foreground and background tasks. |
 | **`Super + Alt + V`** | Toggle the centered **Clipboard History** panel to search, pin, and re-copy recent text snippets. |
 | **`Super + X`** *(while dragging or after copying a file)* | Open the radial **File Converter Pinwheel** at the cursor; drop onto a format slice to save a converted copy in the original folder. |
+| **`Ctrl + Alt + Delete`** | Open the centered **Power Options** panel (**Suspend**, **Restart**, **Power Off**, and **Log Out**), overriding GNOME's default logout-only shortcut. |
 | **`Escape`** | Clear the active search/filter input, or close the currently open panel. |
 
 ---
@@ -95,6 +96,7 @@ Disabling SlateOS automatically restores your previous system fonts, Fontconfig 
 - **Task Manager (`Super + T`)**: Lists running **Foreground** and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) controls (protecting PID 1 and `gnome-shell`).
 - **Clipboard History (`Super + Alt + V`)**: Tracks recently copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/`Enter` re-copy.
 - **Radial File Converter Pinwheel (`Super + X`)**: Drag (or copy) a supported file and press **`Super + X`** to open a context-aware radial converter at the cursor supporting **Images**, **Documents**, **Spreadsheets**, **Presentations**, **PDF**, **Audio**, **Video**, **Data**, and **Archives**—saving a non-overwriting converted copy in the original folder.
+- **Power Options Panel (`Ctrl + Alt + Delete`)**: Overrides GNOME's default logout-only `Ctrl + Alt + Delete` shortcut with a centered panel offering **Suspend**, **Restart**, **Power Off**, and **Log Out** (with keyboard arrow/Enter navigation and automatic restoration of GNOME's default binding on disable).
 - **SlateOS / Pixel Touch Keyboard**: Automatically detects touchscreen taps on text inputs across browsers, Electron/GTK/Qt apps, and GNOME Shell panels, sliding up a Material 3 Expressive QWERTY touch keyboard with number strip, `?123` / `#+=` symbol layers, Shift/Caps Lock, repeating Backspace, and a Material You accent Enter pill. Dismisses automatically on physical keyboard input or outside taps.
 
 ### Top Bar, Status Pills, Menus & Lock Screen

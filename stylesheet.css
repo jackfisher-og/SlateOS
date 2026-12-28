@@ -3077,3 +3077,145 @@
     font-size: 13px;
     color: #5e6172;
 }
+
+/* ============================================================================
+ * Centered Power Options Panel (Ctrl + Alt + Delete)
+ * ============================================================================ */
+
+.slateos-powermenu-backdrop {
+    background-color: rgba(0, 0, 0, 0.36);
+}
+
+.slateos-powermenu-panel {
+    background-color: #1a1a1a;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 20px 22px 18px 22px;
+    spacing: 16px;
+    font-family: 'Google Sans', sans-serif;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.48);
+}
+
+.slateos-powermenu-header {
+    spacing: 10px;
+    padding: 0 2px;
+}
+
+.slateos-powermenu-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #f4f4f8;
+}
+
+.slateos-powermenu-shortcut {
+    font-family: 'Google Sans Code', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #b2b5c6;
+    background-color: #25252b;
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+
+.slateos-powermenu-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background-color: #25252b;
+    color: #d8dae6;
+    border: none;
+    transition-duration: 160ms;
+}
+
+.slateos-powermenu-close:hover,
+.slateos-powermenu-close:focus {
+    background-color: #343440;
+    color: #ffffff;
+}
+
+.slateos-powermenu-grid {
+    spacing: 12px;
+}
+
+.slateos-powermenu-card {
+    background-color: #25252b;
+    border-radius: 22px;
+    border: 2px solid transparent;
+    padding: 18px 10px 16px 10px;
+    transition-duration: 150ms;
+}
+
+.slateos-powermenu-card:hover,
+.slateos-powermenu-card.selected {
+    background-color: #2e2f3a;
+    border-color: rgba(200, 205, 250, 0.48);
+}
+
+.slateos-powermenu-card:active {
+    background-color: #363848;
+}
+
+.slateos-powermenu-card.danger:hover,
+.slateos-powermenu-card.danger.selected {
+    background-color: rgba(242, 139, 130, 0.16);
+    border-color: rgba(242, 139, 130, 0.55);
+}
+
+.slateos-powermenu-card-box {
+    spacing: 10px;
+}
+
+.slateos-powermenu-icon-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background-color: #31323f;
+    transition-duration: 150ms;
+}
+
+.slateos-powermenu-card:hover .slateos-powermenu-icon-badge,
+.slateos-powermenu-card.selected .slateos-powermenu-icon-badge {
+    background-color: #c8cdfa;
+}
+
+.slateos-powermenu-icon {
+    color: #c8cdfa;
+}
+
+.slateos-powermenu-card:hover .slateos-powermenu-icon,
+.slateos-powermenu-card.selected .slateos-powermenu-icon {
+    color: #181822;
+}
+
+.slateos-powermenu-icon-badge.danger {
+    background-color: rgba(242, 139, 130, 0.16);
+}
+
+.slateos-powermenu-icon.danger {
+    color: #f28b82;
+}
+
+.slateos-powermenu-card.danger:hover .slateos-powermenu-icon-badge.danger,
+.slateos-powermenu-card.danger.selected .slateos-powermenu-icon-badge.danger {
+    background-color: #f28b82;
+}
+
+.slateos-powermenu-card.danger:hover .slateos-powermenu-icon.danger,
+.slateos-powermenu-card.danger.selected .slateos-powermenu-icon.danger {
+    color: #181822;
+}
+
+.slateos-powermenu-card-label {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f4f4f8;
+    text-align: center;
+}
+
+.slateos-powermenu-footer {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #8f92a6;
+}
