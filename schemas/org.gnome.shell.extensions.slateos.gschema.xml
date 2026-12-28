@@ -28,10 +28,14 @@
       <summary>Icon Gap</summary>
       <description>Horizontal gap in pixels between app icons in the dock.</description>
     </key>
-    <key name="override-system-theme" type="b">
-      <default>true</default>
-      <summary>Force Dark #1a1a1a System Theme</summary>
-      <description>Override GTK4/Libadwaita, GTK3, and GNOME Shell window themes to use #1a1a1a backgrounds, darker accent panels, and Material You accent colors.</description>
+    <key name="theme-mode" type="s">
+      <choices>
+        <choice value="dark"/>
+        <choice value="light"/>
+      </choices>
+      <default>'dark'</default>
+      <summary>Theme</summary>
+      <description>Choose between Dark (#1a1a1a) and Light (#f7f7f7) themes across SlateOS surfaces and GTK3/GTK4 windows.</description>
     </key>
     <key name="accent-mode" type="s">
       <choices>

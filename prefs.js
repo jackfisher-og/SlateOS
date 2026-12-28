@@ -33,7 +33,7 @@ export default class SlateOSPreferences extends ExtensionPreferences {
 
         const dockGroup = new Adw.PreferencesGroup({
             title: 'Dock & Top Bar',
-            description: 'Customize the #1a1a1a dock layout, spacing, previews, and top bar styling.',
+            description: 'Customize the dock layout, auto-hide behavior, spacing, previews, and top bar styling.',
         });
         appearancePage.add(dockGroup);
 
@@ -50,7 +50,7 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             settings.reset('enable-window-previews');
             settings.reset('topbar-pills');
             settings.reset('accent-mode');
-            settings.reset('override-system-theme');
+            settings.reset('theme-mode');
         });
         dockGroup.set_header_suffix(resetButton);
 
@@ -80,7 +80,7 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             signalIds,
             key: 'dock-transparency',
             title: 'Dock Transparency',
-            subtitle: '0% is solid #1a1a1a, 100% is fully transparent',
+            subtitle: '0% is solid, 100% is fully transparent',
             min: 0,
             max: 100,
             step: 1,
@@ -117,7 +117,7 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             signalIds,
             key: 'topbar-pills',
             title: 'Top Bar Pill Clusters',
-            subtitle: 'Wrap desktop top bar buttons in translucent #1a1a1a pills until a window is maximized',
+            subtitle: 'Wrap desktop top bar buttons in translucent pills until a window is maximized',
         });
 
         // Material You Accent group
@@ -148,17 +148,19 @@ export default class SlateOSPreferences extends ExtensionPreferences {
         // System Theme group
         const themeGroup = new Adw.PreferencesGroup({
             title: 'System Theme',
-            description: 'Apply #1a1a1a dark surfaces and synced Material You accent colors across GNOME apps (reopen running apps to refresh).',
+            description: 'Switch SlateOS surfaces and GNOME apps between Dark (#1a1a1a) and Light (#F7F7F7) themes (reopen running GTK apps to fully refresh).',
         });
         appearancePage.add(themeGroup);
 
-        this._addSwitchRow({
+        this._addComboRow({
             group: themeGroup,
             settings,
             signalIds,
-            key: 'override-system-theme',
-            title: 'Force #1a1a1a Dark Window Theme',
-            subtitle: 'Overrides GTK4/Libadwaita and GTK3 window backgrounds, sidebars, headerbars, and accents',
+            key: 'theme-mode',
+            title: 'Theme',
+            subtitle: 'Applies Light (#F7F7F7) or Dark (#1A1A1A) styling across the dock, top bar, panels, and apps',
+            values: ['dark', 'light'],
+            labels: ['Dark', 'Light'],
         });
 
         // ====================================================================

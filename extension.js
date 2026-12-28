@@ -40,6 +40,7 @@ const CIRCULAR_ICON_SIZE = ICON_SIZE + ICON_PADDING * 2;
 const SHOW_APPS_ICON_SIZE = 20;
 const PHONE_ICON_SIZE = 22;
 const SHOW_APPS_ICON_COLOR = '#98a8be';
+const SHOW_APPS_ICON_COLOR_LIGHT = '#4e5f78';
 const ANALYSIS_SIZE = 48;
 const SUPER_DOUBLE_TAP_MS = 550;
 const SUPER_DEDUP_US = 80_000;
@@ -328,6 +329,34 @@ class SlateOSDash extends Dash.Dash {
         return this._settings?.get_string('dock-mode') === 'floating';
     }
 
+    _isLightTheme() {
+        return this._settings?.get_string('theme-mode') === 'light';
+    }
+
+    _getIconColor() {
+        return this._isLightTheme() ? SHOW_APPS_ICON_COLOR_LIGHT : SHOW_APPS_ICON_COLOR;
+    }
+
+    applyThemeMode() {
+        const iconColor = this._getIconColor();
+        if (this._googleIcon) {
+            const googleGIcon = this._loadColoredSvgIcon('google-white-icon.svg', iconColor);
+            if (googleGIcon) {
+                this._googleLauncherGIcon = googleGIcon;
+                this._googleIcon.gicon = googleGIcon;
+            }
+        }
+        if (this._phoneIcon) {
+            const phoneGIcon = this._loadColoredSvgIcon(
+                'mobile_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+                iconColor
+            );
+            if (phoneGIcon)
+                this._phoneIcon.gicon = phoneGIcon;
+        }
+        this.applyTransparency();
+    }
+
     applyDockMode() {
         if (!this._settings)
             return;
@@ -373,10 +402,10 @@ class SlateOSDash extends Dash.Dash {
 
         const phoneGIcon = this._loadColoredSvgIcon(
             'mobile_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
-            SHOW_APPS_ICON_COLOR
+            this._getIconColor()
         );
 
-        const phoneIcon = new St.Icon({
+        this._phoneIcon = new St.Icon({
             style_class: 'slateos-phone-icon',
             ...(phoneGIcon ? { gicon: phoneGIcon } : { icon_name: 'phone-symbolic' }),
             icon_size: PHONE_ICON_SIZE,
@@ -390,7 +419,7 @@ class SlateOSDash extends Dash.Dash {
             y_align: Clutter.ActorAlign.CENTER,
             x_expand: false,
             y_expand: false,
-            child: phoneIcon,
+            child: this._phoneIcon,
         });
         this._phoneCircle.set_pivot_point(0.5, 0.5);
 
@@ -458,8 +487,11 @@ class SlateOSDash extends Dash.Dash {
 
         const menu = new PopupMenu.PopupMenu(this._phoneButton, 0.5, St.Side.BOTTOM);
         menu.actor.add_style_class_name('slateos-phone-menu');
-        if (menu.box)
-            menu.box.set_style('background-color: #1a1a1a;');
+        if (menu.box) {
+            menu.box.set_style(
+                this._isLightTheme() ? 'background-color: #f7f7f7;' : 'background-color: #1a1a1a;'
+            );
+        }
 
         const devices = this._phoneMirror.devices;
         if (devices.length > 0) {
@@ -610,7 +642,7 @@ class SlateOSDash extends Dash.Dash {
 
         this._googleLauncherGIcon = this._loadColoredSvgIcon(
             'google-white-icon.svg',
-            SHOW_APPS_ICON_COLOR
+            this._getIconColor()
         );
         return this._googleLauncherGIcon;
     }
@@ -621,7 +653,7 @@ class SlateOSDash extends Dash.Dash {
         if (!toggleButton || !googleGIcon)
             return;
 
-        const googleIcon = new St.Icon({
+        this._googleIcon = new St.Icon({
             style_class: 'slateos-show-apps-icon',
             gicon: googleGIcon,
             icon_size: SHOW_APPS_ICON_SIZE,
@@ -635,7 +667,7 @@ class SlateOSDash extends Dash.Dash {
             y_align: Clutter.ActorAlign.CENTER,
             x_expand: false,
             y_expand: false,
-            child: googleIcon,
+            child: this._googleIcon,
         });
         this._googlePill.set_pivot_point(0.5, 0.5);
 
@@ -814,13 +846,14 @@ class SlateOSDash extends Dash.Dash {
 
         const transparency = this._settings.get_int('dock-transparency');
         const alpha = Math.max(0, Math.min(1, (100 - transparency) / 100));
+        const rgb = this._isLightTheme() ? '247, 247, 247' : '26, 26, 26';
         const floating = this.isFloating();
         const borderRadius = floating ? '999px' : '10px 10px 0px 0px';
         const padding = floating ? '10px 10px' : '10px 12px';
         const margin = floating ? '0px 0px 10px 0px' : '0px';
 
         this._background.set_style(
-            `background-color: rgba(26, 26, 26, ${alpha.toFixed(2)}); ` +
+            `background-color: rgba(${rgb}, ${alpha.toFixed(2)}); ` +
             `border-radius: ${borderRadius}; ` +
             `border: none; ` +
             `padding: ${padding}; ` +
@@ -1875,8 +1908,23 @@ export default class SlateOSExtension extends Extension {
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
             }),
-            this._settings.connect('changed::override-system-theme', () => {
+            this._settings.connect('changed::theme-mode', () => {
                 this._syncSystemTheme();
+                this._accentTheme?.refresh();
+                this._dash?.applyThemeMode();
+                this._updateQuickSettingsBg();
+                this._updateDateMenuBg();
+                this._updateOverviewBg();
+                this._windowPreview?.applyTransparency();
+                this._appsPanel?.applyTransparency();
+                this._sysMonPanel?.applyTransparency();
+                this._fileSearchPanel?.applyTransparency();
+                this._taskMgrPanel?.applyTransparency();
+                this._clipboardPanel?.applyTransparency();
+                this._phoneWirelessPanel?.applyTransparency();
+                this._welcomePopup?.applyTransparency();
+                this._powerMenuPanel?.applyTransparency();
+                this._quickShare?.applyTransparency();
             }),
             this._settings.connect('changed::accent-mode', () => {
                 this._accentTheme?.refresh();
@@ -2436,23 +2484,42 @@ export default class SlateOSExtension extends Extension {
         }
     }
 
+    _getThemeMode() {
+        return this._settings?.get_string('theme-mode') === 'light' ? 'light' : 'dark';
+    }
+
+    _getThemeSurfaceHex() {
+        return this._getThemeMode() === 'light' ? '#f7f7f7' : '#1a1a1a';
+    }
+
     _syncSystemTheme() {
         if (!this._settings || !this._systemTheme)
             return;
 
-        if (this._settings.get_boolean('override-system-theme')) {
-            this._systemTheme.apply();
-            Main.uiGroup?.add_style_class_name('slateos-dark-shell');
+        const mode = this._getThemeMode();
+        const isLight = mode === 'light';
+        this._systemTheme.apply(mode);
+
+        if (isLight) {
+            Main.uiGroup?.remove_style_class_name('slateos-dark-shell');
+            Main.uiGroup?.add_style_class_name('slateos-light-theme');
+            Main.panel?.add_style_class_name('slateos-light-theme');
+            Main.layoutManager?.screenShieldGroup?.add_style_class_name('slateos-light-theme');
         } else {
-            this._systemTheme.restore();
-            if (this._lockScreen) {
-            this._lockScreen.disable();
-            this._lockScreen = null;
+            Main.uiGroup?.remove_style_class_name('slateos-light-theme');
+            Main.panel?.remove_style_class_name('slateos-light-theme');
+            Main.layoutManager?.screenShieldGroup?.remove_style_class_name('slateos-light-theme');
+            Main.uiGroup?.add_style_class_name('slateos-dark-shell');
         }
 
-        Main.uiGroup?.remove_style_class_name('slateos-enabled');
-        Main.uiGroup?.remove_style_class_name('slateos-dark-shell');
-        }
+        this._lockScreen?.setLightMode?.(isLight);
+    }
+
+    _updateQuickSettingsBg() {
+        const qsMenu = Main.panel?.statusArea?.quickSettings?.menu;
+        if (!qsMenu?.box)
+            return;
+        qsMenu.box.set_style(`background-color: ${this._getThemeSurfaceHex()};`);
     }
 
     _applyQuickSettingsStyle() {
@@ -2463,7 +2530,7 @@ export default class SlateOSExtension extends Extension {
         qsMenu.actor?.add_style_class_name('slateos-qs-root');
         this._prevQuickSettingsBoxStyle = qsMenu.box.get_style();
         qsMenu.box.add_style_class_name('slateos-quick-settings');
-        qsMenu.box.set_style('background-color: #1a1a1a;');
+        this._updateQuickSettingsBg();
     }
 
     _restoreQuickSettingsStyle() {
@@ -2477,6 +2544,13 @@ export default class SlateOSExtension extends Extension {
         this._prevQuickSettingsBoxStyle = null;
     }
 
+    _updateDateMenuBg() {
+        const dateMenu = Main.panel?.statusArea?.dateMenu?.menu;
+        if (!dateMenu?.box)
+            return;
+        dateMenu.box.set_style(`background-color: ${this._getThemeSurfaceHex()};`);
+    }
+
     _applyDateMenuStyle() {
         const dateMenu = Main.panel?.statusArea?.dateMenu?.menu;
         if (!dateMenu?.box)
@@ -2484,7 +2558,7 @@ export default class SlateOSExtension extends Extension {
 
         this._prevDateMenuBoxStyle = dateMenu.box.get_style();
         dateMenu.box.add_style_class_name('slateos-date-menu');
-        dateMenu.box.set_style('background-color: #1a1a1a;');
+        this._updateDateMenuBg();
     }
 
     _restoreDateMenuStyle() {
@@ -2497,6 +2571,13 @@ export default class SlateOSExtension extends Extension {
         this._prevDateMenuBoxStyle = null;
     }
 
+    _updateOverviewBg() {
+        const overviewGroup = Main.layoutManager?.overviewGroup;
+        if (!overviewGroup)
+            return;
+        overviewGroup.set_style(`background-color: ${this._getThemeSurfaceHex()};`);
+    }
+
     _applyOverviewBackgroundStyle() {
         const overviewGroup = Main.layoutManager?.overviewGroup;
         if (!overviewGroup)
@@ -2504,7 +2585,7 @@ export default class SlateOSExtension extends Extension {
 
         this._prevOverviewGroupStyle = overviewGroup.get_style();
         overviewGroup.add_style_class_name('slateos-overview-bg');
-        overviewGroup.set_style('background-color: #1a1a1a;');
+        this._updateOverviewBg();
     }
 
     _restoreOverviewBackgroundStyle() {
@@ -3456,6 +3537,8 @@ export default class SlateOSExtension extends Extension {
 
         Main.uiGroup?.remove_style_class_name('slateos-enabled');
         Main.uiGroup?.remove_style_class_name('slateos-dark-shell');
+        Main.uiGroup?.remove_style_class_name('slateos-light-theme');
+        Main.layoutManager?.screenShieldGroup?.remove_style_class_name('slateos-light-theme');
         if (this._systemTheme) {
             this._systemTheme.restore();
             this._systemTheme.removeFonts();
@@ -3465,6 +3548,7 @@ export default class SlateOSExtension extends Extension {
         this._restoreOverviewBackgroundStyle();
         this._restoreDateMenuStyle();
         this._restoreQuickSettingsStyle();
+        Main.panel?.remove_style_class_name('slateos-light-theme');
         Main.panel?.remove_style_class_name('slateos-topbar-pills');
         Main.panel?.remove_style_class_name('slateos-panel-maximized');
         Main.panel?.remove_style_class_name('slateos-transparent-panel');

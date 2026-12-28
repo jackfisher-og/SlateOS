@@ -11,6 +11,14 @@ export const ACCENT_PRESETS = {
     rose: { hex: '#f5b8d1', hoverHex: '#f8cbe0', activeHex: '#ef9fc1', inkHex: '#2a121d' },
 };
 
+export const LIGHT_ACCENT_PRESETS = {
+    lavender: { hex: '#5b63d3', hoverHex: '#4b53c4', activeHex: '#3e46b4', inkHex: '#ffffff' },
+    blue: { hex: '#1a73e8', hoverHex: '#155fc2', activeHex: '#1250a6', inkHex: '#ffffff' },
+    sage: { hex: '#2e7d4f', hoverHex: '#246840', activeHex: '#1c5634', inkHex: '#ffffff' },
+    peach: { hex: '#c86428', hoverHex: '#b0541e', activeHex: '#984616', inkHex: '#ffffff' },
+    rose: { hex: '#c2396e', hoverHex: '#aa2e5e', activeHex: '#942550', inkHex: '#ffffff' },
+};
+
 function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
 }
@@ -93,7 +101,20 @@ function hexToRgb(hex) {
     ];
 }
 
-function paletteFromHue(hue, sat = 0.72) {
+function paletteFromHue(hue, sat = 0.72, isLight = false) {
+    if (isLight) {
+        const s = clamp(sat, 0.45, 0.72);
+        const [r, g, b] = hslToRgb(hue, s, 0.45);
+        const [hr, hg, hb] = hslToRgb(hue, s, 0.39);
+        const [ar, ag, ab] = hslToRgb(hue, s, 0.33);
+        return {
+            hex: rgbToHex(r, g, b),
+            hoverHex: rgbToHex(hr, hg, hb),
+            activeHex: rgbToHex(ar, ag, ab),
+            inkHex: '#ffffff',
+        };
+    }
+
     const s = clamp(sat, 0.48, 0.78);
     const [r, g, b] = hslToRgb(hue, s, 0.84);
     const [hr, hg, hb] = hslToRgb(hue, s, 0.89);
@@ -120,7 +141,7 @@ function resolveWallpaperPath(uri) {
     }
 }
 
-function extractPaletteFromWallpaper(filePath) {
+function extractPaletteFromWallpaper(filePath, isLight = false) {
     if (!filePath || !GLib.file_test(filePath, GLib.FileTest.IS_REGULAR))
         return null;
 
@@ -185,11 +206,15 @@ function extractPaletteFromWallpaper(filePath) {
     const avgHue = ((avgAngle / (Math.PI * 2)) + 1) % 1;
     const avgSat = bins[bestBin] > 0 ? satSum[bestBin] / bins[bestBin] : 0.68;
 
-    return paletteFromHue(avgHue, Math.max(0.55, avgSat * 0.92));
+    return paletteFromHue(avgHue, Math.max(0.55, avgSat * 0.92), isLight);
 }
 
 function buildDynamicAccentCss(palette) {
     const { hex, hoverHex, activeHex, inkHex } = palette;
+    const isLight = inkHex === '#ffffff';
+    const dangerHex = isLight ? '#d93025' : '#f28b82';
+    const dangerInk = isLight ? '#ffffff' : '#181822';
+    const dangerSoft55 = isLight ? 'rgba(217, 48, 37, 0.55)' : 'rgba(242, 139, 130, 0.55)';
     const [r, g, b] = hexToRgb(hex);
     const soft14 = `rgba(${r}, ${g}, ${b}, 0.14)`;
     const soft24 = `rgba(${r}, ${g}, ${b}, 0.24)`;
@@ -419,7 +444,7 @@ function buildDynamicAccentCss(palette) {
 }
 
 .slateos-powermenu-icon.danger {
-    color: #f28b82;
+    color: ${dangerHex};
 }
 
 .slateos-powermenu-card:hover,
@@ -429,7 +454,7 @@ function buildDynamicAccentCss(palette) {
 
 .slateos-powermenu-card.danger:hover,
 .slateos-powermenu-card.danger.selected {
-    border-color: rgba(242, 139, 130, 0.55);
+    border-color: ${dangerSoft55};
 }
 
 .slateos-powermenu-card:hover .slateos-powermenu-icon-badge,
@@ -444,12 +469,12 @@ function buildDynamicAccentCss(palette) {
 
 .slateos-powermenu-card.danger:hover .slateos-powermenu-icon-badge.danger,
 .slateos-powermenu-card.danger.selected .slateos-powermenu-icon-badge.danger {
-    background-color: #f28b82;
+    background-color: ${dangerHex};
 }
 
 .slateos-powermenu-card.danger:hover .slateos-powermenu-icon.danger,
 .slateos-powermenu-card.danger.selected .slateos-powermenu-icon.danger {
-    color: #181822;
+    color: ${dangerInk};
 }
 
 .slateos-welcome-link.primary:hover,
@@ -586,13 +611,14 @@ export class AccentThemeManager {
     }
 
     _computePalette() {
+        const isLight = this._settings?.get_string('theme-mode') === 'light';
+        const presets = isLight ? LIGHT_ACCENT_PRESETS : ACCENT_PRESETS;
         const mode = this._settings?.get_string('accent-mode') || 'auto';
-        if (mode !== 'auto' && ACCENT_PRESETS[mode])
-            return ACCENT_PRESETS[mode];
+        if (mode !== 'auto' && presets[mode])
+            return presets[mode];
 
         if (this._bgSettings) {
-            const preferDark =
-                this._ifaceSettings?.get_string('color-scheme') === 'prefer-dark';
+            const preferDark = !isLight;
             const primaryKey = preferDark ? 'picture-uri-dark' : 'picture-uri';
             const fallbackKey = preferDark ? 'picture-uri' : 'picture-uri-dark';
 
@@ -603,13 +629,13 @@ export class AccentThemeManager {
 
             for (const uri of uris) {
                 const path = resolveWallpaperPath(uri);
-                const extracted = extractPaletteFromWallpaper(path);
+                const extracted = extractPaletteFromWallpaper(path, isLight);
                 if (extracted)
                     return extracted;
             }
         }
 
-        return ACCENT_PRESETS.lavender;
+        return presets.lavender;
     }
 
     _applyDynamicStylesheet(palette) {

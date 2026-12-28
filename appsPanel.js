@@ -281,9 +281,12 @@ export class SlateOSAppsPanel {
 
         const transparency = this._settings.get_int('dock-transparency');
         const alpha = Math.max(0, Math.min(1, (100 - transparency) / 100));
+        const rgb = this._settings.get_string('theme-mode') === 'light'
+            ? '247, 247, 247'
+            : '26, 26, 26';
 
         this._panel.set_style(
-            `background-color: rgba(26, 26, 26, ${alpha.toFixed(2)}); ` +
+            `background-color: rgba(${rgb}, ${alpha.toFixed(2)}); ` +
             `box-shadow: none;`
         );
     }
@@ -665,8 +668,12 @@ export class SlateOSAppsPanel {
         });
         menu.setApp(app);
 
-        if (menu.box)
-            menu.box.set_style('background-color: #1a1a1a;');
+        if (menu.box) {
+            const bgHex = this._settings?.get_string('theme-mode') === 'light'
+                ? '#f7f7f7'
+                : '#1a1a1a';
+            menu.box.set_style(`background-color: ${bgHex};`);
+        }
 
         Main.uiGroup.add_child(menu.actor);
         this._menuManager.addMenu(menu);

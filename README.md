@@ -109,7 +109,7 @@ Disabling SlateOS automatically restores your previous system fonts, Fontconfig 
 ### Theme, Dynamic Material You Accents & Typography
 - **Dynamic Material You Accent Engine**: Automatically extracts a pastel Material 3 accent color from your active wallpaper (updating live on wallpaper changes), or lets you pick from curated presets (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**) synced across GNOME Shell, Lock Screen, panels, and GTK3/GTK4 apps.
 - **Google Sans Everywhere**: Bundles and installs **Google Sans** (`400`–`700`, normal & italic) and **Google Sans Code**, configuring GNOME GSettings, user Fontconfig rules, GTK3/GTK4 CSS, and GNOME Shell CSS with automatic backup and restoration on disable.
-- **Optional `#1a1a1a` Dark Window Theme**: Forces `prefer-dark` and applies managed `#1a1a1a` / `#141414` / `#131313` surfaces plus synced `--accent-bg-color` / `--accent-color` variables to GTK4/Libadwaita and GTK3 apps.
+- **Light & Dark Theme Engine**: Switch live between **Dark** (`#1a1a1a` default) and **Light** (`#F7F7F7`) themes across the dock, top bar, Quick Settings, Date Menu, Overview, Lock Screen, all SlateOS panels, Material You accents, and GTK4/Libadwaita & GTK3 apps.
 
 ---
 
@@ -120,12 +120,12 @@ Configure everything live in **Extension Manager** → **SlateOS** → **Setting
 ### Appearance Tab
 - **Dock Layout**: Switch between **Full** and **Floating**.
 - **Auto Hide Dock**: Hide the dock automatically only when a window is maximized so apps use the full screen height; stays visible when no window is maximized, and slides up on top of maximized windows when moving the cursor to the bottom edge (off by default).
-- **Dock Transparency**: Slider from `0%` (solid `#1a1a1a`) to `100%` (fully transparent), synced across the dock and floating panels.
+- **Dock Transparency**: Slider from `0%` (solid) to `100%` (fully transparent), synced across the dock and floating panels.
 - **Icon Gap**: Slider from `0 px` to `48 px` controlling spacing between dock icons.
 - **Dock Hover Window Previews**: Toggle live window preview popups above open dock icons.
-- **Top Bar Pill Clusters**: Toggle translucent `#1a1a1a` desktop top bar pills.
+- **Top Bar Pill Clusters**: Toggle translucent desktop top bar pills.
 - **Material You Accent Color**: Choose **Auto (Wallpaper)** or a preset (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**).
-- **Force `#1a1a1a` Dark Window Theme**: Toggle GTK4/Libadwaita and GTK3 dark surface and accent overrides.
+- **Theme**: Dropdown selector to switch between **Dark** (default, `#1a1a1a`) and **Light** (`#F7F7F7`) across SlateOS surfaces and GTK3/GTK4 applications.
 
 ### Panels & Shortcuts Tab
 - **Global Hotkeys**: Rebind or reset shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, and **File Converter Pinwheel**.

@@ -7,8 +7,9 @@ import { InjectionManager } from 'resource:///org/gnome/shell/extensions/extensi
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as UnlockDialog from 'resource:///org/gnome/shell/ui/unlockDialog.js';
 
-// Darker frosted-glass backdrop (GNOME default blur brightness is 0.55)
-const LOCK_BG_BRIGHTNESS = 0.30;
+// Frosted-glass backdrop brightness (GNOME default blur brightness is 0.55)
+const LOCK_BG_BRIGHTNESS_DARK = 0.30;
+const LOCK_BG_BRIGHTNESS_LIGHT = 0.72;
 // Symmetric vertical pull (in logical px) to tighten the stacked HH / MM rhythm
 const STACK_OFFSET_PX = 14;
 
@@ -16,6 +17,13 @@ export class LockScreenManager {
     constructor() {
         this._injectionManager = null;
         this._patchedDialogs = new Map();
+        this._isLight = false;
+    }
+
+    setLightMode(isLight) {
+        this._isLight = Boolean(isLight);
+        for (const dialog of this._patchedDialogs.keys())
+            this._darkenDialogBackground(dialog);
     }
 
     enable() {
@@ -65,10 +73,13 @@ export class LockScreenManager {
         if (!bgGroup)
             return;
 
+        const targetBrightness = this._isLight
+            ? LOCK_BG_BRIGHTNESS_LIGHT
+            : LOCK_BG_BRIGHTNESS_DARK;
         for (const widget of bgGroup.get_children()) {
             const effect = widget.get_effect?.('blur');
             if (effect && 'brightness' in effect)
-                effect.brightness = LOCK_BG_BRIGHTNESS;
+                effect.brightness = targetBrightness;
         }
     }
 

@@ -3436,3 +3436,1418 @@
     background-color: #393b49;
     color: #ffffff;
 }
+
+/* ============================================================================
+ * SlateOS Light Theme (#F7F7F7 Primary Surface)
+ * Applied when Preferences -> Theme is set to "Light"
+ * ============================================================================ */
+
+/* Top Bar — #f7f7f7 when maximized, crisp light pills when topbar-pills enabled */
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized,
+#panel.slateos-transparent-panel.solid.slateos-light-theme.slateos-panel-maximized {
+    background-color: #f7f7f7;
+    color: #1a1a1e;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: none;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .panel-button,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .panel-button StLabel,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .panel-button StIcon,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .panel-button.clock-display .clock {
+    color: #1a1a1e;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .panel-button:hover,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .panel-button:active,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .panel-button:checked {
+    background-color: rgba(0, 0, 0, 0.08);
+    color: #111114;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-panel-maximized .workspace-dot,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .workspace-dot {
+    background-color: rgba(0, 0, 0, 0.28);
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button {
+    background-color: rgba(247, 247, 247, 0.86);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    color: #1a1a1e;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button:hover,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button:active,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button:checked {
+    background-color: rgba(235, 235, 240, 0.96);
+    border-color: rgba(0, 0, 0, 0.16);
+    color: #111114;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display:hover,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display:active,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display:checked {
+    background-color: transparent;
+    border: none;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display .clock {
+    background-color: rgba(247, 247, 247, 0.86);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    color: #1a1a1e;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display:hover .clock,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display:active .clock,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills .panel-button.clock-display:checked .clock {
+    background-color: rgba(235, 235, 240, 0.96);
+    border-color: rgba(0, 0, 0, 0.16);
+    color: #111114;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.slateos-panel-maximized .panel-button,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills:overview .panel-button,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.lock-screen .panel-button,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.unlock-screen .panel-button,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.slateos-panel-maximized .panel-button.clock-display .clock,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills:overview .panel-button.clock-display .clock,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.lock-screen .panel-button.clock-display .clock,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.unlock-screen .panel-button.clock-display .clock {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.slateos-panel-maximized .panel-button:hover,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.slateos-panel-maximized .panel-button:checked,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.slateos-panel-maximized .panel-button.clock-display:hover .clock,
+#panel.slateos-transparent-panel.slateos-light-theme.slateos-topbar-pills.slateos-panel-maximized .panel-button.clock-display:checked .clock {
+    background-color: rgba(0, 0, 0, 0.08);
+    border-color: transparent;
+}
+
+/* Overview top bar text on #f7f7f7 overview background */
+#panel.slateos-transparent-panel.slateos-light-theme:overview .panel-button,
+#panel.slateos-transparent-panel.slateos-light-theme:overview .panel-button StLabel,
+#panel.slateos-transparent-panel.slateos-light-theme:overview .panel-button StIcon,
+#panel.slateos-transparent-panel.slateos-light-theme:overview .panel-button.clock-display .clock {
+    color: #1a1a1e;
+}
+
+#panel.slateos-transparent-panel.slateos-light-theme:overview .workspace-dot {
+    background-color: rgba(0, 0, 0, 0.28);
+}
+
+/* Top-Center Status / OSD Pill */
+.slateos-light-theme .slateos-top-osd-pill {
+    background-color: rgba(247, 247, 247, 0.96);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-top-osd-label {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-top-osd-bar-track {
+    background-color: #e2e3ea;
+}
+
+.slateos-light-theme .slateos-top-osd-pct {
+    color: #4a4d5c;
+}
+
+/* Generic Popup Menus, Context Menus, & Dock Tooltips */
+.slateos-light-theme .popup-menu-content {
+    background-color: #f7f7f7;
+    color: #1a1a1e;
+    border-color: rgba(0, 0, 0, 0.10);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .popup-menu-item {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .popup-menu-item:hover,
+.slateos-light-theme .popup-menu-item:focus,
+.slateos-light-theme .popup-menu-item:active {
+    background-color: #e8e9ef;
+    color: #111114;
+}
+
+.slateos-light-theme .popup-inactive-menu-item {
+    color: #6c7080;
+}
+
+.slateos-light-theme .popup-separator-menu-item .popup-separator-menu-item-separator {
+    background-color: rgba(0, 0, 0, 0.09);
+}
+
+.slateos-light-theme .dash-label.slateos-tooltip {
+    background-color: rgba(247, 247, 247, 0.96);
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+/* Control Centre (Quick Settings) */
+.slateos-light-theme .slateos-quick-settings.popup-menu-content,
+.slateos-light-theme .slateos-quick-settings.quick-settings {
+    background-color: #f7f7f7;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-quick-settings .icon-button,
+.slateos-light-theme .slateos-quick-settings .quick-settings-system-item .icon-button,
+.slateos-light-theme .slateos-quick-settings .quick-slider .icon-button {
+    background-color: #ebebef;
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-quick-settings .icon-button:hover,
+.slateos-light-theme .slateos-quick-settings .icon-button:focus,
+.slateos-light-theme .slateos-quick-settings .quick-settings-system-item .icon-button:hover,
+.slateos-light-theme .slateos-quick-settings .quick-settings-system-item .icon-button:focus,
+.slateos-light-theme .slateos-quick-settings .quick-slider .icon-button:hover,
+.slateos-light-theme .slateos-quick-settings .quick-slider .icon-button:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-quick-settings .icon-button:active,
+.slateos-light-theme .slateos-quick-settings .quick-settings-system-item .icon-button:active {
+    background-color: #d4d6df;
+}
+
+.slateos-light-theme .slateos-quick-settings .quick-slider .slider {
+    -barlevel-background-color: #e4e5ec;
+    -barlevel-overdrive-color: #d93025;
+    -slider-handle-border-color: #f7f7f7;
+}
+
+.slateos-light-theme .slateos-quick-settings .quick-toggle,
+.slateos-light-theme .slateos-quick-settings .quick-toggle-has-menu .quick-toggle,
+.slateos-light-theme .slateos-quick-settings .quick-menu-toggle .quick-toggle,
+.slateos-light-theme .slateos-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button,
+.slateos-light-theme .slateos-quick-settings .quick-menu-toggle .quick-toggle-arrow {
+    background-color: #ebebef;
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-quick-settings .quick-toggle:hover,
+.slateos-light-theme .slateos-quick-settings .quick-toggle:focus,
+.slateos-light-theme .slateos-quick-settings .quick-toggle-has-menu .quick-toggle:hover,
+.slateos-light-theme .slateos-quick-settings .quick-toggle-has-menu .quick-toggle:focus,
+.slateos-light-theme .slateos-quick-settings .quick-menu-toggle .quick-toggle:hover,
+.slateos-light-theme .slateos-quick-settings .quick-menu-toggle .quick-toggle:focus,
+.slateos-light-theme .slateos-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.slateos-light-theme .slateos-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus,
+.slateos-light-theme .slateos-quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
+.slateos-light-theme .slateos-quick-settings .quick-menu-toggle .quick-toggle-arrow:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-quick-settings .quick-toggle .quick-toggle-subtitle {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-quick-settings .quick-toggle:checked .quick-toggle-subtitle {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.slateos-light-theme .slateos-quick-settings .quick-toggle-separator {
+    background-color: rgba(0, 0, 0, 0.09);
+}
+
+.slateos-light-theme .quick-toggle-menu,
+.slateos-light-theme .slateos-qs-root .quick-toggle-menu,
+.slateos-light-theme .slateos-quick-settings .quick-toggle-menu,
+.slateos-light-theme .quick-toggle-menu-container .quick-toggle-menu {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .quick-toggle-menu .header .title {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .quick-toggle-menu .header .subtitle {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .quick-toggle-menu .header .icon {
+    background-color: #ebebef;
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .quick-toggle-menu .popup-menu-item {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .quick-toggle-menu .popup-menu-item:hover,
+.slateos-light-theme .quick-toggle-menu .popup-menu-item:focus,
+.slateos-light-theme .quick-toggle-menu .popup-menu-item:active {
+    background-color: #ebebef;
+    color: #111114;
+}
+
+.slateos-light-theme .quick-toggle-menu .popup-inactive-menu-item {
+    color: #6c7080;
+}
+
+.slateos-light-theme .quick-toggle-menu .popup-sub-menu {
+    background-color: #f0f0f4;
+}
+
+.slateos-light-theme .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Notification Banners */
+.slateos-light-theme .notification-banner,
+.slateos-light-theme .notification-banner.message {
+    background-color: #f7f7f7;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .notification-banner:hover,
+.slateos-light-theme .notification-banner:focus,
+.slateos-light-theme .notification-banner.message:hover,
+.slateos-light-theme .notification-banner.message:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .notification-banner .message-title,
+.slateos-light-theme .notification-banner .message-header-content {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .notification-banner .message-body,
+.slateos-light-theme .notification-banner .message-secondary-bin,
+.slateos-light-theme .notification-banner .event-time {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .notification-banner .message-close-button,
+.slateos-light-theme .notification-banner .message-expand-button,
+.slateos-light-theme .notification-banner .notification-button {
+    background-color: #ebebef;
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .notification-banner .message-close-button:hover,
+.slateos-light-theme .notification-banner .message-expand-button:hover {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+/* Date/Time & Notifications Panel */
+.slateos-light-theme .slateos-date-menu.popup-menu-content {
+    background-color: #f7f7f7;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-date-menu .message-list {
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.slateos-light-theme .slateos-date-menu .message-list-placeholder {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-date-menu .message {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.slateos-light-theme .slateos-date-menu .message:hover,
+.slateos-light-theme .slateos-date-menu .message:focus {
+    background-color: #efefef;
+}
+
+.slateos-light-theme .slateos-date-menu .message-title {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-date-menu .message-body,
+.slateos-light-theme .slateos-date-menu .message-secondary-bin {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-date-menu .message-close-button,
+.slateos-light-theme .slateos-date-menu .message-expand-button {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-date-menu .message-close-button:hover,
+.slateos-light-theme .slateos-date-menu .message-expand-button:hover {
+    background-color: #e2e3ea;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-date-menu .message-list-clear-button {
+    background-color: #ebebef;
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-date-menu .message-list-clear-button:hover,
+.slateos-light-theme .slateos-date-menu .message-list-clear-button:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-date-menu .message-list-clear-button:insensitive {
+    background-color: #f0f0f3;
+    color: #9c9fae;
+}
+
+.slateos-light-theme .slateos-date-menu .datemenu-today-button:hover,
+.slateos-light-theme .slateos-date-menu .datemenu-today-button:focus {
+    background-color: #ebebef;
+}
+
+.slateos-light-theme .slateos-date-menu .datemenu-today-button .day-label {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-date-menu .datemenu-today-button .date-label {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-date-menu .calendar .calendar-month-label {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-date-menu .calendar .pager-button {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-date-menu .calendar .pager-button:hover,
+.slateos-light-theme .slateos-date-menu .calendar .pager-button:focus {
+    background-color: #ebebef;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-date-menu .calendar .calendar-day-heading {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-date-menu .calendar .calendar-day-base {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-date-menu .calendar .calendar-day-base:hover,
+.slateos-light-theme .slateos-date-menu .calendar .calendar-day-base:focus {
+    background-color: #ebebef;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-date-menu .calendar .calendar-other-month-day {
+    color: #a0a3b1;
+}
+
+.slateos-light-theme .slateos-date-menu .events-button,
+.slateos-light-theme .slateos-date-menu .world-clocks-button,
+.slateos-light-theme .slateos-date-menu .weather-button {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.slateos-light-theme .slateos-date-menu .events-button:hover,
+.slateos-light-theme .slateos-date-menu .events-button:focus,
+.slateos-light-theme .slateos-date-menu .world-clocks-button:hover,
+.slateos-light-theme .slateos-date-menu .world-clocks-button:focus,
+.slateos-light-theme .slateos-date-menu .weather-button:hover,
+.slateos-light-theme .slateos-date-menu .weather-button:focus {
+    background-color: #efefef;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-date-menu .events-button:active,
+.slateos-light-theme .slateos-date-menu .world-clocks-button:active,
+.slateos-light-theme .slateos-date-menu .weather-button:active {
+    background-color: #e6e7ee;
+}
+
+.slateos-light-theme .slateos-date-menu .events-title,
+.slateos-light-theme .slateos-date-menu .world-clocks-header,
+.slateos-light-theme .slateos-date-menu .weather-header,
+.slateos-light-theme .slateos-date-menu .weather-forecast-temp,
+.slateos-light-theme .slateos-date-menu .world-clocks-time {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-date-menu .event-placeholder,
+.slateos-light-theme .slateos-date-menu .event-time,
+.slateos-light-theme .slateos-date-menu .world-clocks-timezone,
+.slateos-light-theme .slateos-date-menu .weather-header.location,
+.slateos-light-theme .slateos-date-menu .weather-forecast-time {
+    color: #5a5d6c;
+}
+
+/* Overview, OSD, Switchers, & System Modal Dialogs */
+.slateos-light-theme #overviewGroup.slateos-overview-bg {
+    background-color: #f7f7f7;
+}
+
+.slateos-light-theme .osd-window {
+    background-color: rgba(247, 247, 247, 0.96);
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .osd-window .level {
+    -barlevel-background-color: #e2e3ea;
+    -barlevel-overdrive-color: #d93025;
+}
+
+.slateos-light-theme .switcher-list,
+.slateos-light-theme .workspace-switcher-container,
+.slateos-light-theme .resize-popup,
+.slateos-light-theme .workspace-switcher {
+    background-color: rgba(247, 247, 247, 0.96);
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+.slateos-light-theme .switcher-list .item-box:hover {
+    background-color: #ebebef;
+}
+
+.slateos-light-theme .switcher-list .item-box:selected,
+.slateos-light-theme .switcher-list .item-box:focus {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .ws-switcher-box {
+    background-color: #ebebef;
+}
+
+.slateos-light-theme .modal-dialog {
+    background-color: #f7f7f7;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.20);
+}
+
+.slateos-light-theme .modal-dialog .headline,
+.slateos-light-theme .modal-dialog .message-dialog-title,
+.slateos-light-theme .end-session-dialog-subject {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .modal-dialog .message-dialog-description,
+.slateos-light-theme .end-session-dialog-description {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .modal-dialog StEntry,
+.slateos-light-theme .prompt-dialog-password-entry {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .modal-dialog StEntry:focus,
+.slateos-light-theme .prompt-dialog-password-entry:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .modal-dialog .modal-dialog-linked-button,
+.slateos-light-theme .modal-dialog .button {
+    background-color: #ebebef;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.slateos-light-theme .modal-dialog .modal-dialog-linked-button:hover,
+.slateos-light-theme .modal-dialog .button:hover {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+/* Bottom Dock (#f7f7f7) */
+.slateos-light-theme #dash.slateos .dash-background {
+    background-color: #f7f7f7;
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .overview-tile .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .app-well-app .slateos-icon-circle {
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:hover .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:focus .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .overview-tile:hover .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .overview-tile:focus .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .app-well-app:hover .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .app-well-app:focus .slateos-icon-circle {
+    background-color: #e8e9ef;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:active .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:checked .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:selected .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .overview-tile:active .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .overview-tile:checked .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .overview-tile:selected .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .app-well-app:active .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .app-well-app:checked .slateos-icon-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .app-well-app:selected .slateos-icon-circle {
+    background-color: #dcdee6;
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:hover .overview-icon.slateos-circular-icon,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:focus .overview-icon.slateos-circular-icon,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:hover .slateos-circular-icon,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-app-button:focus .slateos-circular-icon {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .show-apps .slateos-show-apps-pill,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-phone-circle {
+    background-color: #dde3ec;
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .show-apps:hover .slateos-show-apps-pill,
+.slateos-light-theme #dash.slateos .dash-item-container .show-apps:focus .slateos-show-apps-pill,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-phone-button:hover .slateos-phone-circle,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-phone-button:focus .slateos-phone-circle {
+    background-color: #d0d8e4;
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .show-apps:active .slateos-show-apps-pill,
+.slateos-light-theme #dash.slateos .dash-item-container .show-apps:checked .slateos-show-apps-pill,
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-phone-button:active .slateos-phone-circle {
+    background-color: #c3cddc;
+}
+
+.slateos-light-theme #dash.slateos .dash-item-container .slateos-phone-icon {
+    color: #4e5f78;
+}
+
+.slateos-light-theme #dash.slateos .slateos-indicator,
+.slateos-light-theme #dash.slateos .slateos-indicator.open,
+.slateos-light-theme #dash.slateos .slateos-indicator.focused {
+    background-color: #5a5d6c;
+}
+
+.slateos-light-theme #dash.slateos .slateos-apps-divider,
+.slateos-light-theme #dash.slateos .dash-separator {
+    background-color: rgba(0, 0, 0, 0.16);
+}
+
+/* Floating Apps Panel */
+.slateos-light-theme .slateos-apps-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-search-entry {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    caret-color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-search-entry:hover,
+.slateos-light-theme .slateos-search-entry:focus {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.26);
+}
+
+.slateos-light-theme .slateos-search-entry StLabel.hint-text {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-search-clear-icon {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-apps-scroll StScrollBar StButton#vhandle {
+    background-color: rgba(0, 0, 0, 0.22);
+}
+
+.slateos-light-theme .slateos-apps-scroll StScrollBar StButton#vhandle:hover,
+.slateos-light-theme .slateos-apps-scroll StScrollBar StButton#vhandle:active {
+    background-color: rgba(0, 0, 0, 0.44);
+}
+
+.slateos-light-theme .slateos-app-tile:hover,
+.slateos-light-theme .slateos-app-tile:focus {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.slateos-light-theme .slateos-app-tile:active {
+    background-color: rgba(0, 0, 0, 0.11);
+}
+
+.slateos-light-theme .slateos-launcher-icon-circle {
+    background-color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+}
+
+.slateos-light-theme .slateos-app-tile:hover .slateos-launcher-icon-circle,
+.slateos-light-theme .slateos-app-tile:focus .slateos-launcher-icon-circle {
+    background-color: #e8e9ef;
+}
+
+.slateos-light-theme .slateos-app-tile-label {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-apps-empty {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-apps-url-icon-badge {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-apps-url-title {
+    color: #1a1a1e;
+}
+
+/* Lock Screen */
+.slateos-light-theme .unlock-dialog,
+.slateos-light-theme .slateos-lock-dialog {
+    background-color: #f7f7f7;
+}
+
+.slateos-light-theme .slateos-lock-clock-hour,
+.slateos-light-theme .slateos-lock-clock-minute,
+.slateos-light-theme .unlock-dialog-clock-time,
+.slateos-light-theme .slateos-lock-dialog .unlock-dialog-clock-time {
+    color: #1a1a1e;
+    text-shadow: 0 4px 18px rgba(255, 255, 255, 0.55);
+}
+
+.slateos-light-theme .unlock-dialog-clock-date,
+.slateos-light-theme .slateos-lock-dialog .unlock-dialog-clock-date {
+    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.50);
+}
+
+.slateos-light-theme .unlock-dialog-clock-hint,
+.slateos-light-theme .slateos-lock-dialog .unlock-dialog-clock-hint {
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .unlock-dialog .user-widget-label,
+.slateos-light-theme .unlock-dialog .login-dialog-username,
+.slateos-light-theme .unlock-dialog .login-dialog-prompt-label,
+.slateos-light-theme .slateos-lock-dialog .user-widget-label,
+.slateos-light-theme .slateos-lock-dialog .login-dialog-username,
+.slateos-light-theme .slateos-lock-dialog .login-dialog-prompt-label {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .unlock-dialog .login-dialog-prompt-entry,
+.slateos-light-theme .slateos-lock-dialog .login-dialog-prompt-entry {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.slateos-light-theme .unlock-dialog .login-dialog-prompt-entry:hover,
+.slateos-light-theme .slateos-lock-dialog .login-dialog-prompt-entry:hover,
+.slateos-light-theme .unlock-dialog .login-dialog-prompt-entry:focus,
+.slateos-light-theme .slateos-lock-dialog .login-dialog-prompt-entry:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.slateos-light-theme .slateos-lock-dialog .login-dialog-prompt-entry StLabel.hint-text {
+    color: #6c7080;
+}
+
+.slateos-light-theme .unlock-dialog .login-dialog-button,
+.slateos-light-theme .unlock-dialog .switch-user-button,
+.slateos-light-theme .slateos-lock-dialog .login-dialog-button,
+.slateos-light-theme .slateos-lock-dialog .switch-user-button {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.slateos-light-theme .unlock-dialog-notifications-container .notification,
+.slateos-light-theme .slateos-lock-dialog .unlock-dialog-notifications-container .notification {
+    background-color: rgba(247, 247, 247, 0.94);
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+/* System Capacity Monitor Panel */
+.slateos-light-theme .slateos-sysmon-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-sysmon-title,
+.slateos-light-theme .slateos-sysmon-card-title,
+.slateos-light-theme .slateos-sysmon-stat-value {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-sysmon-shortcut,
+.slateos-light-theme .slateos-sysmon-close {
+    background-color: #ebebef;
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-sysmon-close:hover,
+.slateos-light-theme .slateos-sysmon-close:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-sysmon-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.slateos-light-theme .slateos-sysmon-icon-badge {
+    background-color: #eceef5;
+}
+
+.slateos-light-theme .slateos-sysmon-card-subtitle,
+.slateos-light-theme .slateos-sysmon-stat-label {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-sysmon-bar-track {
+    background-color: #e4e5ec;
+}
+
+.slateos-light-theme .slateos-sysmon-stat-max {
+    color: #4a4d5c;
+}
+
+/* System File Search & Inline Calculator Panel */
+.slateos-light-theme .slateos-filesearch-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-filesearch-entry {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-filesearch-entry:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-filesearch-entry StLabel.hint-text,
+.slateos-light-theme .slateos-filesearch-row-path,
+.slateos-light-theme .slateos-filesearch-row-meta,
+.slateos-light-theme .slateos-filesearch-status {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-filesearch-icon,
+.slateos-light-theme .slateos-filesearch-clear-icon,
+.slateos-light-theme .slateos-filesearch-reveal-btn {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-filesearch-row:hover {
+    background-color: #ebebef;
+}
+
+.slateos-light-theme .slateos-filesearch-row.selected {
+    background-color: #e6e7f0;
+}
+
+.slateos-light-theme .slateos-filesearch-row-icon-badge {
+    background-color: #ebebef;
+}
+
+.slateos-light-theme .slateos-filesearch-row.selected .slateos-filesearch-row-icon-badge {
+    background-color: #dfe1ee;
+}
+
+.slateos-light-theme .slateos-filesearch-row-name {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-filesearch-calc-meta {
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-filesearch-calc-copy {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+/* Task Manager Panel */
+.slateos-light-theme .slateos-taskmgr-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-taskmgr-title,
+.slateos-light-theme .slateos-taskmgr-row-name {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-taskmgr-subtitle,
+.slateos-light-theme .slateos-taskmgr-col-task,
+.slateos-light-theme .slateos-taskmgr-col-cpu,
+.slateos-light-theme .slateos-taskmgr-col-mem,
+.slateos-light-theme .slateos-taskmgr-col-action,
+.slateos-light-theme .slateos-taskmgr-row-detail,
+.slateos-light-theme .slateos-taskmgr-protected,
+.slateos-light-theme .slateos-taskmgr-empty,
+.slateos-light-theme .slateos-taskmgr-status {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-taskmgr-shortcut,
+.slateos-light-theme .slateos-taskmgr-close {
+    background-color: #ebebef;
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-taskmgr-close:hover,
+.slateos-light-theme .slateos-taskmgr-close:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-taskmgr-search {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-taskmgr-search:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-taskmgr-search StLabel.hint-text {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-taskmgr-search-icon {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-taskmgr-tab {
+    background-color: #ebebef;
+    color: #3a3d4a;
+}
+
+.slateos-light-theme .slateos-taskmgr-tab:hover {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-taskmgr-row {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.slateos-light-theme .slateos-taskmgr-icon-badge.foreground {
+    background-color: #eceef5;
+}
+
+.slateos-light-theme .slateos-taskmgr-icon-badge.background {
+    background-color: #ebebef;
+}
+
+.slateos-light-theme .slateos-taskmgr-row-cpu {
+    color: #3a3d4a;
+}
+
+.slateos-light-theme .slateos-taskmgr-row-cpu.high {
+    color: #b06000;
+}
+
+.slateos-light-theme .slateos-taskmgr-row-mem {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-taskmgr-end-btn {
+    background-color: rgba(217, 48, 37, 0.10);
+    color: #c5221f;
+    border-color: rgba(217, 48, 37, 0.28);
+}
+
+.slateos-light-theme .slateos-taskmgr-end-btn:hover,
+.slateos-light-theme .slateos-taskmgr-end-btn:focus {
+    background-color: #d93025;
+    color: #ffffff;
+}
+
+.slateos-light-theme .slateos-taskmgr-end-btn.force {
+    background-color: rgba(217, 48, 37, 0.22);
+    color: #a50e0e;
+    border-color: #d93025;
+}
+
+.slateos-light-theme .slateos-taskmgr-status.error {
+    color: #c5221f;
+}
+
+/* Clipboard History Panel */
+.slateos-light-theme .slateos-clipboard-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-clipboard-title,
+.slateos-light-theme .slateos-clipboard-row-preview {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-clipboard-subtitle,
+.slateos-light-theme .slateos-clipboard-row-meta,
+.slateos-light-theme .slateos-clipboard-empty,
+.slateos-light-theme .slateos-clipboard-status {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-clipboard-clear-btn,
+.slateos-light-theme .slateos-clipboard-shortcut,
+.slateos-light-theme .slateos-clipboard-close {
+    background-color: #ebebef;
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-clipboard-clear-btn:hover {
+    background-color: rgba(217, 48, 37, 0.14);
+    color: #c5221f;
+}
+
+.slateos-light-theme .slateos-clipboard-close:hover,
+.slateos-light-theme .slateos-clipboard-close:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-clipboard-search {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-clipboard-search:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-clipboard-search StLabel.hint-text {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-clipboard-search-icon {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-clipboard-row {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.slateos-light-theme .slateos-clipboard-row:hover {
+    background-color: #f0f1f6;
+}
+
+.slateos-light-theme .slateos-clipboard-row.selected {
+    background-color: #e8eaf2;
+}
+
+.slateos-light-theme .slateos-clipboard-pin-btn,
+.slateos-light-theme .slateos-clipboard-del-btn {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-clipboard-pin-btn:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-clipboard-del-btn:hover {
+    background-color: rgba(217, 48, 37, 0.14);
+    color: #c5221f;
+}
+
+/* Dock Hover Window Previews Popup */
+.slateos-light-theme .slateos-winpreview-popup {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.slateos-light-theme .slateos-winpreview-header {
+    color: #3a3d4a;
+}
+
+.slateos-light-theme .slateos-winpreview-card {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
+.slateos-light-theme .slateos-winpreview-card:hover {
+    background-color: #efefef;
+    border-color: rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-winpreview-card-title {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-winpreview-close {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-winpreview-close:hover {
+    background-color: #d93025;
+    color: #ffffff;
+}
+
+.slateos-light-theme .slateos-winpreview-thumb {
+    background-color: #e4e5ec;
+}
+
+/* Radial File Converter Pinwheel */
+.slateos-light-theme .slateos-converter-slice-label {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-converter-slice-label.hovered {
+    color: #ffffff;
+}
+
+.slateos-light-theme .slateos-converter-center-label {
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-converter-caption {
+    color: #1a1a1e;
+    background-color: rgba(247, 247, 247, 0.96);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+/* Touch On-Screen Keyboard */
+.slateos-light-theme .slateos-osk-container {
+    background-color: rgba(247, 247, 247, 0.97);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+.slateos-light-theme .slateos-osk-key {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.slateos-light-theme .slateos-osk-key.num-key {
+    background-color: #f0f1f5;
+    color: #3a3d4a;
+}
+
+.slateos-light-theme .slateos-osk-key:hover {
+    background-color: #f0f1f5;
+}
+
+.slateos-light-theme .slateos-osk-key.pressed {
+    background-color: #e2e4ec;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-osk-key.action-key {
+    background-color: #e4e6ef;
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-osk-key.action-key:hover,
+.slateos-light-theme .slateos-osk-key.action-key.pressed {
+    background-color: #d6d9e6;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-osk-key.punct-key {
+    background-color: #eceef4;
+}
+
+.slateos-light-theme .slateos-osk-key.space-key {
+    background-color: #ffffff;
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-osk-key.space-key:hover,
+.slateos-light-theme .slateos-osk-key.space-key.pressed {
+    background-color: #e8eaf2;
+    color: #1a1a1e;
+}
+
+/* Wireless Phone Mirroring Panel */
+.slateos-light-theme .slateos-wireless-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-wireless-title,
+.slateos-light-theme .slateos-wireless-device-name {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-wireless-subtitle,
+.slateos-light-theme .slateos-wireless-device-serial,
+.slateos-light-theme .slateos-wireless-hint,
+.slateos-light-theme .slateos-wireless-status {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-wireless-icon-btn,
+.slateos-light-theme .slateos-wireless-close {
+    background-color: #ebebef;
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-wireless-icon-btn:hover,
+.slateos-light-theme .slateos-wireless-icon-btn:focus,
+.slateos-light-theme .slateos-wireless-close:hover,
+.slateos-light-theme .slateos-wireless-close:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-wireless-device-row {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.slateos-light-theme .slateos-wireless-device-badge {
+    background-color: #eceef5;
+}
+
+.slateos-light-theme .slateos-wireless-tab {
+    background-color: #ebebef;
+    color: #3a3d4a;
+}
+
+.slateos-light-theme .slateos-wireless-tab:hover {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-wireless-entry {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-wireless-entry:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-wireless-entry StLabel.hint-text {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-wireless-secondary-btn {
+    background-color: #ebebef;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.slateos-light-theme .slateos-wireless-secondary-btn:hover,
+.slateos-light-theme .slateos-wireless-secondary-btn:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-wireless-danger-btn {
+    background-color: rgba(217, 48, 37, 0.10);
+    color: #c5221f;
+    border-color: rgba(217, 48, 37, 0.28);
+}
+
+.slateos-light-theme .slateos-wireless-danger-btn:hover,
+.slateos-light-theme .slateos-wireless-danger-btn:focus {
+    background-color: #d93025;
+    color: #ffffff;
+}
+
+.slateos-light-theme .slateos-wireless-status.success {
+    color: #1e8e3e;
+}
+
+.slateos-light-theme .slateos-wireless-status.error {
+    color: #c5221f;
+}
+
+/* First-Run Welcome Pop-Up */
+.slateos-light-theme .slateos-welcome-backdrop {
+    background-color: rgba(0, 0, 0, 0.22);
+}
+
+.slateos-light-theme .slateos-welcome-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.20);
+}
+
+.slateos-light-theme .slateos-welcome-header {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-welcome-body {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-welcome-link.secondary {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-welcome-link.secondary:hover,
+.slateos-light-theme .slateos-welcome-link.secondary:focus {
+    background-color: rgba(0, 0, 0, 0.07);
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-welcome-link-sep {
+    color: #b0b3c0;
+}
+
+/* Power Options Panel */
+.slateos-light-theme .slateos-powermenu-backdrop {
+    background-color: rgba(0, 0, 0, 0.22);
+}
+
+.slateos-light-theme .slateos-powermenu-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.20);
+}
+
+.slateos-light-theme .slateos-powermenu-title,
+.slateos-light-theme .slateos-powermenu-card-label {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-powermenu-shortcut,
+.slateos-light-theme .slateos-powermenu-close {
+    background-color: #ebebef;
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-powermenu-close:hover,
+.slateos-light-theme .slateos-powermenu-close:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-powermenu-card {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-powermenu-card:hover,
+.slateos-light-theme .slateos-powermenu-card.selected {
+    background-color: #f0f1f7;
+}
+
+.slateos-light-theme .slateos-powermenu-card:active {
+    background-color: #e6e8f2;
+}
+
+.slateos-light-theme .slateos-powermenu-card.danger:hover,
+.slateos-light-theme .slateos-powermenu-card.danger.selected {
+    background-color: rgba(217, 48, 37, 0.10);
+}
+
+.slateos-light-theme .slateos-powermenu-icon-badge {
+    background-color: #eceef5;
+}
+
+.slateos-light-theme .slateos-powermenu-icon-badge.danger {
+    background-color: rgba(217, 48, 37, 0.12);
+}
+
+.slateos-light-theme .slateos-powermenu-footer {
+    color: #6c7080;
+}
+
+/* Top-Edge Quick Share Drop-Down Panel */
+.slateos-light-theme .slateos-quickshare-panel {
+    background-color: #f7f7f7;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+}
+
+.slateos-light-theme .slateos-quickshare-badge,
+.slateos-light-theme .slateos-quickshare-device-badge {
+    background-color: #eceef5;
+}
+
+.slateos-light-theme .slateos-quickshare-title,
+.slateos-light-theme .slateos-quickshare-device-name {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-quickshare-subtitle,
+.slateos-light-theme .slateos-quickshare-empty {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-quickshare-icon-btn,
+.slateos-light-theme .slateos-quickshare-close {
+    background-color: #ebebef;
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-quickshare-icon-btn:hover,
+.slateos-light-theme .slateos-quickshare-close:hover {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-quickshare-device-card {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-quickshare-status {
+    color: #3a3d4a;
+}
+
+.slateos-light-theme .slateos-quickshare-bar-track {
+    background-color: #e2e3ea;
+}
+
+.slateos-light-theme .slateos-quickshare-secondary-btn {
+    background-color: #ebebef;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.slateos-light-theme .slateos-quickshare-secondary-btn:hover {
+    background-color: #dfe0e7;
+    color: #111114;
+}

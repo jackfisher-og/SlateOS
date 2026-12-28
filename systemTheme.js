@@ -126,41 +126,80 @@ terminal-screen {
 }
 ${FONT_BLOCK_END}`;
 
-function buildGtk4ThemeCss(palette) {
-    const accent = palette?.hex || '#c8cdfa';
-    const ink = palette?.inkHex || '#181822';
+function buildGtk4ThemeCss(palette, isLight = false) {
+    const accent = palette?.hex || (isLight ? '#5b63d3' : '#c8cdfa');
+    const ink = palette?.inkHex || (isLight ? '#ffffff' : '#181822');
+
+    const c = isLight ? {
+        winBg: '#f7f7f7',
+        winFg: '#1a1a1e',
+        viewBg: '#ffffff',
+        viewFg: '#1a1a1e',
+        hbBg: '#f0f0f2',
+        hbFg: '#1a1a1e',
+        hbBorder: 'rgba(0, 0, 0, 0.08)',
+        hbShade: 'rgba(0, 0, 0, 0.08)',
+        sbBg: '#efefef',
+        sbFg: '#1a1a1e',
+        sbShade: 'rgba(0, 0, 0, 0.07)',
+        sbBorder: 'rgba(0, 0, 0, 0.07)',
+        sb2Bg: '#e9eaee',
+        cardBg: '#ffffff',
+        cardShade: 'rgba(0, 0, 0, 0.08)',
+        thumbBg: '#efefef',
+        shade: 'rgba(0, 0, 0, 0.10)',
+    } : {
+        winBg: '#1a1a1a',
+        winFg: '#f2f2f2',
+        viewBg: '#161616',
+        viewFg: '#f2f2f2',
+        hbBg: '#141414',
+        hbFg: '#f2f2f2',
+        hbBorder: 'rgba(255, 255, 255, 0.07)',
+        hbShade: 'rgba(0, 0, 0, 0.45)',
+        sbBg: '#131313',
+        sbFg: '#f2f2f2',
+        sbShade: 'rgba(0, 0, 0, 0.40)',
+        sbBorder: 'rgba(255, 255, 255, 0.06)',
+        sb2Bg: '#111111',
+        cardBg: 'rgba(255, 255, 255, 0.05)',
+        cardShade: 'rgba(0, 0, 0, 0.45)',
+        thumbBg: '#141414',
+        shade: 'rgba(0, 0, 0, 0.45)',
+    };
+
     return `${COLOR_BLOCK_START}
 /* Legacy Libadwaita <= 1.5 & GTK4 named colors */
-@define-color window_bg_color #1a1a1a;
-@define-color window_fg_color #f2f2f2;
-@define-color view_bg_color #161616;
-@define-color view_fg_color #f2f2f2;
-@define-color headerbar_bg_color #141414;
-@define-color headerbar_fg_color #f2f2f2;
-@define-color headerbar_border_color rgba(255, 255, 255, 0.07);
-@define-color headerbar_backdrop_color #141414;
-@define-color headerbar_shade_color rgba(0, 0, 0, 0.45);
-@define-color sidebar_bg_color #131313;
-@define-color sidebar_fg_color #f2f2f2;
-@define-color sidebar_backdrop_color #131313;
-@define-color sidebar_shade_color rgba(0, 0, 0, 0.40);
-@define-color sidebar_border_color rgba(255, 255, 255, 0.06);
-@define-color secondary_sidebar_bg_color #111111;
-@define-color secondary_sidebar_fg_color #f2f2f2;
-@define-color secondary_sidebar_backdrop_color #111111;
-@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.40);
-@define-color secondary_sidebar_border_color rgba(255, 255, 255, 0.06);
-@define-color card_bg_color rgba(255, 255, 255, 0.05);
-@define-color card_fg_color #f2f2f2;
-@define-color card_shade_color rgba(0, 0, 0, 0.45);
-@define-color dialog_bg_color #1a1a1a;
-@define-color dialog_fg_color #f2f2f2;
-@define-color popover_bg_color #1a1a1a;
-@define-color popover_fg_color #f2f2f2;
-@define-color popover_shade_color rgba(0, 0, 0, 0.45);
-@define-color thumbnail_bg_color #141414;
-@define-color thumbnail_fg_color #f2f2f2;
-@define-color shade_color rgba(0, 0, 0, 0.45);
+@define-color window_bg_color ${c.winBg};
+@define-color window_fg_color ${c.winFg};
+@define-color view_bg_color ${c.viewBg};
+@define-color view_fg_color ${c.viewFg};
+@define-color headerbar_bg_color ${c.hbBg};
+@define-color headerbar_fg_color ${c.hbFg};
+@define-color headerbar_border_color ${c.hbBorder};
+@define-color headerbar_backdrop_color ${c.hbBg};
+@define-color headerbar_shade_color ${c.hbShade};
+@define-color sidebar_bg_color ${c.sbBg};
+@define-color sidebar_fg_color ${c.sbFg};
+@define-color sidebar_backdrop_color ${c.sbBg};
+@define-color sidebar_shade_color ${c.sbShade};
+@define-color sidebar_border_color ${c.sbBorder};
+@define-color secondary_sidebar_bg_color ${c.sb2Bg};
+@define-color secondary_sidebar_fg_color ${c.sbFg};
+@define-color secondary_sidebar_backdrop_color ${c.sb2Bg};
+@define-color secondary_sidebar_shade_color ${c.sbShade};
+@define-color secondary_sidebar_border_color ${c.sbBorder};
+@define-color card_bg_color ${c.cardBg};
+@define-color card_fg_color ${c.winFg};
+@define-color card_shade_color ${c.cardShade};
+@define-color dialog_bg_color ${c.winBg};
+@define-color dialog_fg_color ${c.winFg};
+@define-color popover_bg_color ${c.winBg};
+@define-color popover_fg_color ${c.winFg};
+@define-color popover_shade_color ${c.shade};
+@define-color thumbnail_bg_color ${c.thumbBg};
+@define-color thumbnail_fg_color ${c.winFg};
+@define-color shade_color ${c.shade};
 @define-color accent_bg_color ${accent};
 @define-color accent_fg_color ${ink};
 @define-color accent_color ${accent};
@@ -170,36 +209,36 @@ window,
 popover,
 dialog,
 .background {
-    --window-bg-color: #1a1a1a;
-    --window-fg-color: #f2f2f2;
-    --view-bg-color: #161616;
-    --view-fg-color: #f2f2f2;
-    --headerbar-bg-color: #141414;
-    --headerbar-fg-color: #f2f2f2;
-    --headerbar-border-color: rgba(255, 255, 255, 0.07);
-    --headerbar-backdrop-color: #141414;
-    --headerbar-shade-color: rgba(0, 0, 0, 0.45);
-    --sidebar-bg-color: #131313;
-    --sidebar-fg-color: #f2f2f2;
-    --sidebar-backdrop-color: #131313;
-    --sidebar-shade-color: rgba(0, 0, 0, 0.40);
-    --sidebar-border-color: rgba(255, 255, 255, 0.06);
-    --secondary-sidebar-bg-color: #111111;
-    --secondary-sidebar-fg-color: #f2f2f2;
-    --secondary-sidebar-backdrop-color: #111111;
-    --secondary-sidebar-shade-color: rgba(0, 0, 0, 0.40);
-    --secondary-sidebar-border-color: rgba(255, 255, 255, 0.06);
-    --card-bg-color: rgba(255, 255, 255, 0.05);
-    --card-fg-color: #f2f2f2;
-    --card-shade-color: rgba(0, 0, 0, 0.45);
-    --dialog-bg-color: #1a1a1a;
-    --dialog-fg-color: #f2f2f2;
-    --popover-bg-color: #1a1a1a;
-    --popover-fg-color: #f2f2f2;
-    --popover-shade-color: rgba(0, 0, 0, 0.45);
-    --thumbnail-bg-color: #141414;
-    --thumbnail-fg-color: #f2f2f2;
-    --shade-color: rgba(0, 0, 0, 0.45);
+    --window-bg-color: ${c.winBg};
+    --window-fg-color: ${c.winFg};
+    --view-bg-color: ${c.viewBg};
+    --view-fg-color: ${c.viewFg};
+    --headerbar-bg-color: ${c.hbBg};
+    --headerbar-fg-color: ${c.hbFg};
+    --headerbar-border-color: ${c.hbBorder};
+    --headerbar-backdrop-color: ${c.hbBg};
+    --headerbar-shade-color: ${c.hbShade};
+    --sidebar-bg-color: ${c.sbBg};
+    --sidebar-fg-color: ${c.sbFg};
+    --sidebar-backdrop-color: ${c.sbBg};
+    --sidebar-shade-color: ${c.sbShade};
+    --sidebar-border-color: ${c.sbBorder};
+    --secondary-sidebar-bg-color: ${c.sb2Bg};
+    --secondary-sidebar-fg-color: ${c.sbFg};
+    --secondary-sidebar-backdrop-color: ${c.sb2Bg};
+    --secondary-sidebar-shade-color: ${c.sbShade};
+    --secondary-sidebar-border-color: ${c.sbBorder};
+    --card-bg-color: ${c.cardBg};
+    --card-fg-color: ${c.winFg};
+    --card-shade-color: ${c.cardShade};
+    --dialog-bg-color: ${c.winBg};
+    --dialog-fg-color: ${c.winFg};
+    --popover-bg-color: ${c.winBg};
+    --popover-fg-color: ${c.winFg};
+    --popover-shade-color: ${c.shade};
+    --thumbnail-bg-color: ${c.thumbBg};
+    --thumbnail-fg-color: ${c.winFg};
+    --shade-color: ${c.shade};
     --accent-bg-color: ${accent};
     --accent-fg-color: ${ink};
     --accent-color: ${accent};
@@ -207,24 +246,63 @@ dialog,
 ${COLOR_BLOCK_END}`;
 }
 
-function buildGtk3ThemeCss(palette) {
-    const accent = palette?.hex || '#c8cdfa';
-    const ink = palette?.inkHex || '#181822';
+function buildGtk3ThemeCss(palette, isLight = false) {
+    const accent = palette?.hex || (isLight ? '#5b63d3' : '#c8cdfa');
+    const ink = palette?.inkHex || (isLight ? '#ffffff' : '#181822');
+
+    const c = isLight ? {
+        bg: '#f7f7f7',
+        fg: '#1a1a1e',
+        base: '#ffffff',
+        unfocusedFg: '#5a5d6c',
+        hbBg: '#f0f0f2',
+        sbBg: '#efefef',
+        sbFg: '#2c2f3a',
+        sbHover: '#e4e5ec',
+        border: 'rgba(0, 0, 0, 0.09)',
+        borderSoft: 'rgba(0, 0, 0, 0.07)',
+        btnBg: '#ebebef',
+        btnHover: '#dfe0e7',
+        btnHoverFg: '#111116',
+        btnBorder: 'rgba(0, 0, 0, 0.10)',
+        entryBg: '#ffffff',
+        entryBorder: 'rgba(0, 0, 0, 0.14)',
+        headerMuted: '#5a5d6c',
+    } : {
+        bg: '#1a1a1a',
+        fg: '#f2f2f2',
+        base: '#161616',
+        unfocusedFg: '#c0c0c0',
+        hbBg: '#141414',
+        sbBg: '#131313',
+        sbFg: '#e6e8f0',
+        sbHover: '#22232a',
+        border: 'rgba(255, 255, 255, 0.08)',
+        borderSoft: 'rgba(255, 255, 255, 0.07)',
+        btnBg: '#25252b',
+        btnHover: '#30313c',
+        btnHoverFg: '#ffffff',
+        btnBorder: 'rgba(255, 255, 255, 0.10)',
+        entryBg: '#222228',
+        entryBorder: 'rgba(255, 255, 255, 0.12)',
+        headerMuted: '#a8abb8',
+    };
+
     return `${COLOR_BLOCK_START}
-@define-color theme_bg_color #1a1a1a;
-@define-color theme_fg_color #f2f2f2;
-@define-color theme_base_color #161616;
-@define-color theme_text_color #f2f2f2;
-@define-color theme_unfocused_bg_color #1a1a1a;
-@define-color theme_unfocused_base_color #161616;
-@define-color theme_unfocused_fg_color #c0c0c0;
+@define-color theme_bg_color ${c.bg};
+@define-color theme_fg_color ${c.fg};
+@define-color theme_base_color ${c.base};
+@define-color theme_text_color ${c.fg};
+@define-color theme_unfocused_bg_color ${c.bg};
+@define-color theme_unfocused_base_color ${c.base};
+@define-color theme_unfocused_fg_color ${c.unfocusedFg};
 @define-color theme_selected_bg_color ${accent};
 @define-color theme_selected_fg_color ${ink};
-@define-color headerbar_bg_color #141414;
-@define-color headerbar_fg_color #f2f2f2;
-@define-color sidebar_bg_color #131313;
-@define-color popover_bg_color #1a1a1a;
-@define-color borders rgba(255, 255, 255, 0.08);
+@define-color headerbar_bg_color ${c.hbBg};
+@define-color headerbar_fg_color ${c.fg};
+@define-color sidebar_bg_color ${c.sbBg};
+@define-color popover_bg_color ${c.bg};
+@define-color borders ${c.border};
 
 window.background,
 dialog.background,
@@ -234,17 +312,17 @@ filechooser .dialog-vbox,
 actionbar,
 actionbar > revealer > box,
 toolbar {
-    background-color: #1a1a1a;
+    background-color: ${c.bg};
     background-image: none;
-    color: #f2f2f2;
+    color: ${c.fg};
 }
 
 headerbar,
 .titlebar {
-    background-color: #141414;
+    background-color: ${c.hbBg};
     background-image: none;
-    color: #f2f2f2;
-    border-bottom-color: rgba(255, 255, 255, 0.07);
+    color: ${c.fg};
+    border-bottom-color: ${c.borderSoft};
 }
 
 placessidebar,
@@ -252,18 +330,18 @@ placessidebar viewport,
 placessidebar list,
 .sidebar,
 stacksidebar {
-    background-color: #131313;
-    color: #e6e8f0;
+    background-color: ${c.sbBg};
+    color: ${c.sbFg};
 }
 
 placessidebar row,
 placessidebar row label,
 placessidebar row image {
-    color: #e6e8f0;
+    color: ${c.sbFg};
 }
 
 placessidebar row:hover {
-    background-color: #22232a;
+    background-color: ${c.sbHover};
 }
 
 placessidebar row:selected,
@@ -279,15 +357,15 @@ iconview.view,
 textview text,
 scrolledwindow,
 list {
-    background-color: #161616;
-    color: #f2f2f2;
+    background-color: ${c.base};
+    color: ${c.fg};
 }
 
 treeview.view header button {
-    background-color: #1a1a1a;
+    background-color: ${c.bg};
     background-image: none;
-    color: #a8abb8;
-    border-color: rgba(255, 255, 255, 0.07);
+    color: ${c.headerMuted};
+    border-color: ${c.borderSoft};
 }
 
 .view:selected,
@@ -302,16 +380,16 @@ row:selected {
 
 filechooser .path-bar,
 .path-bar {
-    background-color: #1a1a1a;
+    background-color: ${c.bg};
 }
 
 button,
 .path-bar button,
 combobox button {
-    background-color: #25252b;
+    background-color: ${c.btnBg};
     background-image: none;
-    color: #f2f2f2;
-    border-color: rgba(255, 255, 255, 0.10);
+    color: ${c.fg};
+    border-color: ${c.btnBorder};
     box-shadow: none;
     text-shadow: none;
 }
@@ -319,8 +397,8 @@ combobox button {
 button:hover,
 .path-bar button:hover,
 combobox button:hover {
-    background-color: #30313c;
-    color: #ffffff;
+    background-color: ${c.btnHover};
+    color: ${c.btnHoverFg};
 }
 
 button:checked,
@@ -337,10 +415,10 @@ button.suggested-action label {
 }
 
 entry {
-    background-color: #222228;
+    background-color: ${c.entryBg};
     background-image: none;
-    color: #f2f2f2;
-    border-color: rgba(255, 255, 255, 0.12);
+    color: ${c.fg};
+    border-color: ${c.entryBorder};
     caret-color: ${accent};
 }
 
@@ -351,9 +429,9 @@ entry:focus {
 popover.background,
 menu,
 .menu {
-    background-color: #1a1a1a;
-    color: #f2f2f2;
-    border-color: rgba(255, 255, 255, 0.08);
+    background-color: ${c.bg};
+    color: ${c.fg};
+    border-color: ${c.border};
 }
 
 menu menuitem:hover,
@@ -401,6 +479,7 @@ export class SystemThemeManager {
     constructor(extensionPath) {
         this._extensionPath = extensionPath;
         this._applied = false;
+        this._mode = 'dark';
         this._fontsInstalled = false;
         this._accentPalette = { hex: '#c8cdfa', inkHex: '#181822' };
         this._prevColorScheme = null;
@@ -762,34 +841,43 @@ export class SystemThemeManager {
             return;
         this._accentPalette = palette;
         if (this._applied) {
-            this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette));
-            this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk3ThemeCss(this._accentPalette));
+            const isLight = this._mode === 'light';
+            this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette, isLight));
+            this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk3ThemeCss(this._accentPalette, isLight));
         }
     }
 
-    apply() {
-        if (this._applied)
-            return;
+    apply(mode = 'dark') {
+        const nextMode = mode === 'light' ? 'light' : 'dark';
+        const isLight = nextMode === 'light';
+        const firstApply = !this._applied;
 
         this._applied = true;
+        this._mode = nextMode;
 
         try {
             const iface = this._getInterfaceSettings();
             const currentScheme = iface.get_string('color-scheme');
-            this._prevColorScheme = currentScheme;
-            if (currentScheme !== 'prefer-dark')
-                iface.set_string('color-scheme', 'prefer-dark');
+            if (firstApply && this._prevColorScheme === null)
+                this._prevColorScheme = currentScheme;
+
+            const targetScheme = isLight ? 'prefer-light' : 'prefer-dark';
+            if (currentScheme !== targetScheme)
+                iface.set_string('color-scheme', targetScheme);
 
             const currentGtkTheme = iface.get_string('gtk-theme');
-            this._prevGtkTheme = currentGtkTheme;
-            if (!/dark$/i.test(currentGtkTheme))
-                iface.set_string('gtk-theme', 'Adwaita-dark');
+            if (firstApply && this._prevGtkTheme === null)
+                this._prevGtkTheme = currentGtkTheme;
+
+            const targetGtkTheme = isLight ? 'Adwaita' : 'Adwaita-dark';
+            if (currentGtkTheme !== targetGtkTheme)
+                iface.set_string('gtk-theme', targetGtkTheme);
         } catch (e) {
-            console.error(`[SlateOS] Failed to set dark scheme/gtk-theme: ${e.message}`);
+            console.error(`[SlateOS] Failed to set ${nextMode} scheme/gtk-theme: ${e.message}`);
         }
 
-        this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette));
-        this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk3ThemeCss(this._accentPalette));
+        this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette, isLight));
+        this._installCssBlock('gtk-3.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk3ThemeCss(this._accentPalette, isLight));
     }
 
     restore() {
@@ -804,12 +892,12 @@ export class SystemThemeManager {
         try {
             if (this._interfaceSettings && this._prevColorScheme !== null) {
                 const current = this._interfaceSettings.get_string('color-scheme');
-                if (current === 'prefer-dark' && this._prevColorScheme !== 'prefer-dark')
+                if (current !== this._prevColorScheme)
                     this._interfaceSettings.set_string('color-scheme', this._prevColorScheme);
             }
             if (this._interfaceSettings && this._prevGtkTheme !== null) {
                 const currentTheme = this._interfaceSettings.get_string('gtk-theme');
-                if (currentTheme === 'Adwaita-dark' && this._prevGtkTheme !== 'Adwaita-dark')
+                if (currentTheme !== this._prevGtkTheme)
                     this._interfaceSettings.set_string('gtk-theme', this._prevGtkTheme);
             }
         } catch {

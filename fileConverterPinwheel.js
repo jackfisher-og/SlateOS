@@ -1033,11 +1033,15 @@ export class FileConverterPinwheel {
         const startOffset = -Math.PI / 2 - sliceAngle / 2;
         const angleGap = 0.032;
         const [ar, ag, ab] = hexToRgb01(this._accentHex);
+        const isLight = Main.uiGroup?.has_style_class_name('slateos-light-theme') ?? false;
 
         // Soft outer backdrop ring
         cr.save();
         cr.arc(cx, cy, outerR + 6 * scaleFactor, 0, Math.PI * 2);
-        cr.setSourceRGBA(0.08, 0.08, 0.10, 0.88);
+        if (isLight)
+            cr.setSourceRGBA(0.968, 0.968, 0.968, 0.94);
+        else
+            cr.setSourceRGBA(0.08, 0.08, 0.10, 0.88);
         cr.fill();
         cr.restore();
 
@@ -1057,12 +1061,16 @@ export class FileConverterPinwheel {
 
             if (isHovered)
                 cr.setSourceRGBA(ar, ag, ab, 0.96);
+            else if (isLight)
+                cr.setSourceRGBA(0.922, 0.922, 0.937, 0.96);
             else
                 cr.setSourceRGBA(0.145, 0.145, 0.17, 0.96);
             cr.fillPreserve();
 
             if (isHovered)
                 cr.setSourceRGBA(1, 1, 1, 0.35);
+            else if (isLight)
+                cr.setSourceRGBA(0, 0, 0, 0.10);
             else
                 cr.setSourceRGBA(1, 1, 1, 0.09);
             cr.setLineWidth(1.2 * scaleFactor);
@@ -1073,12 +1081,18 @@ export class FileConverterPinwheel {
         // Center hub
         cr.save();
         cr.arc(cx, cy, innerR - 2 * scaleFactor, 0, Math.PI * 2);
-        if (this._hoveringCenter)
+        if (isLight) {
+            if (this._hoveringCenter)
+                cr.setSourceRGBA(0.93, 0.93, 0.95, 0.98);
+            else
+                cr.setSourceRGBA(1.0, 1.0, 1.0, 0.98);
+        } else if (this._hoveringCenter) {
             cr.setSourceRGBA(0.14, 0.14, 0.17, 0.98);
-        else
+        } else {
             cr.setSourceRGBA(0.09, 0.09, 0.11, 0.98);
+        }
         cr.fillPreserve();
-        cr.setSourceRGBA(1, 1, 1, 0.14);
+        cr.setSourceRGBA(isLight ? 0 : 1, isLight ? 0 : 1, isLight ? 0 : 1, isLight ? 0.12 : 0.14);
         cr.setLineWidth(1.2 * scaleFactor);
         cr.stroke();
         cr.restore();
