@@ -39,20 +39,20 @@ export class DockWindowPreviewPopup {
 
     _buildUI() {
         this._popup = new St.BoxLayout({
-            name: 'googleDockWindowPreviewPopup',
-            style_class: 'google-dock-winpreview-popup',
+            name: 'slateOSWindowPreviewPopup',
+            style_class: 'slateos-winpreview-popup',
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
             visible: false,
         });
 
         this._headerLabel = new St.Label({
-            style_class: 'google-dock-winpreview-header',
+            style_class: 'slateos-winpreview-header',
             x_align: Clutter.ActorAlign.START,
         });
 
         this._cardsRow = new St.BoxLayout({
-            style_class: 'google-dock-winpreview-row',
+            style_class: 'slateos-winpreview-row',
             orientation: Clutter.Orientation.HORIZONTAL,
         });
 
@@ -219,26 +219,26 @@ export class DockWindowPreviewPopup {
             const isFocused = focusWin === win;
             const card = new St.Button({
                 style_class: isFocused
-                    ? 'google-dock-winpreview-card focused'
-                    : 'google-dock-winpreview-card',
+                    ? 'slateos-winpreview-card focused'
+                    : 'slateos-winpreview-card',
                 can_focus: false,
                 track_hover: true,
             });
 
             const vbox = new St.BoxLayout({
-                style_class: 'google-dock-winpreview-card-box',
+                style_class: 'slateos-winpreview-card-box',
                 orientation: Clutter.Orientation.VERTICAL,
             });
 
             const titleRow = new St.BoxLayout({
-                style_class: 'google-dock-winpreview-card-top',
+                style_class: 'slateos-winpreview-card-top',
                 orientation: Clutter.Orientation.HORIZONTAL,
                 x_expand: true,
                 y_align: Clutter.ActorAlign.CENTER,
             });
 
             const titleLabel = new St.Label({
-                style_class: 'google-dock-winpreview-card-title',
+                style_class: 'slateos-winpreview-card-title',
                 text: win.get_title?.() || appName,
                 x_expand: true,
                 x_align: Clutter.ActorAlign.START,
@@ -250,7 +250,7 @@ export class DockWindowPreviewPopup {
             });
 
             const closeBtn = new St.Button({
-                style_class: 'google-dock-winpreview-close',
+                style_class: 'slateos-winpreview-close',
                 can_focus: false,
                 track_hover: true,
                 y_align: Clutter.ActorAlign.CENTER,
@@ -288,7 +288,7 @@ export class DockWindowPreviewPopup {
 
             // Live window thumbnail via Clutter.Clone
             const thumbContainer = new St.Bin({
-                style_class: 'google-dock-winpreview-thumb',
+                style_class: 'slateos-winpreview-thumb',
                 width: thumbW,
                 height: thumbH,
                 x_align: Clutter.ActorAlign.CENTER,

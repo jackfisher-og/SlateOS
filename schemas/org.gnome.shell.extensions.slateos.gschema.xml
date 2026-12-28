@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.google-dock-theme"
-          path="/org/gnome/shell/extensions/google-dock-theme/">
+  <schema id="org.gnome.shell.extensions.slateos"
+          path="/org/gnome/shell/extensions/slateos/">
     <key name="dock-mode" type="s">
       <choices>
         <choice value="full"/>
@@ -63,7 +63,7 @@
     </key>
     <key name="enable-touch-keyboard" type="b">
       <default>true</default>
-      <summary>GoogleOS Touch On-Screen Keyboard</summary>
+      <summary>SlateOS Touch On-Screen Keyboard</summary>
       <description>Automatically show a Pixel / Gboard-styled QWERTY keyboard when tapping any text input field on a touchscreen.</description>
     </key>
     <key name="toggle-system-monitor-shortcut" type="as">

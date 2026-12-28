@@ -64,8 +64,8 @@ export class TaskManagerPanel {
 
     _buildUI() {
         this._backdrop = new St.Widget({
-            name: 'googleDockTaskMgrBackdrop',
-            style_class: 'google-dock-taskmgr-backdrop',
+            name: 'slateOSTaskMgrBackdrop',
+            style_class: 'slateos-taskmgr-backdrop',
             reactive: true,
             visible: false,
         });
@@ -117,48 +117,48 @@ export class TaskManagerPanel {
         });
 
         this._panel = new St.BoxLayout({
-            name: 'googleDockTaskMgrPanel',
-            style_class: 'google-dock-taskmgr-panel',
+            name: 'slateOSTaskMgrPanel',
+            style_class: 'slateos-taskmgr-panel',
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
         });
 
         // Header bar
         const header = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-header',
+            style_class: 'slateos-taskmgr-header',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const titleCol = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-title-col',
+            style_class: 'slateos-taskmgr-title-col',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         titleCol.add_child(new St.Label({
-            style_class: 'google-dock-taskmgr-title',
+            style_class: 'slateos-taskmgr-title',
             text: 'Task Manager',
             x_align: Clutter.ActorAlign.START,
         }));
 
         this._countsLabel = new St.Label({
-            style_class: 'google-dock-taskmgr-subtitle',
+            style_class: 'slateos-taskmgr-subtitle',
             text: 'Loading running tasks...',
             x_align: Clutter.ActorAlign.START,
         });
         titleCol.add_child(this._countsLabel);
 
         const shortcutChip = new St.Label({
-            style_class: 'google-dock-taskmgr-shortcut',
+            style_class: 'slateos-taskmgr-shortcut',
             text: 'Super + T',
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const closeBtn = new St.Button({
-            style_class: 'google-dock-taskmgr-close',
+            style_class: 'slateos-taskmgr-close',
             can_focus: true,
             track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -176,26 +176,26 @@ export class TaskManagerPanel {
 
         // Toolbar: filter entry + All / Foreground / Background pills
         const toolbar = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-toolbar',
+            style_class: 'slateos-taskmgr-toolbar',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         this._clearIcon = new St.Icon({
-            style_class: 'google-dock-taskmgr-search-icon',
+            style_class: 'slateos-taskmgr-search-icon',
             icon_name: 'edit-clear-symbolic',
             icon_size: 14,
         });
 
         this._searchEntry = new St.Entry({
-            style_class: 'google-dock-taskmgr-search',
+            style_class: 'slateos-taskmgr-search',
             hint_text: 'Filter tasks by name or PID...',
             can_focus: true,
             track_hover: true,
             x_expand: true,
             primary_icon: new St.Icon({
-                style_class: 'google-dock-taskmgr-search-icon',
+                style_class: 'slateos-taskmgr-search-icon',
                 icon_name: 'edit-find-symbolic',
                 icon_size: 15,
             }),
@@ -214,7 +214,7 @@ export class TaskManagerPanel {
         });
 
         const tabsBox = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-tabs',
+            style_class: 'slateos-taskmgr-tabs',
             orientation: Clutter.Orientation.HORIZONTAL,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -225,7 +225,7 @@ export class TaskManagerPanel {
             ['background', 'Background'],
         ]) {
             const btn = new St.Button({
-                style_class: 'google-dock-taskmgr-tab',
+                style_class: 'slateos-taskmgr-tab',
                 label,
                 can_focus: true,
                 track_hover: true,
@@ -242,28 +242,28 @@ export class TaskManagerPanel {
 
         // Column header strip
         const colHeader = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-col-header',
+            style_class: 'slateos-taskmgr-col-header',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
         colHeader.add_child(new St.Label({
-            style_class: 'google-dock-taskmgr-col-task',
+            style_class: 'slateos-taskmgr-col-task',
             text: 'TASK',
             x_expand: true,
             x_align: Clutter.ActorAlign.START,
         }));
         colHeader.add_child(new St.Label({
-            style_class: 'google-dock-taskmgr-col-cpu',
+            style_class: 'slateos-taskmgr-col-cpu',
             text: 'CPU',
             x_align: Clutter.ActorAlign.END,
         }));
         colHeader.add_child(new St.Label({
-            style_class: 'google-dock-taskmgr-col-mem',
+            style_class: 'slateos-taskmgr-col-mem',
             text: 'RAM',
             x_align: Clutter.ActorAlign.END,
         }));
         colHeader.add_child(new St.Label({
-            style_class: 'google-dock-taskmgr-col-action',
+            style_class: 'slateos-taskmgr-col-action',
             text: 'ACTION',
             x_align: Clutter.ActorAlign.CENTER,
         }));
@@ -271,7 +271,7 @@ export class TaskManagerPanel {
 
         // Scrollable task list
         this._scrollView = new St.ScrollView({
-            style_class: 'google-dock-taskmgr-scroll',
+            style_class: 'slateos-taskmgr-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: false,
@@ -281,7 +281,7 @@ export class TaskManagerPanel {
         });
 
         this._listBox = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-list',
+            style_class: 'slateos-taskmgr-list',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -291,7 +291,7 @@ export class TaskManagerPanel {
 
         // Footer feedback line
         this._statusLabel = new St.Label({
-            style_class: 'google-dock-taskmgr-status',
+            style_class: 'slateos-taskmgr-status',
             text: 'Click End to terminate gracefully (Shift+Click to force kill)',
             x_align: Clutter.ActorAlign.START,
         });
@@ -556,7 +556,7 @@ export class TaskManagerPanel {
 
         if (filtered.length === 0) {
             this._listBox.add_child(new St.Label({
-                style_class: 'google-dock-taskmgr-empty',
+                style_class: 'slateos-taskmgr-empty',
                 text: query ? 'No matching tasks found' : 'No tasks in this category',
                 x_align: Clutter.ActorAlign.CENTER,
                 x_expand: true,
@@ -570,7 +570,7 @@ export class TaskManagerPanel {
         if (this._filterMode === 'all') {
             if (fgTasks.length > 0) {
                 this._listBox.add_child(new St.Label({
-                    style_class: 'google-dock-taskmgr-section',
+                    style_class: 'slateos-taskmgr-section',
                     text: `FOREGROUND (${fgTasks.length})`,
                     x_align: Clutter.ActorAlign.START,
                 }));
@@ -580,7 +580,7 @@ export class TaskManagerPanel {
 
             if (bgTasks.length > 0) {
                 this._listBox.add_child(new St.Label({
-                    style_class: 'google-dock-taskmgr-section',
+                    style_class: 'slateos-taskmgr-section',
                     text: `BACKGROUND (${bgTasks.length})`,
                     x_align: Clutter.ActorAlign.START,
                 }));
@@ -601,7 +601,7 @@ export class TaskManagerPanel {
 
     _createTaskRow(task) {
         const row = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-row',
+            style_class: 'slateos-taskmgr-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -619,14 +619,14 @@ export class TaskManagerPanel {
                         : ['system-run-symbolic', 'application-x-executable-symbolic']
                 ),
                 icon_size: 16,
-                style_class: 'google-dock-taskmgr-row-icon',
+                style_class: 'slateos-taskmgr-row-icon',
             });
         }
 
         const iconBadge = new St.Bin({
             style_class: task.isForeground
-                ? 'google-dock-taskmgr-icon-badge foreground'
-                : 'google-dock-taskmgr-icon-badge background',
+                ? 'slateos-taskmgr-icon-badge foreground'
+                : 'slateos-taskmgr-icon-badge background',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: iconActor,
@@ -634,14 +634,14 @@ export class TaskManagerPanel {
 
         // Task name & PID/command subtitle
         const textCol = new St.BoxLayout({
-            style_class: 'google-dock-taskmgr-row-text',
+            style_class: 'slateos-taskmgr-row-text',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const nameLabel = new St.Label({
-            style_class: 'google-dock-taskmgr-row-name',
+            style_class: 'slateos-taskmgr-row-name',
             text: task.displayName,
             x_align: Clutter.ActorAlign.START,
         });
@@ -652,7 +652,7 @@ export class TaskManagerPanel {
         });
 
         const detailLabel = new St.Label({
-            style_class: 'google-dock-taskmgr-row-detail',
+            style_class: 'slateos-taskmgr-row-detail',
             text: task.detail,
             x_align: Clutter.ActorAlign.START,
         });
@@ -668,8 +668,8 @@ export class TaskManagerPanel {
         // CPU %
         const cpuLabel = new St.Label({
             style_class: task.cpu >= 50
-                ? 'google-dock-taskmgr-row-cpu high'
-                : 'google-dock-taskmgr-row-cpu',
+                ? 'slateos-taskmgr-row-cpu high'
+                : 'slateos-taskmgr-row-cpu',
             text: `${task.cpu.toFixed(1)}%`,
             x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.CENTER,
@@ -677,7 +677,7 @@ export class TaskManagerPanel {
 
         // RAM
         const memLabel = new St.Label({
-            style_class: 'google-dock-taskmgr-row-mem',
+            style_class: 'slateos-taskmgr-row-mem',
             text: formatRssKiB(task.rssKiB),
             x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.CENTER,
@@ -687,7 +687,7 @@ export class TaskManagerPanel {
         let actionWidget;
         if (task.isProtected) {
             actionWidget = new St.Label({
-                style_class: 'google-dock-taskmgr-protected',
+                style_class: 'slateos-taskmgr-protected',
                 text: 'System',
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.CENTER,
@@ -696,8 +696,8 @@ export class TaskManagerPanel {
             const alreadyTermed = this._sigtermedPids.has(task.pid);
             const endBtn = new St.Button({
                 style_class: alreadyTermed
-                    ? 'google-dock-taskmgr-end-btn force'
-                    : 'google-dock-taskmgr-end-btn',
+                    ? 'slateos-taskmgr-end-btn force'
+                    : 'slateos-taskmgr-end-btn',
                 label: alreadyTermed ? 'Force' : 'End',
                 can_focus: true,
                 track_hover: true,

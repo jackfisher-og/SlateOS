@@ -271,8 +271,8 @@ export class TopBarOsdPill {
 
     _buildUI() {
         this._pill = new St.BoxLayout({
-            name: 'googleDockTopOsdPill',
-            style_class: 'google-dock-top-osd-pill',
+            name: 'slateOSTopOsdPill',
+            style_class: 'slateos-top-osd-pill',
             orientation: Clutter.Orientation.HORIZONTAL,
             y_align: Clutter.ActorAlign.CENTER,
             x_align: Clutter.ActorAlign.CENTER,
@@ -282,13 +282,13 @@ export class TopBarOsdPill {
         this._pill.set_pivot_point(0.5, 0.5);
 
         this._icon = new St.Icon({
-            style_class: 'google-dock-top-osd-icon',
+            style_class: 'slateos-top-osd-icon',
             icon_size: 18,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         this._label = new St.Label({
-            style_class: 'google-dock-top-osd-label',
+            style_class: 'slateos-top-osd-label',
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._label.clutter_text.set({
@@ -298,14 +298,14 @@ export class TopBarOsdPill {
         });
 
         this._barTrack = new St.Bin({
-            style_class: 'google-dock-top-osd-bar-track',
+            style_class: 'slateos-top-osd-bar-track',
             x_align: Clutter.ActorAlign.START,
             y_align: Clutter.ActorAlign.CENTER,
             visible: false,
         });
 
         this._barFill = new St.Widget({
-            style_class: 'google-dock-top-osd-bar-fill',
+            style_class: 'slateos-top-osd-bar-fill',
             x_align: Clutter.ActorAlign.START,
             y_align: Clutter.ActorAlign.FILL,
             y_expand: true,
@@ -313,7 +313,7 @@ export class TopBarOsdPill {
         this._barTrack.set_child(this._barFill);
 
         this._pctLabel = new St.Label({
-            style_class: 'google-dock-top-osd-pct',
+            style_class: 'slateos-top-osd-pct',
             y_align: Clutter.ActorAlign.CENTER,
             visible: false,
         });
@@ -338,7 +338,7 @@ export class TopBarOsdPill {
         const [, natW] = this._pill.get_preferred_width(-1);
         const pillW = Math.min(natW, Math.floor(monitor.width * 0.85));
         const targetX = monitor.x + Math.round((monitor.width - pillW) / 2);
-        const isMaximized = Main.panel?.has_style_class_name?.('google-dock-panel-maximized');
+        const isMaximized = Main.panel?.has_style_class_name?.('slateos-panel-maximized');
         const panelH = Main.panel?.height || Math.round(32 * scaleFactor);
         const targetY = isMaximized
             ? monitor.y + panelH + Math.round(8 * scaleFactor)

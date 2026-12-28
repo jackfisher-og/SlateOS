@@ -1,13 +1,13 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const COLOR_BLOCK_START = '/* BEGIN GOOGLE-DOCK-THEME — managed automatically */';
-const COLOR_BLOCK_END = '/* END GOOGLE-DOCK-THEME */';
+const COLOR_BLOCK_START = '/* BEGIN SLATEOS — managed automatically */';
+const COLOR_BLOCK_END = '/* END SLATEOS */';
 
-const FONT_BLOCK_START = '/* BEGIN GOOGLE-DOCK-THEME-FONTS — managed automatically */';
-const FONT_BLOCK_END = '/* END GOOGLE-DOCK-THEME-FONTS */';
+const FONT_BLOCK_START = '/* BEGIN SLATEOS-FONTS — managed automatically */';
+const FONT_BLOCK_END = '/* END SLATEOS-FONTS */';
 
-const FONTCONFIG_FILENAME = '99-google-dock-theme-fonts.conf';
+const FONTCONFIG_FILENAME = '99-slateos-fonts.conf';
 
 const BUNDLED_FONTS = [
     'GoogleSans-400.ttf',
@@ -29,7 +29,7 @@ const BUNDLED_FONTS = [
 
 const FONTCONFIG_XML = `<?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-<!-- Managed automatically by Google Dock Theme GNOME Shell extension -->
+<!-- Managed automatically by SlateOS GNOME Shell extension -->
 <fontconfig>
   <alias>
     <family>sans-serif</family>
@@ -411,7 +411,7 @@ export class SystemThemeManager {
     }
 
     _getUserFontsDir() {
-        return GLib.build_filenamev([GLib.get_user_data_dir(), 'fonts', 'GoogleDockTheme']);
+        return GLib.build_filenamev([GLib.get_user_data_dir(), 'fonts', 'SlateOS']);
     }
 
     _getFontconfigPath() {
@@ -426,7 +426,7 @@ export class SystemThemeManager {
     _getPrevFontsBackupPath() {
         return GLib.build_filenamev([
             GLib.get_user_cache_dir(),
-            'google-dock-theme',
+            'slateos',
             'prev-fonts.json',
         ]);
     }
@@ -522,7 +522,7 @@ export class SystemThemeManager {
             if (monoFont !== targetMonoFont)
                 iface.set_string('monospace-font-name', targetMonoFont);
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to set interface fonts: ${e.message}`);
+            console.error(`[SlateOS] Failed to set interface fonts: ${e.message}`);
         }
 
         try {
@@ -537,7 +537,7 @@ export class SystemThemeManager {
             if (titleFont !== targetTitleFont)
                 wm.set_string('titlebar-font', targetTitleFont);
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to set titlebar font: ${e.message}`);
+            console.error(`[SlateOS] Failed to set titlebar font: ${e.message}`);
         }
 
         this._prevFonts = backup;
@@ -629,7 +629,7 @@ export class SystemThemeManager {
                 }
             }
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to install bundled fonts: ${e.message}`);
+            console.error(`[SlateOS] Failed to install bundled fonts: ${e.message}`);
         }
 
         // Install Fontconfig alias/prepend rules so sans-serif, system-ui, monospace, and
@@ -642,7 +642,7 @@ export class SystemThemeManager {
                 cacheDirty = true;
             }
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to install fontconfig rules: ${e.message}`);
+            console.error(`[SlateOS] Failed to install fontconfig rules: ${e.message}`);
         }
 
         if (cacheDirty)
@@ -734,7 +734,7 @@ export class SystemThemeManager {
                 null
             );
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to update ${filePath}: ${e.message}`);
+            console.error(`[SlateOS] Failed to update ${filePath}: ${e.message}`);
         }
     }
 
@@ -785,7 +785,7 @@ export class SystemThemeManager {
             if (!/dark$/i.test(currentGtkTheme))
                 iface.set_string('gtk-theme', 'Adwaita-dark');
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to set dark scheme/gtk-theme: ${e.message}`);
+            console.error(`[SlateOS] Failed to set dark scheme/gtk-theme: ${e.message}`);
         }
 
         this._installCssBlock('gtk-4.0', COLOR_BLOCK_START, COLOR_BLOCK_END, buildGtk4ThemeCss(this._accentPalette));

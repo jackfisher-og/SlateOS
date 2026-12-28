@@ -465,8 +465,8 @@ export class FileSearchPanel {
 
     _buildUI() {
         this._backdrop = new St.Widget({
-            name: 'googleDockFileSearchBackdrop',
-            style_class: 'google-dock-filesearch-backdrop',
+            name: 'slateOSFileSearchBackdrop',
+            style_class: 'slateos-filesearch-backdrop',
             reactive: true,
             visible: false,
         });
@@ -551,27 +551,27 @@ export class FileSearchPanel {
         });
 
         this._panel = new St.BoxLayout({
-            name: 'googleDockFileSearchPanel',
-            style_class: 'google-dock-filesearch-panel',
+            name: 'slateOSFileSearchPanel',
+            style_class: 'slateos-filesearch-panel',
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
         });
 
         // Search bar at top
         const searchIcon = new St.Icon({
-            style_class: 'google-dock-filesearch-icon',
+            style_class: 'slateos-filesearch-icon',
             icon_name: 'edit-find-symbolic',
             icon_size: 18,
         });
 
         this._clearIcon = new St.Icon({
-            style_class: 'google-dock-filesearch-clear-icon',
+            style_class: 'slateos-filesearch-clear-icon',
             icon_name: 'edit-clear-symbolic',
             icon_size: 16,
         });
 
         this._searchEntry = new St.Entry({
-            style_class: 'google-dock-filesearch-entry',
+            style_class: 'slateos-filesearch-entry',
             hint_text: 'Search files on your system...',
             can_focus: true,
             track_hover: true,
@@ -595,7 +595,7 @@ export class FileSearchPanel {
 
         // Instant inline Calculator / Unit Conversion card (hidden unless query evaluates)
         this._calcCard = new St.BoxLayout({
-            style_class: 'google-dock-filesearch-calc-card',
+            style_class: 'slateos-filesearch-calc-card',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -609,18 +609,18 @@ export class FileSearchPanel {
         });
 
         this._calcMetaLabel = new St.Label({
-            style_class: 'google-dock-filesearch-calc-meta',
+            style_class: 'slateos-filesearch-calc-meta',
             x_align: Clutter.ActorAlign.START,
         });
         this._calcValueLabel = new St.Label({
-            style_class: 'google-dock-filesearch-calc-value',
+            style_class: 'slateos-filesearch-calc-value',
             x_align: Clutter.ActorAlign.START,
         });
         calcTextCol.add_child(this._calcMetaLabel);
         calcTextCol.add_child(this._calcValueLabel);
 
         const calcCopyBtn = new St.Button({
-            style_class: 'google-dock-filesearch-calc-copy',
+            style_class: 'slateos-filesearch-calc-copy',
             label: 'Copy',
             can_focus: true,
             track_hover: true,
@@ -634,7 +634,7 @@ export class FileSearchPanel {
 
         // Scrollable results list below the search input
         this._scrollView = new St.ScrollView({
-            style_class: 'google-dock-filesearch-scroll',
+            style_class: 'slateos-filesearch-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: false,
@@ -645,7 +645,7 @@ export class FileSearchPanel {
         });
 
         this._resultsBox = new St.BoxLayout({
-            style_class: 'google-dock-filesearch-list',
+            style_class: 'slateos-filesearch-list',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -655,7 +655,7 @@ export class FileSearchPanel {
 
         // Status / hint footer
         this._statusLabel = new St.Label({
-            style_class: 'google-dock-filesearch-status',
+            style_class: 'slateos-filesearch-status',
             text: 'Type to search files & folders · Super + Alt + Space to close',
             x_align: Clutter.ActorAlign.START,
         });
@@ -1032,39 +1032,39 @@ export class FileSearchPanel {
 
     _createResultRow(item, index) {
         const row = new St.Button({
-            style_class: 'google-dock-filesearch-row',
+            style_class: 'slateos-filesearch-row',
             can_focus: false,
             track_hover: true,
             x_expand: true,
         });
 
         const hbox = new St.BoxLayout({
-            style_class: 'google-dock-filesearch-row-box',
+            style_class: 'slateos-filesearch-row-box',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const iconBadge = new St.Bin({
-            style_class: 'google-dock-filesearch-row-icon-badge',
+            style_class: 'slateos-filesearch-row-icon-badge',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({
                 gicon: item.gicon,
                 icon_size: 20,
-                style_class: 'google-dock-filesearch-row-icon',
+                style_class: 'slateos-filesearch-row-icon',
             }),
         });
 
         const textCol = new St.BoxLayout({
-            style_class: 'google-dock-filesearch-row-text',
+            style_class: 'slateos-filesearch-row-text',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const nameLabel = new St.Label({
-            style_class: 'google-dock-filesearch-row-name',
+            style_class: 'slateos-filesearch-row-name',
             text: item.name,
             x_align: Clutter.ActorAlign.START,
         });
@@ -1075,7 +1075,7 @@ export class FileSearchPanel {
         });
 
         const pathLabel = new St.Label({
-            style_class: 'google-dock-filesearch-row-path',
+            style_class: 'slateos-filesearch-row-path',
             text: item.dirDisplay,
             x_align: Clutter.ActorAlign.START,
         });
@@ -1089,14 +1089,14 @@ export class FileSearchPanel {
         textCol.add_child(pathLabel);
 
         const metaLabel = new St.Label({
-            style_class: 'google-dock-filesearch-row-meta',
+            style_class: 'slateos-filesearch-row-meta',
             text: item.metaText,
             x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const revealBtn = new St.Button({
-            style_class: 'google-dock-filesearch-reveal-btn',
+            style_class: 'slateos-filesearch-reveal-btn',
             can_focus: false,
             track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -1180,7 +1180,7 @@ export class FileSearchPanel {
             const uri = Gio.File.new_for_path(filePath).get_uri();
             Gio.AppInfo.launch_default_for_uri(uri, null);
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to open file ${filePath}: ${e.message}`);
+            console.error(`[SlateOS] Failed to open file ${filePath}: ${e.message}`);
         }
     }
 

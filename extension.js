@@ -15,7 +15,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
 import { AccentThemeManager } from './accentTheme.js';
-import { GoogleAppsPanel } from './appsPanel.js';
+import { SlateOSAppsPanel } from './appsPanel.js';
 import { ClipboardHistoryPanel } from './clipboardPanel.js';
 import { FileConverterPinwheel } from './fileConverterPinwheel.js';
 import { FileSearchPanel } from './fileSearchPanel.js';
@@ -25,7 +25,7 @@ import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
 import { TopBarOsdPill } from './topBarOsdPill.js';
-import { GoogleTouchKeyboard } from './touchKeyboard.js';
+import { SlateOSTouchKeyboard } from './touchKeyboard.js';
 import { DockWindowPreviewPopup } from './windowPreviewPopup.js';
 
 const ICON_SIZE = 28;
@@ -192,8 +192,8 @@ function isPixbufCircular(pixbuf) {
     return iou >= 0.93 && fillRatio >= 0.55;
 }
 
-const GoogleDockDash = GObject.registerClass(
-class GoogleDockDash extends Dash.Dash {
+const SlateOSDash = GObject.registerClass(
+class SlateOSDash extends Dash.Dash {
     _init(settings, extensionPath, onLayoutChanged, previewCallbacks = null) {
         this._settings = settings;
         this._extensionPath = extensionPath;
@@ -202,7 +202,7 @@ class GoogleDockDash extends Dash.Dash {
 
         super._init();
 
-        this.add_style_class_name('google-dock-theme');
+        this.add_style_class_name('slateos');
 
         this.set({
             x_expand: true,
@@ -235,7 +235,7 @@ class GoogleDockDash extends Dash.Dash {
                 this._setupPhoneMirrorButton();
 
                 this._appsDivider = new St.Widget({
-                    style_class: 'google-dock-apps-divider',
+                    style_class: 'slateos-apps-divider',
                     y_expand: true,
                     reactive: false,
                 });
@@ -338,7 +338,7 @@ class GoogleDockDash extends Dash.Dash {
 
     _setupPhoneMirrorButton() {
         this._phoneContainer = new Dash.DashItemContainer();
-        this._phoneContainer.add_style_class_name('google-dock-phone-item');
+        this._phoneContainer.add_style_class_name('slateos-phone-item');
 
         const phoneGIcon = this._loadColoredSvgIcon(
             'mobile_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
@@ -346,7 +346,7 @@ class GoogleDockDash extends Dash.Dash {
         );
 
         const phoneIcon = new St.Icon({
-            style_class: 'google-dock-phone-icon',
+            style_class: 'slateos-phone-icon',
             ...(phoneGIcon ? { gicon: phoneGIcon } : { icon_name: 'phone-symbolic' }),
             icon_size: PHONE_ICON_SIZE,
             x_align: Clutter.ActorAlign.CENTER,
@@ -354,7 +354,7 @@ class GoogleDockDash extends Dash.Dash {
         });
 
         this._phoneCircle = new St.Bin({
-            style_class: 'google-dock-phone-circle',
+            style_class: 'slateos-phone-circle',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             x_expand: false,
@@ -364,7 +364,7 @@ class GoogleDockDash extends Dash.Dash {
         this._phoneCircle.set_pivot_point(0.5, 0.5);
 
         this._phoneButton = new St.Button({
-            style_class: 'google-dock-app-button google-dock-phone-button',
+            style_class: 'slateos-app-button slateos-phone-button',
             can_focus: true,
             track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
@@ -378,7 +378,7 @@ class GoogleDockDash extends Dash.Dash {
 
         this._phoneContainer.setLabelText('Mirror Phone');
         if (this._phoneContainer.label)
-            this._phoneContainer.label.add_style_class_name('google-dock-tooltip');
+            this._phoneContainer.label.add_style_class_name('slateos-tooltip');
 
         this._phoneButton.connect('notify::hover', () => {
             if (this._phoneButton.hover)
@@ -409,8 +409,8 @@ class GoogleDockDash extends Dash.Dash {
                 : (device.model ? `Mirror ${device.model}` : 'Mirror Phone');
             this._phoneContainer.setLabelText(label);
             if (this._phoneContainer.label &&
-                !this._phoneContainer.label.has_style_class_name('google-dock-tooltip'))
-                this._phoneContainer.label.add_style_class_name('google-dock-tooltip');
+                !this._phoneContainer.label.has_style_class_name('slateos-tooltip'))
+                this._phoneContainer.label.add_style_class_name('slateos-tooltip');
             this._phoneContainer.visible = true;
             this._phoneContainer.show(true);
         }
@@ -440,13 +440,13 @@ class GoogleDockDash extends Dash.Dash {
             if (/fill="[^"]*"/i.test(svgText)) {
                 svgText = svgText.replace(/fill="[^"]*"/gi, `fill="${fillColor}"`);
             } else {
-                svgText = svgText.replace(/<path\b/gi, `<path fill="${fillColor}"`);
+                svgText = svgText.replace(/<(path|polygon|rect|circle|ellipse|polyline)\b/gi, `<$1 fill="${fillColor}"`);
             }
 
             const glibBytes = GLib.Bytes.new(new TextEncoder().encode(svgText));
             return Gio.BytesIcon.new(glibBytes);
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to load ${filename}: ${e.message}`);
+            console.error(`[SlateOS] Failed to load ${filename}: ${e.message}`);
             return null;
         }
     }
@@ -469,7 +469,7 @@ class GoogleDockDash extends Dash.Dash {
             return;
 
         const googleIcon = new St.Icon({
-            style_class: 'google-dock-show-apps-icon',
+            style_class: 'slateos-show-apps-icon',
             gicon: googleGIcon,
             icon_size: SHOW_APPS_ICON_SIZE,
             x_align: Clutter.ActorAlign.CENTER,
@@ -477,7 +477,7 @@ class GoogleDockDash extends Dash.Dash {
         });
 
         this._googlePill = new St.Bin({
-            style_class: 'google-dock-show-apps-pill',
+            style_class: 'slateos-show-apps-pill',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             x_expand: false,
@@ -741,20 +741,20 @@ class GoogleDockDash extends Dash.Dash {
             : (isCircular ? CIRCULAR_ICON_SIZE : ICON_SIZE);
 
         if (isShowApps) {
-            baseIcon.remove_style_class_name('google-dock-icon-circle');
-            baseIcon.remove_style_class_name('google-dock-circular-icon');
-            if (!baseIcon.has_style_class_name('google-dock-show-apps-pill'))
-                baseIcon.add_style_class_name('google-dock-show-apps-pill');
+            baseIcon.remove_style_class_name('slateos-icon-circle');
+            baseIcon.remove_style_class_name('slateos-circular-icon');
+            if (!baseIcon.has_style_class_name('slateos-show-apps-pill'))
+                baseIcon.add_style_class_name('slateos-show-apps-pill');
         } else if (isCircular) {
-            baseIcon.remove_style_class_name('google-dock-icon-circle');
-            baseIcon.remove_style_class_name('google-dock-show-apps-pill');
-            if (!baseIcon.has_style_class_name('google-dock-circular-icon'))
-                baseIcon.add_style_class_name('google-dock-circular-icon');
+            baseIcon.remove_style_class_name('slateos-icon-circle');
+            baseIcon.remove_style_class_name('slateos-show-apps-pill');
+            if (!baseIcon.has_style_class_name('slateos-circular-icon'))
+                baseIcon.add_style_class_name('slateos-circular-icon');
         } else {
-            baseIcon.remove_style_class_name('google-dock-circular-icon');
-            baseIcon.remove_style_class_name('google-dock-show-apps-pill');
-            if (!baseIcon.has_style_class_name('google-dock-icon-circle'))
-                baseIcon.add_style_class_name('google-dock-icon-circle');
+            baseIcon.remove_style_class_name('slateos-circular-icon');
+            baseIcon.remove_style_class_name('slateos-show-apps-pill');
+            if (!baseIcon.has_style_class_name('slateos-icon-circle'))
+                baseIcon.add_style_class_name('slateos-icon-circle');
         }
 
         if (baseIcon.iconSize !== targetSize)
@@ -797,7 +797,7 @@ class GoogleDockDash extends Dash.Dash {
     }
 
     _updateItemIndicator(appIcon) {
-        const indicator = appIcon?._googleDockIndicator;
+        const indicator = appIcon?._slateOSIndicator;
         const app = appIcon?.app;
         if (!indicator || !app)
             return;
@@ -834,10 +834,10 @@ class GoogleDockDash extends Dash.Dash {
     }
 
     _attachClickSpring(button, getTarget) {
-        if (!button || button._googleDockSpringAttached)
+        if (!button || button._slateOSSpringAttached)
             return;
 
-        button._googleDockSpringAttached = true;
+        button._slateOSSpringAttached = true;
 
         let isPressed = false;
         let pressTimeUs = 0;
@@ -939,10 +939,10 @@ class GoogleDockDash extends Dash.Dash {
     }
 
     _attachWindowPreviewHover(item, appIcon) {
-        if (!item || !appIcon || appIcon._googleDockPreviewWired)
+        if (!item || !appIcon || appIcon._slateOSPreviewWired)
             return;
 
-        appIcon._googleDockPreviewWired = true;
+        appIcon._slateOSPreviewWired = true;
 
         appIcon.connect('enter-event', () => {
             this._previewCallbacks?.onEnter?.(appIcon.app, item);
@@ -964,8 +964,8 @@ class GoogleDockDash extends Dash.Dash {
         if (!item)
             return;
 
-        if (item.label && !item.label.has_style_class_name('google-dock-tooltip'))
-            item.label.add_style_class_name('google-dock-tooltip');
+        if (item.label && !item.label.has_style_class_name('slateos-tooltip'))
+            item.label.add_style_class_name('slateos-tooltip');
 
         const appIcon = item.child;
         if (!appIcon)
@@ -980,8 +980,8 @@ class GoogleDockDash extends Dash.Dash {
             return;
         }
 
-        if (!appIcon.has_style_class_name('google-dock-app-button'))
-            appIcon.add_style_class_name('google-dock-app-button');
+        if (!appIcon.has_style_class_name('slateos-app-button'))
+            appIcon.add_style_class_name('slateos-app-button');
 
         const isCircular = this._isCircularApp(appIcon.app);
         this._styleBaseIcon(appIcon.icon, { isShowApps: false, isCircular });
@@ -994,9 +994,9 @@ class GoogleDockDash extends Dash.Dash {
         }
 
         const iconContainer = appIcon.child;
-        if (iconContainer && !appIcon._googleDockIndicator) {
+        if (iconContainer && !appIcon._slateOSIndicator) {
             const indicator = new St.Widget({
-                style_class: 'google-dock-indicator',
+                style_class: 'slateos-indicator',
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.END,
                 x_expand: true,
@@ -1005,7 +1005,7 @@ class GoogleDockDash extends Dash.Dash {
                 visible: false,
             });
             iconContainer.add_child(indicator);
-            appIcon._googleDockIndicator = indicator;
+            appIcon._slateOSIndicator = indicator;
         }
 
         this._updateItemIndicator(appIcon);
@@ -1045,12 +1045,12 @@ class GoogleDockDash extends Dash.Dash {
 
         if (this._showAppsIcon) {
             if (this._showAppsIcon.label &&
-                !this._showAppsIcon.label.has_style_class_name('google-dock-tooltip'))
-                this._showAppsIcon.label.add_style_class_name('google-dock-tooltip');
+                !this._showAppsIcon.label.has_style_class_name('slateos-tooltip'))
+                this._showAppsIcon.label.add_style_class_name('slateos-tooltip');
 
             if (this._showAppsIcon.toggleButton) {
-                if (!this._showAppsIcon.toggleButton.has_style_class_name('google-dock-app-button'))
-                    this._showAppsIcon.toggleButton.add_style_class_name('google-dock-app-button');
+                if (!this._showAppsIcon.toggleButton.has_style_class_name('slateos-app-button'))
+                    this._showAppsIcon.toggleButton.add_style_class_name('slateos-app-button');
 
                 this._attachClickSpring(
                     this._showAppsIcon.toggleButton,
@@ -1230,7 +1230,7 @@ class GoogleDockDash extends Dash.Dash {
 
         if (!this._dragPlaceholder) {
             this._dragPlaceholder = new St.Widget({
-                style_class: 'google-dock-drag-spacer',
+                style_class: 'slateos-drag-spacer',
                 width: Math.round(CIRCULAR_ICON_SIZE * scaleFactor),
                 height: 1,
                 y_align: Clutter.ActorAlign.CENTER,
@@ -1397,7 +1397,7 @@ class GoogleDockDash extends Dash.Dash {
     }
 });
 
-export default class GoogleDockThemeExtension extends Extension {
+export default class SlateOSExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._repositionIdleId = 0;
@@ -1426,8 +1426,8 @@ export default class GoogleDockThemeExtension extends Extension {
         this._settingsSignalIds = [];
 
         this._container = new St.Bin({
-            name: 'googleDockThemeContainer',
-            style_class: 'google-dock-theme-container',
+            name: 'slateOSContainer',
+            style_class: 'slateos-container',
             reactive: false,
             x_align: Clutter.ActorAlign.FILL,
             y_align: Clutter.ActorAlign.END,
@@ -1437,7 +1437,7 @@ export default class GoogleDockThemeExtension extends Extension {
             settings: this._settings,
         });
 
-        this._dash = new GoogleDockDash(
+        this._dash = new SlateOSDash(
             this._settings,
             this.path,
             () => this._scheduleReposition(),
@@ -1457,8 +1457,8 @@ export default class GoogleDockThemeExtension extends Extension {
             trackFullscreen: true,
         });
 
-        Main.uiGroup?.add_style_class_name('google-dock-enabled');
-        Main.panel?.add_style_class_name('google-dock-transparent-panel');
+        Main.uiGroup?.add_style_class_name('slateos-enabled');
+        Main.panel?.add_style_class_name('slateos-transparent-panel');
         this._syncTopBarPills();
         this._lockScreen = new LockScreenManager();
         this._lockScreen.enable();
@@ -1483,7 +1483,7 @@ export default class GoogleDockThemeExtension extends Extension {
         }
 
         // Create our custom floating Apps Panel above the dock
-        this._appsPanel = new GoogleAppsPanel({
+        this._appsPanel = new SlateOSAppsPanel({
             settings: this._settings,
             isCircularApp: app => this._dash?._isCircularApp(app) ?? false,
             getDockHeight: () => {
@@ -1541,8 +1541,8 @@ export default class GoogleDockThemeExtension extends Extension {
         });
         this._fileConverter.enable();
 
-        // GoogleOS / Pixel Touch On-Screen Keyboard
-        this._touchKeyboard = new GoogleTouchKeyboard({
+        // SlateOS / Pixel Touch On-Screen Keyboard
+        this._touchKeyboard = new SlateOSTouchKeyboard({
             settings: this._settings,
             onVisibilityChanged: isOpen => {
                 if (this._container && !this._isLockScreenMode())
@@ -1690,9 +1690,9 @@ export default class GoogleDockThemeExtension extends Extension {
         if (!Main.panel || !this._settings)
             return;
         if (this._settings.get_boolean('topbar-pills'))
-            Main.panel.add_style_class_name('google-dock-topbar-pills');
+            Main.panel.add_style_class_name('slateos-topbar-pills');
         else
-            Main.panel.remove_style_class_name('google-dock-topbar-pills');
+            Main.panel.remove_style_class_name('slateos-topbar-pills');
     }
 
     _isLockScreenMode() {
@@ -1715,7 +1715,7 @@ export default class GoogleDockThemeExtension extends Extension {
             this._clipboardPanel?.close({ immediate: true });
             if (this._container)
                 this._container.visible = false;
-            Main.panel?.remove_style_class_name('google-dock-panel-maximized');
+            Main.panel?.remove_style_class_name('slateos-panel-maximized');
             this._lockScreen?.syncActiveDialog();
         } else {
             if (this._container)
@@ -1803,9 +1803,9 @@ export default class GoogleDockThemeExtension extends Extension {
         }
 
         if (hasMaximized)
-            Main.panel.add_style_class_name('google-dock-panel-maximized');
+            Main.panel.add_style_class_name('slateos-panel-maximized');
         else
-            Main.panel.remove_style_class_name('google-dock-panel-maximized');
+            Main.panel.remove_style_class_name('slateos-panel-maximized');
     }
 
     _syncSystemTheme() {
@@ -1814,7 +1814,7 @@ export default class GoogleDockThemeExtension extends Extension {
 
         if (this._settings.get_boolean('override-system-theme')) {
             this._systemTheme.apply();
-            Main.uiGroup?.add_style_class_name('google-dock-dark-shell');
+            Main.uiGroup?.add_style_class_name('slateos-dark-shell');
         } else {
             this._systemTheme.restore();
             if (this._lockScreen) {
@@ -1822,8 +1822,8 @@ export default class GoogleDockThemeExtension extends Extension {
             this._lockScreen = null;
         }
 
-        Main.uiGroup?.remove_style_class_name('google-dock-enabled');
-        Main.uiGroup?.remove_style_class_name('google-dock-dark-shell');
+        Main.uiGroup?.remove_style_class_name('slateos-enabled');
+        Main.uiGroup?.remove_style_class_name('slateos-dark-shell');
         }
     }
 
@@ -1832,9 +1832,9 @@ export default class GoogleDockThemeExtension extends Extension {
         if (!qsMenu?.box)
             return;
 
-        qsMenu.actor?.add_style_class_name('google-dock-qs-root');
+        qsMenu.actor?.add_style_class_name('slateos-qs-root');
         this._prevQuickSettingsBoxStyle = qsMenu.box.get_style();
-        qsMenu.box.add_style_class_name('google-dock-quick-settings');
+        qsMenu.box.add_style_class_name('slateos-quick-settings');
         qsMenu.box.set_style('background-color: #1a1a1a;');
     }
 
@@ -1843,8 +1843,8 @@ export default class GoogleDockThemeExtension extends Extension {
         if (!qsMenu?.box)
             return;
 
-        qsMenu.actor?.remove_style_class_name('google-dock-qs-root');
-        qsMenu.box.remove_style_class_name('google-dock-quick-settings');
+        qsMenu.actor?.remove_style_class_name('slateos-qs-root');
+        qsMenu.box.remove_style_class_name('slateos-quick-settings');
         qsMenu.box.set_style(this._prevQuickSettingsBoxStyle ?? null);
         this._prevQuickSettingsBoxStyle = null;
     }
@@ -1855,7 +1855,7 @@ export default class GoogleDockThemeExtension extends Extension {
             return;
 
         this._prevDateMenuBoxStyle = dateMenu.box.get_style();
-        dateMenu.box.add_style_class_name('google-dock-date-menu');
+        dateMenu.box.add_style_class_name('slateos-date-menu');
         dateMenu.box.set_style('background-color: #1a1a1a;');
     }
 
@@ -1864,7 +1864,7 @@ export default class GoogleDockThemeExtension extends Extension {
         if (!dateMenu?.box)
             return;
 
-        dateMenu.box.remove_style_class_name('google-dock-date-menu');
+        dateMenu.box.remove_style_class_name('slateos-date-menu');
         dateMenu.box.set_style(this._prevDateMenuBoxStyle ?? null);
         this._prevDateMenuBoxStyle = null;
     }
@@ -1875,7 +1875,7 @@ export default class GoogleDockThemeExtension extends Extension {
             return;
 
         this._prevOverviewGroupStyle = overviewGroup.get_style();
-        overviewGroup.add_style_class_name('google-dock-overview-bg');
+        overviewGroup.add_style_class_name('slateos-overview-bg');
         overviewGroup.set_style('background-color: #1a1a1a;');
     }
 
@@ -1884,7 +1884,7 @@ export default class GoogleDockThemeExtension extends Extension {
         if (!overviewGroup)
             return;
 
-        overviewGroup.remove_style_class_name('google-dock-overview-bg');
+        overviewGroup.remove_style_class_name('slateos-overview-bg');
         overviewGroup.set_style(this._prevOverviewGroupStyle ?? null);
         this._prevOverviewGroupStyle = null;
     }
@@ -2591,8 +2591,8 @@ export default class GoogleDockThemeExtension extends Extension {
             this._lockScreen = null;
         }
 
-        Main.uiGroup?.remove_style_class_name('google-dock-enabled');
-        Main.uiGroup?.remove_style_class_name('google-dock-dark-shell');
+        Main.uiGroup?.remove_style_class_name('slateos-enabled');
+        Main.uiGroup?.remove_style_class_name('slateos-dark-shell');
         if (this._systemTheme) {
             this._systemTheme.restore();
             this._systemTheme.removeFonts();
@@ -2602,9 +2602,9 @@ export default class GoogleDockThemeExtension extends Extension {
         this._restoreOverviewBackgroundStyle();
         this._restoreDateMenuStyle();
         this._restoreQuickSettingsStyle();
-        Main.panel?.remove_style_class_name('google-dock-topbar-pills');
-        Main.panel?.remove_style_class_name('google-dock-panel-maximized');
-        Main.panel?.remove_style_class_name('google-dock-transparent-panel');
+        Main.panel?.remove_style_class_name('slateos-topbar-pills');
+        Main.panel?.remove_style_class_name('slateos-panel-maximized');
+        Main.panel?.remove_style_class_name('slateos-transparent-panel');
 
         Main.sessionMode.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);

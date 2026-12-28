@@ -1,6 +1,6 @@
-# Google Dock Theme
+# SlateOS
 
-**Google Dock Theme** is a GNOME Shell extension (compatible with **GNOME 45–51**) designed to give your Linux desktop a cohesive, Dark Google / Material 3 Expressive aesthetic and workflow.
+**SlateOS** is a GNOME Shell extension (compatible with **GNOME 45–51**) designed to give your Linux desktop a cohesive, Dark Google / Material 3 Expressive aesthetic and workflow.
 
 Rather than changing just the dock, it unifies the entire desktop experience around a deep `#1a1a1a` palette, soft lavender (`#c8cdfa`) accents, system-wide **Google Sans** typography, an always-visible dock, a dedicated launcher and set of quick-access utility panels (file search, system capacity monitor, task manager), and a matching lock screen.
 
@@ -10,7 +10,7 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 
 | Hotkey | Action |
 | :--- | :--- |
-| **`Super`** *(single tap)* | Toggle the floating **Apps Panel** (or close any currently open Google Dock Theme panel / Workspaces View). |
+| **`Super`** *(single tap)* | Toggle the floating **Apps Panel** (or close any currently open SlateOS panel / Workspaces View). |
 | **`Super` × 2** *(double tap)* | Open GNOME's `#1a1a1a` **Workspaces View**. |
 | **`Super + C`** | Toggle the centered **System Capacity** panel (**CPU**, **RAM**, **SSD**, and **GPU** used, maximum, and `%`). |
 | **`Super + Alt + Space`** | Toggle the centered **File Search** panel to search files and folders on your system. |
@@ -42,7 +42,7 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 - **Task Manager (`Super + T`)**: Lists all running **Foreground** (windowed apps with icons) and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) termination controls (protecting PID 1 and `gnome-shell`).
 - **Clipboard History (`Super + Alt + V`)**: ChromeOS-style centered clipboard manager that tracks recent copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/Enter re-copy.
 - **Built-In Radial File Converter (`Super + X`)**: Click and drag any supported file (or copy it with `Ctrl + C`) and press **`Super + X`** to summon a radial pinwheel centered at the cursor with context-aware target formats (**Images**, **Documents**, **Spreadsheets**, **Presentations**, **PDF**, **Audio**, **Video**, **Data**, and **Archives**). Dropping the file onto a slice creates a non-overwriting converted copy directly in the original folder and reports progress via the top-center status pill.
-- **GoogleOS / Pixel Touch Keyboard**: Automatically detects touchscreen taps on any text input field (across browsers, Electron/GTK/Qt apps, and GNOME Shell panels) and slides up a clean Material 3 Expressive QWERTY keyboard styled like Pixel Gboard—with a top number row, `?123` and `#+=` symbol layers, Shift/Caps Lock, repeating Backspace, wide pill spacebar, and a Material You accent Enter pill. Dismisses cleanly on tapping outside the keyboard or typing on a physical keyboard.
+- **SlateOS / Pixel Touch Keyboard**: Automatically detects touchscreen taps on any text input field (across browsers, Electron/GTK/Qt apps, and GNOME Shell panels) and slides up a clean Material 3 Expressive QWERTY keyboard styled like Pixel Gboard—with a top number row, `?123` and `#+=` symbol layers, Shift/Caps Lock, repeating Backspace, wide pill spacebar, and a Material You accent Enter pill. Dismisses cleanly on tapping outside the keyboard or typing on a physical keyboard.
 
 ### Top Bar, Compact Center Status Pills, Menus & Dialogs
 - **Adaptive Top Bar & Pill Clusters**: Transparent top bar on the desktop with optional ChromeOS-style translucent `#1a1a1a` pill capsules and accent-styled workspace dots that seamlessly merge into a solid `#1a1a1a` top bar whenever a normal window is maximized, with Date & Time anchored to the far left.
@@ -66,7 +66,7 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 
 ## Extension Settings
 
-Configure these live in **Extensions Manager** → **Google Dock Theme** → **Settings**:
+Configure these live in **Extensions Manager** → **SlateOS** → **Settings**:
 
 - **Appearance Tab**:
   - **Dock Layout**: Switch between **Full** (screen-width bottom bar) and **Floating** (centered pill `10px` above the bottom edge).
@@ -78,7 +78,7 @@ Configure these live in **Extensions Manager** → **Google Dock Theme** → **S
   - **Force `#1a1a1a` Dark Window Theme**: Toggle GTK4/Libadwaita and GTK3 dark surface and accent overrides.
 - **Panels & Shortcuts Tab**:
   - Rebind or reset global shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, and **File Converter Pinwheel**.
-  - Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, and **GoogleOS Touch Keyboard**.
+  - Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, and **SlateOS Touch Keyboard**.
 
 ---
 
@@ -90,31 +90,31 @@ Configure these live in **Extensions Manager** → **Google Dock Theme** → **S
 
 ### Install from GitHub
 
-1. Clone the repository directly into your GNOME Shell extensions directory using the extension UUID (`google-dock-theme@local`):
+1. Clone the repository directly into your GNOME Shell extensions directory using the extension UUID (`slateos@local`):
 
    ```bash
    mkdir -p ~/.local/share/gnome-shell/extensions
-   git clone https://github.com/jackfisher-og/GoogleDockTheme.git ~/.local/share/gnome-shell/extensions/google-dock-theme@local
+   git clone https://github.com/jackfisher-og/SlateOS.git ~/.local/share/gnome-shell/extensions/slateos@local
    ```
 
 2. Compile the GSettings schema:
 
    ```bash
-   glib-compile-schemas ~/.local/share/gnome-shell/extensions/google-dock-theme@local/schemas/
+   glib-compile-schemas ~/.local/share/gnome-shell/extensions/slateos@local/schemas/
    ```
 
 3. **Log out and log back in** (required on Wayland so GNOME Shell loads `metadata.json`, `unlock-dialog` session mode, and the compiled schema).
 
-4. Enable **Google Dock Theme** using **Extension Manager** or via the terminal:
+4. Enable **SlateOS** using **Extension Manager** or via the terminal:
 
    ```bash
-   gnome-extensions enable google-dock-theme@local
+   gnome-extensions enable slateos@local
    ```
 
 ### Updating
 
 ```bash
-cd ~/.local/share/gnome-shell/extensions/google-dock-theme@local
+cd ~/.local/share/gnome-shell/extensions/slateos@local
 git pull
 glib-compile-schemas schemas/
 ```
@@ -124,8 +124,8 @@ Then **log out and log back in** to load the updated extension modules.
 ### Uninstalling
 
 ```bash
-gnome-extensions disable google-dock-theme@local
-rm -rf ~/.local/share/gnome-shell/extensions/google-dock-theme@local
+gnome-extensions disable slateos@local
+rm -rf ~/.local/share/gnome-shell/extensions/slateos@local
 ```
 
 Disabling the extension automatically restores your previous system fonts, Fontconfig rules, GTK3/GTK4 themes, and GNOME Shell defaults.

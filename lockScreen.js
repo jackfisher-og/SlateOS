@@ -19,7 +19,7 @@ export class LockScreenManager {
     }
 
     enable() {
-        Main.layoutManager?.screenShieldGroup?.add_style_class_name('google-dock-enabled');
+        Main.layoutManager?.screenShieldGroup?.add_style_class_name('slateos-enabled');
 
         this._injectionManager = new InjectionManager();
         const proto = UnlockDialog?.UnlockDialog?.prototype;
@@ -76,7 +76,7 @@ export class LockScreenManager {
         if (!dialog)
             return;
 
-        dialog.add_style_class_name?.('google-dock-lock-dialog');
+        dialog.add_style_class_name?.('slateos-lock-dialog');
         this._darkenDialogBackground(dialog);
 
         const existing = this._patchedDialogs.get(dialog);
@@ -113,20 +113,20 @@ export class LockScreenManager {
             dialog.disconnect(existing.destroyId);
 
         const stackBox = new St.BoxLayout({
-            style_class: 'google-dock-lock-clock-stack',
+            style_class: 'slateos-lock-clock-stack',
             orientation: Clutter.Orientation.VERTICAL,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const hourLabel = new St.Label({
-            style_class: 'google-dock-lock-clock-hour',
+            style_class: 'slateos-lock-clock-hour',
             x_align: Clutter.ActorAlign.CENTER,
         });
         hourLabel.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
 
         const minuteLabel = new St.Label({
-            style_class: 'google-dock-lock-clock-minute',
+            style_class: 'slateos-lock-clock-minute',
             x_align: Clutter.ActorAlign.CENTER,
         });
         minuteLabel.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
@@ -223,7 +223,7 @@ export class LockScreenManager {
             if (record.stackBox)
                 record.stackBox.destroy();
 
-            dialog.remove_style_class_name?.('google-dock-lock-dialog');
+            dialog.remove_style_class_name?.('slateos-lock-dialog');
 
             // Re-run GNOME's restored _updateBackgroundEffects to restore default brightness
             try {
@@ -244,6 +244,6 @@ export class LockScreenManager {
             this._cleanupDialog(dialog, false);
         this._patchedDialogs.clear();
 
-        Main.layoutManager?.screenShieldGroup?.remove_style_class_name('google-dock-enabled');
+        Main.layoutManager?.screenShieldGroup?.remove_style_class_name('slateos-enabled');
     }
 }

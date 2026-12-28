@@ -150,8 +150,8 @@ export class ClipboardHistoryPanel {
 
     _buildUI() {
         this._backdrop = new St.Widget({
-            name: 'googleDockClipboardBackdrop',
-            style_class: 'google-dock-clipboard-backdrop',
+            name: 'slateOSClipboardBackdrop',
+            style_class: 'slateos-clipboard-backdrop',
             reactive: true,
             visible: false,
         });
@@ -227,15 +227,15 @@ export class ClipboardHistoryPanel {
         });
 
         this._panel = new St.BoxLayout({
-            name: 'googleDockClipboardPanel',
-            style_class: 'google-dock-clipboard-panel',
+            name: 'slateOSClipboardPanel',
+            style_class: 'slateos-clipboard-panel',
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
         });
 
         // Header
         const header = new St.BoxLayout({
-            style_class: 'google-dock-clipboard-header',
+            style_class: 'slateos-clipboard-header',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -248,20 +248,20 @@ export class ClipboardHistoryPanel {
         });
 
         titleCol.add_child(new St.Label({
-            style_class: 'google-dock-clipboard-title',
+            style_class: 'slateos-clipboard-title',
             text: 'Clipboard History',
             x_align: Clutter.ActorAlign.START,
         }));
 
         this._countLabel = new St.Label({
-            style_class: 'google-dock-clipboard-subtitle',
+            style_class: 'slateos-clipboard-subtitle',
             text: '0 items saved',
             x_align: Clutter.ActorAlign.START,
         });
         titleCol.add_child(this._countLabel);
 
         const clearBtn = new St.Button({
-            style_class: 'google-dock-clipboard-clear-btn',
+            style_class: 'slateos-clipboard-clear-btn',
             label: 'Clear',
             can_focus: true,
             track_hover: true,
@@ -273,13 +273,13 @@ export class ClipboardHistoryPanel {
         });
 
         const shortcutChip = new St.Label({
-            style_class: 'google-dock-clipboard-shortcut',
+            style_class: 'slateos-clipboard-shortcut',
             text: 'Super + Alt + V',
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const closeBtn = new St.Button({
-            style_class: 'google-dock-clipboard-close',
+            style_class: 'slateos-clipboard-close',
             can_focus: true,
             track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -298,19 +298,19 @@ export class ClipboardHistoryPanel {
 
         // Search input
         this._clearIcon = new St.Icon({
-            style_class: 'google-dock-clipboard-search-icon',
+            style_class: 'slateos-clipboard-search-icon',
             icon_name: 'edit-clear-symbolic',
             icon_size: 14,
         });
 
         this._searchEntry = new St.Entry({
-            style_class: 'google-dock-clipboard-search',
+            style_class: 'slateos-clipboard-search',
             hint_text: 'Search copied items...',
             can_focus: true,
             track_hover: true,
             x_expand: true,
             primary_icon: new St.Icon({
-                style_class: 'google-dock-clipboard-search-icon',
+                style_class: 'slateos-clipboard-search-icon',
                 icon_name: 'edit-find-symbolic',
                 icon_size: 15,
             }),
@@ -332,7 +332,7 @@ export class ClipboardHistoryPanel {
 
         // Scrollable list (dedicated scrollbar gutter)
         this._scrollView = new St.ScrollView({
-            style_class: 'google-dock-clipboard-scroll',
+            style_class: 'slateos-clipboard-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: false,
@@ -342,7 +342,7 @@ export class ClipboardHistoryPanel {
         });
 
         this._listBox = new St.BoxLayout({
-            style_class: 'google-dock-clipboard-list',
+            style_class: 'slateos-clipboard-list',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -352,7 +352,7 @@ export class ClipboardHistoryPanel {
 
         // Footer hint
         this._statusLabel = new St.Label({
-            style_class: 'google-dock-clipboard-status',
+            style_class: 'slateos-clipboard-status',
             text: 'Click or press Enter to copy back to clipboard · Pin items to keep them',
             x_align: Clutter.ActorAlign.START,
         });
@@ -380,7 +380,7 @@ export class ClipboardHistoryPanel {
 
         if (this._filteredEntries.length === 0) {
             this._listBox.add_child(new St.Label({
-                style_class: 'google-dock-clipboard-empty',
+                style_class: 'slateos-clipboard-empty',
                 text: query
                     ? 'No matching clipboard items'
                     : (this._enabled ? 'Copy some text to build your clipboard history' : 'Clipboard history tracking is paused in Settings'),
@@ -405,28 +405,28 @@ export class ClipboardHistoryPanel {
         const { preview, meta } = summarizeSnippet(entry.text);
 
         const row = new St.Button({
-            style_class: 'google-dock-clipboard-row',
+            style_class: 'slateos-clipboard-row',
             can_focus: false,
             track_hover: true,
             x_expand: true,
         });
 
         const hbox = new St.BoxLayout({
-            style_class: 'google-dock-clipboard-row-box',
+            style_class: 'slateos-clipboard-row-box',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const textCol = new St.BoxLayout({
-            style_class: 'google-dock-clipboard-row-text',
+            style_class: 'slateos-clipboard-row-text',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const previewLabel = new St.Label({
-            style_class: 'google-dock-clipboard-row-preview',
+            style_class: 'slateos-clipboard-row-preview',
             text: preview,
             x_align: Clutter.ActorAlign.START,
         });
@@ -437,7 +437,7 @@ export class ClipboardHistoryPanel {
         });
 
         const metaLabel = new St.Label({
-            style_class: 'google-dock-clipboard-row-meta',
+            style_class: 'slateos-clipboard-row-meta',
             text: `${meta} · ${formatRelativeTime(entry.timestampUs)}${entry.pinned ? ' · Pinned' : ''}`,
             x_align: Clutter.ActorAlign.START,
         });
@@ -447,8 +447,8 @@ export class ClipboardHistoryPanel {
 
         const pinBtn = new St.Button({
             style_class: entry.pinned
-                ? 'google-dock-clipboard-pin-btn pinned'
-                : 'google-dock-clipboard-pin-btn',
+                ? 'slateos-clipboard-pin-btn pinned'
+                : 'slateos-clipboard-pin-btn',
             can_focus: false,
             track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -468,7 +468,7 @@ export class ClipboardHistoryPanel {
         });
 
         const delBtn = new St.Button({
-            style_class: 'google-dock-clipboard-del-btn',
+            style_class: 'slateos-clipboard-del-btn',
             can_focus: false,
             track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,

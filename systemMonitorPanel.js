@@ -208,8 +208,8 @@ export class SystemMonitorPanel {
 
     _buildUI() {
         this._backdrop = new St.Widget({
-            name: 'googleDockSysMonBackdrop',
-            style_class: 'google-dock-sysmon-backdrop',
+            name: 'slateOSSysMonBackdrop',
+            style_class: 'slateos-sysmon-backdrop',
             reactive: true,
             visible: false,
         });
@@ -252,15 +252,15 @@ export class SystemMonitorPanel {
         });
 
         this._panel = new St.BoxLayout({
-            name: 'googleDockSysMonPanel',
-            style_class: 'google-dock-sysmon-panel',
+            name: 'slateOSSysMonPanel',
+            style_class: 'slateos-sysmon-panel',
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
         });
 
         // Header bar
         const header = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-header',
+            style_class: 'slateos-sysmon-header',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -273,20 +273,20 @@ export class SystemMonitorPanel {
         });
 
         const titleLabel = new St.Label({
-            style_class: 'google-dock-sysmon-title',
+            style_class: 'slateos-sysmon-title',
             text: 'System Capacity',
             x_align: Clutter.ActorAlign.START,
         });
         titleBox.add_child(titleLabel);
 
         const shortcutChip = new St.Label({
-            style_class: 'google-dock-sysmon-shortcut',
+            style_class: 'slateos-sysmon-shortcut',
             text: 'Super + C',
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const closeBtn = new St.Button({
-            style_class: 'google-dock-sysmon-close',
+            style_class: 'slateos-sysmon-close',
             can_focus: true,
             track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,
@@ -304,21 +304,21 @@ export class SystemMonitorPanel {
 
         // 2x2 Grid of containers: CPU, RAM (top) | SSD, GPU (bottom)
         const grid = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-grid',
+            style_class: 'slateos-sysmon-grid',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_expand: true,
         });
 
         const row1 = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-row',
+            style_class: 'slateos-sysmon-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
         row1.layout_manager.homogeneous = true;
 
         const row2 = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-row',
+            style_class: 'slateos-sysmon-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
@@ -370,45 +370,45 @@ export class SystemMonitorPanel {
 
     _createMetricCard({ title, subtitle, iconNames }) {
         const card = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-card',
+            style_class: 'slateos-sysmon-card',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
 
         // Top row: icon badge + title/subtitle + percentage
         const topRow = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-card-top',
+            style_class: 'slateos-sysmon-card-top',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const iconBadge = new St.Bin({
-            style_class: 'google-dock-sysmon-icon-badge',
+            style_class: 'slateos-sysmon-icon-badge',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({
                 gicon: Gio.ThemedIcon.new_from_names(iconNames),
                 icon_size: 18,
-                style_class: 'google-dock-sysmon-card-icon',
+                style_class: 'slateos-sysmon-card-icon',
             }),
         });
 
         const metaBox = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-card-meta',
+            style_class: 'slateos-sysmon-card-meta',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const nameLabel = new St.Label({
-            style_class: 'google-dock-sysmon-card-title',
+            style_class: 'slateos-sysmon-card-title',
             text: title,
             x_align: Clutter.ActorAlign.START,
         });
 
         const subtitleLabel = new St.Label({
-            style_class: 'google-dock-sysmon-card-subtitle',
+            style_class: 'slateos-sysmon-card-subtitle',
             text: subtitle,
             x_align: Clutter.ActorAlign.START,
         });
@@ -422,7 +422,7 @@ export class SystemMonitorPanel {
         metaBox.add_child(subtitleLabel);
 
         const pctLabel = new St.Label({
-            style_class: 'google-dock-sysmon-card-pct',
+            style_class: 'slateos-sysmon-card-pct',
             text: '—%',
             x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.CENTER,
@@ -435,14 +435,14 @@ export class SystemMonitorPanel {
 
         // Progress track & fill bar
         const track = new St.Bin({
-            style_class: 'google-dock-sysmon-bar-track',
+            style_class: 'slateos-sysmon-bar-track',
             x_expand: true,
             x_align: Clutter.ActorAlign.START,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const fill = new St.Widget({
-            style_class: 'google-dock-sysmon-bar-fill',
+            style_class: 'slateos-sysmon-bar-fill',
             x_align: Clutter.ActorAlign.START,
             y_align: Clutter.ActorAlign.FILL,
             y_expand: true,
@@ -452,42 +452,42 @@ export class SystemMonitorPanel {
 
         // Bottom stats: Used (left) & Maximum (right)
         const statsRow = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-stats-row',
+            style_class: 'slateos-sysmon-stats-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
 
         const usedCol = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-stat-col',
+            style_class: 'slateos-sysmon-stat-col',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             x_align: Clutter.ActorAlign.START,
         });
         usedCol.add_child(new St.Label({
-            style_class: 'google-dock-sysmon-stat-label',
+            style_class: 'slateos-sysmon-stat-label',
             text: 'USED',
             x_align: Clutter.ActorAlign.START,
         }));
         const usedValue = new St.Label({
-            style_class: 'google-dock-sysmon-stat-value',
+            style_class: 'slateos-sysmon-stat-value',
             text: '—',
             x_align: Clutter.ActorAlign.START,
         });
         usedCol.add_child(usedValue);
 
         const maxCol = new St.BoxLayout({
-            style_class: 'google-dock-sysmon-stat-col',
+            style_class: 'slateos-sysmon-stat-col',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             x_align: Clutter.ActorAlign.END,
         });
         maxCol.add_child(new St.Label({
-            style_class: 'google-dock-sysmon-stat-label',
+            style_class: 'slateos-sysmon-stat-label',
             text: 'MAXIMUM',
             x_align: Clutter.ActorAlign.END,
         }));
         const maxValue = new St.Label({
-            style_class: 'google-dock-sysmon-stat-value google-dock-sysmon-stat-max',
+            style_class: 'slateos-sysmon-stat-value slateos-sysmon-stat-max',
             text: '—',
             x_align: Clutter.ActorAlign.END,
         });

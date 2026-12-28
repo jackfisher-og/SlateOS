@@ -15,7 +15,7 @@ const MODIFIER_KEYS = new Set([
     Gdk.KEY_Caps_Lock,
 ]);
 
-export default class GoogleDockThemePreferences extends ExtensionPreferences {
+export default class SlateOSPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const signalIds = [];
@@ -257,7 +257,7 @@ export default class GoogleDockThemePreferences extends ExtensionPreferences {
             settings,
             signalIds,
             key: 'enable-touch-keyboard',
-            title: 'GoogleOS Touch Keyboard',
+            title: 'SlateOS Touch Keyboard',
             subtitle: 'Show a Pixel-styled QWERTY keyboard when tapping an input field on a touchscreen',
         });
 

@@ -237,7 +237,7 @@ export class PhoneMirrorManager {
                     source.wait_check_finish(res);
                 } catch (e) {
                     if (!this._destroyed)
-                        console.warn(`[GoogleDockTheme] scrcpy exited with error: ${e.message}`);
+                        console.warn(`[SlateOS] scrcpy exited with error: ${e.message}`);
                 }
             });
         } catch (e) {

@@ -22,7 +22,7 @@ try {
     if (typeof Clutter.Gesture === 'function') {
         StageTouchObserverGesture = GObject.registerClass(
             {
-                GTypeName: 'GoogleDockStageTouchObserverGesture',
+                GTypeName: 'SlateOSStageTouchObserverGesture',
             },
             class StageTouchObserverGesture extends Clutter.Gesture {
                 setCallback(callback) {
@@ -33,7 +33,7 @@ try {
                     try {
                         this._callback?.(sequenceEvent);
                     } catch (e) {
-                        console.error(`[GoogleDockTheme] Touch observer error: ${e.message}`);
+                        console.error(`[SlateOS] Touch observer error: ${e.message}`);
                     }
                     return false;
                 }
@@ -41,7 +41,7 @@ try {
         );
     }
 } catch (e) {
-    console.error(`[GoogleDockTheme] StageTouchObserverGesture unavailable: ${e.message}`);
+    console.error(`[SlateOS] StageTouchObserverGesture unavailable: ${e.message}`);
     StageTouchObserverGesture = null;
 }
 
@@ -104,7 +104,7 @@ function getDefaultSeat() {
     return null;
 }
 
-export class GoogleTouchKeyboard {
+export class SlateOSTouchKeyboard {
     constructor({ settings, onVisibilityChanged }) {
         this._settings = settings;
         this._onVisibilityChanged = onVisibilityChanged;
@@ -251,7 +251,7 @@ export class GoogleTouchKeyboard {
                 );
             }
         } catch (e) {
-            console.error(`[GoogleDockTheme] Could not create virtual keyboard device: ${e.message}`);
+            console.error(`[SlateOS] Could not create virtual keyboard device: ${e.message}`);
             this._virtualKeyboard = null;
         }
 
@@ -266,12 +266,12 @@ export class GoogleTouchKeyboard {
                 this._stageGesture = new StageTouchObserverGesture();
                 this._stageGesture.setCallback(ev => this._handleGlobalPointerOrTouchPress(ev));
                 global.stage.add_action_full(
-                    'google-dock-osk-touch-observer',
+                    'slateos-osk-touch-observer',
                     Clutter.EventPhase.CAPTURE,
                     this._stageGesture
                 );
             } catch (e) {
-                console.error(`[GoogleDockTheme] Could not attach stage touch observer: ${e.message}`);
+                console.error(`[SlateOS] Could not attach stage touch observer: ${e.message}`);
                 this._stageGesture = null;
             }
         }
@@ -547,8 +547,8 @@ export class GoogleTouchKeyboard {
 
     _buildUI() {
         this._container = new St.BoxLayout({
-            name: 'googleDockTouchKeyboard',
-            style_class: 'google-dock-osk-container',
+            name: 'slateOSTouchKeyboard',
+            style_class: 'slateos-osk-container',
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
             can_focus: false,
@@ -559,16 +559,16 @@ export class GoogleTouchKeyboard {
         this._container.connect('button-press-event', () => Clutter.EVENT_STOP);
         this._container.connect('touch-event', () => Clutter.EVENT_STOP);
 
-        // Number strip row (Pixel / GoogleOS style)
+        // Number strip row (Pixel / SlateOS style)
         const numRow = new St.BoxLayout({
-            style_class: 'google-dock-osk-row number-row',
+            style_class: 'slateos-osk-row number-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
         numRow.layout_manager.homogeneous = true;
         for (const digit of NUMBER_ROW) {
             numRow.add_child(this._createTouchButton({
-                styleClass: 'google-dock-osk-key num-key',
+                styleClass: 'slateos-osk-key num-key',
                 label: digit,
                 xExpand: true,
                 onPress: () => this._typeCharacter(digit),
@@ -578,7 +578,7 @@ export class GoogleTouchKeyboard {
 
         // Dynamic QWERTY / symbols rows container
         this._rowsBox = new St.BoxLayout({
-            style_class: 'google-dock-osk-rows',
+            style_class: 'slateos-osk-rows',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -755,14 +755,14 @@ export class GoogleTouchKeyboard {
 
         // Row 1
         const r1 = new St.BoxLayout({
-            style_class: 'google-dock-osk-row',
+            style_class: 'slateos-osk-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
         r1.layout_manager.homogeneous = true;
         for (const ch of def.row1) {
             const btn = this._createTouchButton({
-                styleClass: 'google-dock-osk-key',
+                styleClass: 'slateos-osk-key',
                 label: ch,
                 xExpand: true,
                 onPress: () => this._typeCharacter(ch),
@@ -775,14 +775,14 @@ export class GoogleTouchKeyboard {
 
         // Row 2 (inset horizontally like Pixel Gboard)
         const r2 = new St.BoxLayout({
-            style_class: 'google-dock-osk-row row-inset',
+            style_class: 'slateos-osk-row row-inset',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
         r2.layout_manager.homogeneous = true;
         for (const ch of def.row2) {
             const btn = this._createTouchButton({
-                styleClass: 'google-dock-osk-key',
+                styleClass: 'slateos-osk-key',
                 label: ch,
                 xExpand: true,
                 onPress: () => this._typeCharacter(ch),
@@ -795,13 +795,13 @@ export class GoogleTouchKeyboard {
 
         // Row 3: Shift/Layer + middle keys + Backspace
         const r3 = new St.BoxLayout({
-            style_class: 'google-dock-osk-row',
+            style_class: 'slateos-osk-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
 
         const leftBtn = this._createTouchButton({
-            styleClass: 'google-dock-osk-key action-key wide-key',
+            styleClass: 'slateos-osk-key action-key wide-key',
             label: def.leftKey.label,
             onPress: () => {
                 if (def.leftKey.type === 'shift')
@@ -815,14 +815,14 @@ export class GoogleTouchKeyboard {
         r3.add_child(leftBtn);
 
         const midGroup = new St.BoxLayout({
-            style_class: 'google-dock-osk-mid-group',
+            style_class: 'slateos-osk-mid-group',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
         midGroup.layout_manager.homogeneous = true;
         for (const ch of def.row3) {
             const btn = this._createTouchButton({
-                styleClass: 'google-dock-osk-key',
+                styleClass: 'slateos-osk-key',
                 label: ch,
                 xExpand: true,
                 onPress: () => this._typeCharacter(ch),
@@ -834,7 +834,7 @@ export class GoogleTouchKeyboard {
         r3.add_child(midGroup);
 
         const backspaceBtn = this._createTouchButton({
-            styleClass: 'google-dock-osk-key action-key wide-key',
+            styleClass: 'slateos-osk-key action-key wide-key',
             iconName: 'edit-clear-symbolic',
             iconSize: 18,
             repeatable: true,
@@ -845,38 +845,38 @@ export class GoogleTouchKeyboard {
 
         // Row 4: Pixel Gboard bottom action row (?123, comma, spacebar, period, accent Enter)
         const r4 = new St.BoxLayout({
-            style_class: 'google-dock-osk-row bottom-row',
+            style_class: 'slateos-osk-row bottom-row',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
         });
 
         r4.add_child(this._createTouchButton({
-            styleClass: 'google-dock-osk-key action-key mode-key',
+            styleClass: 'slateos-osk-key action-key mode-key',
             label: def.modeKey.label,
             onPress: () => this._setLayer(def.modeKey.target),
         }));
 
         r4.add_child(this._createTouchButton({
-            styleClass: 'google-dock-osk-key punct-key',
+            styleClass: 'slateos-osk-key punct-key',
             label: ',',
             onPress: () => this._typeCharacter(','),
         }));
 
         r4.add_child(this._createTouchButton({
-            styleClass: 'google-dock-osk-key space-key',
+            styleClass: 'slateos-osk-key space-key',
             label: 'space',
             xExpand: true,
             onPress: () => this._typeCharacter(' '),
         }));
 
         r4.add_child(this._createTouchButton({
-            styleClass: 'google-dock-osk-key punct-key',
+            styleClass: 'slateos-osk-key punct-key',
             label: '.',
             onPress: () => this._typeCharacter('.'),
         }));
 
         r4.add_child(this._createTouchButton({
-            styleClass: 'google-dock-osk-key enter-key',
+            styleClass: 'slateos-osk-key enter-key',
             label: '↵',
             onPress: () => this._emitKeysym(Clutter.KEY_Return),
         }));
@@ -946,7 +946,7 @@ export class GoogleTouchKeyboard {
             this._virtualKeyboard.notify_keyval(nowUs, keysym, Clutter.KeyState.PRESSED);
             this._virtualKeyboard.notify_keyval(nowUs + 1000, keysym, Clutter.KeyState.RELEASED);
         } catch (e) {
-            console.error(`[GoogleDockTheme] Virtual key injection failed: ${e.message}`);
+            console.error(`[SlateOS] Virtual key injection failed: ${e.message}`);
         }
     }
 

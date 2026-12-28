@@ -31,7 +31,7 @@ function extractHttpsUrl(rawText) {
     return `https://${trimmed.slice(8)}`;
 }
 
-export class GoogleAppsPanel {
+export class SlateOSAppsPanel {
     constructor({ settings, isCircularApp, getDockHeight, onOpenChanged, onSuperTap }) {
         this._settings = settings;
         this._isCircularApp = isCircularApp;
@@ -69,8 +69,8 @@ export class GoogleAppsPanel {
 
     _buildUI() {
         this._backdrop = new St.Widget({
-            name: 'googleDockAppsBackdrop',
-            style_class: 'google-dock-apps-backdrop',
+            name: 'slateOSAppsBackdrop',
+            style_class: 'slateos-apps-backdrop',
             reactive: true,
             visible: false,
         });
@@ -141,8 +141,8 @@ export class GoogleAppsPanel {
         });
 
         this._panel = new St.BoxLayout({
-            name: 'googleDockAppsPanel',
-            style_class: 'google-dock-apps-panel',
+            name: 'slateOSAppsPanel',
+            style_class: 'slateos-apps-panel',
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
         });
@@ -151,19 +151,19 @@ export class GoogleAppsPanel {
 
         // Search bar at top
         const searchIcon = new St.Icon({
-            style_class: 'google-dock-search-icon',
+            style_class: 'slateos-search-icon',
             icon_name: 'edit-find-symbolic',
             icon_size: 16,
         });
 
         this._clearIcon = new St.Icon({
-            style_class: 'google-dock-search-clear-icon',
+            style_class: 'slateos-search-clear-icon',
             icon_name: 'edit-clear-symbolic',
             icon_size: 16,
         });
 
         this._searchEntry = new St.Entry({
-            style_class: 'google-dock-search-entry',
+            style_class: 'slateos-search-entry',
             hint_text: 'Search apps or enter https:// URL...',
             can_focus: true,
             track_hover: true,
@@ -201,7 +201,7 @@ export class GoogleAppsPanel {
 
         // Scrollable 6-column app grid
         this._scrollView = new St.ScrollView({
-            style_class: 'google-dock-apps-scroll',
+            style_class: 'slateos-apps-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: true,
@@ -211,7 +211,7 @@ export class GoogleAppsPanel {
         });
 
         this._gridContainer = new St.BoxLayout({
-            style_class: 'google-dock-apps-rows',
+            style_class: 'slateos-apps-rows',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -335,27 +335,27 @@ export class GoogleAppsPanel {
         try {
             Gio.AppInfo.launch_default_for_uri(url, null);
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to open URL ${url}: ${e.message}`);
+            console.error(`[SlateOS] Failed to open URL ${url}: ${e.message}`);
         }
     }
 
     _createUrlActionCard(url) {
         const btn = new St.Button({
-            style_class: 'google-dock-apps-url-card',
+            style_class: 'slateos-apps-url-card',
             can_focus: true,
             track_hover: true,
             x_expand: true,
         });
 
         const hbox = new St.BoxLayout({
-            style_class: 'google-dock-apps-url-box',
+            style_class: 'slateos-apps-url-box',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         const iconBadge = new St.Bin({
-            style_class: 'google-dock-apps-url-icon-badge',
+            style_class: 'slateos-apps-url-icon-badge',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({
@@ -365,25 +365,25 @@ export class GoogleAppsPanel {
                     'network-workgroup-symbolic',
                 ]),
                 icon_size: 20,
-                style_class: 'google-dock-apps-url-icon',
+                style_class: 'slateos-apps-url-icon',
             }),
         });
 
         const textCol = new St.BoxLayout({
-            style_class: 'google-dock-apps-url-text',
+            style_class: 'slateos-apps-url-text',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
 
         textCol.add_child(new St.Label({
-            style_class: 'google-dock-apps-url-title',
+            style_class: 'slateos-apps-url-title',
             text: 'Open URL in Default Browser',
             x_align: Clutter.ActorAlign.START,
         }));
 
         const urlLabel = new St.Label({
-            style_class: 'google-dock-apps-url-subtitle',
+            style_class: 'slateos-apps-url-subtitle',
             text: url,
             x_align: Clutter.ActorAlign.START,
         });
@@ -395,7 +395,7 @@ export class GoogleAppsPanel {
         textCol.add_child(urlLabel);
 
         const enterHint = new St.Label({
-            style_class: 'google-dock-apps-url-hint',
+            style_class: 'slateos-apps-url-hint',
             text: 'Enter ↵',
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -424,7 +424,7 @@ export class GoogleAppsPanel {
                 return;
 
             const emptyLabel = new St.Label({
-                style_class: 'google-dock-apps-empty',
+                style_class: 'slateos-apps-empty',
                 text: 'No matching apps found',
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.CENTER,
@@ -437,7 +437,7 @@ export class GoogleAppsPanel {
 
         for (let i = 0; i < this._filteredApps.length; i += GRID_COLUMNS) {
             const row = new St.BoxLayout({
-                style_class: 'google-dock-apps-row',
+                style_class: 'slateos-apps-row',
                 orientation: Clutter.Orientation.HORIZONTAL,
                 x_expand: true,
             });
@@ -450,7 +450,7 @@ export class GoogleAppsPanel {
             // Pad partial last row so tiles stay aligned in 6 equal columns
             for (let pad = slice.length; pad < GRID_COLUMNS; pad++) {
                 row.add_child(new St.Widget({
-                    style_class: 'google-dock-app-tile-spacer',
+                    style_class: 'slateos-app-tile-spacer',
                     x_expand: true,
                 }));
             }
@@ -464,7 +464,7 @@ export class GoogleAppsPanel {
         const iconSize = isCircular ? LAUNCHER_CIRCULAR_SIZE : LAUNCHER_ICON_SIZE;
 
         const tile = new St.Button({
-            style_class: 'google-dock-app-tile',
+            style_class: 'slateos-app-tile',
             can_focus: true,
             track_hover: true,
             x_expand: true,
@@ -472,7 +472,7 @@ export class GoogleAppsPanel {
         });
 
         const content = new St.BoxLayout({
-            style_class: 'google-dock-app-tile-box',
+            style_class: 'slateos-app-tile-box',
             orientation: Clutter.Orientation.VERTICAL,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.START,
@@ -489,8 +489,8 @@ export class GoogleAppsPanel {
 
         const iconBadge = new St.Bin({
             style_class: isCircular
-                ? 'google-dock-launcher-circular-icon'
-                : 'google-dock-launcher-icon-circle',
+                ? 'slateos-launcher-circular-icon'
+                : 'slateos-launcher-icon-circle',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: iconActor,
@@ -498,7 +498,7 @@ export class GoogleAppsPanel {
         iconBadge.set_pivot_point(0.5, 0.5);
 
         const label = new St.Label({
-            style_class: 'google-dock-app-tile-label',
+            style_class: 'slateos-app-tile-label',
             text: app.get_name(),
             x_align: Clutter.ActorAlign.CENTER,
         });

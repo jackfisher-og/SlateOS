@@ -198,247 +198,247 @@ function buildDynamicAccentCss(palette) {
     const soft55 = `rgba(${r}, ${g}, ${b}, 0.55)`;
     const soft65 = `rgba(${r}, ${g}, ${b}, 0.65)`;
 
-    return `/* Managed dynamically by Google Dock Theme Material You Accent Engine */
+    return `/* Managed dynamically by SlateOS Material You Accent Engine */
 
 /* Quick Settings sliders, active toggles & submenus */
-.google-dock-quick-settings .quick-slider .slider {
+.slateos-quick-settings .quick-slider .slider {
     color: ${hoverHex};
     -barlevel-active-background-color: ${hex};
 }
 
-.google-dock-quick-settings .quick-toggle:checked,
-.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked,
-.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked,
-.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked,
-.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked,
-.google-dock-quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button,
-.google-dock-quick-settings .quick-menu-toggle:checked .quick-toggle-arrow {
+.slateos-quick-settings .quick-toggle:checked,
+.slateos-quick-settings .quick-toggle-has-menu .quick-toggle:checked,
+.slateos-quick-settings .quick-menu-toggle .quick-toggle:checked,
+.slateos-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked,
+.slateos-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked,
+.slateos-quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button,
+.slateos-quick-settings .quick-menu-toggle:checked .quick-toggle-arrow {
     background-color: ${hex};
     color: ${inkHex};
 }
 
-.google-dock-quick-settings .quick-toggle:checked:hover,
-.google-dock-quick-settings .quick-toggle:checked:focus,
-.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked:hover,
-.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked:focus,
-.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked:hover,
-.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked:focus,
-.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
-.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:focus,
-.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
-.google-dock-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:focus {
+.slateos-quick-settings .quick-toggle:checked:hover,
+.slateos-quick-settings .quick-toggle:checked:focus,
+.slateos-quick-settings .quick-toggle-has-menu .quick-toggle:checked:hover,
+.slateos-quick-settings .quick-toggle-has-menu .quick-toggle:checked:focus,
+.slateos-quick-settings .quick-menu-toggle .quick-toggle:checked:hover,
+.slateos-quick-settings .quick-menu-toggle .quick-toggle:checked:focus,
+.slateos-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
+.slateos-quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:focus,
+.slateos-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
+.slateos-quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:focus {
     background-color: ${hoverHex};
     color: ${inkHex};
 }
 
-.google-dock-quick-settings .quick-toggle:checked:active,
-.google-dock-quick-settings .quick-toggle-has-menu .quick-toggle:checked:active,
-.google-dock-quick-settings .quick-menu-toggle .quick-toggle:checked:active {
+.slateos-quick-settings .quick-toggle:checked:active,
+.slateos-quick-settings .quick-toggle-has-menu .quick-toggle:checked:active,
+.slateos-quick-settings .quick-menu-toggle .quick-toggle:checked:active {
     background-color: ${activeHex};
     color: ${inkHex};
 }
 
-.google-dock-quick-settings .quick-toggle-menu .quick-toggle-menu-header .icon,
-.google-dock-qs-root .quick-toggle-menu .quick-toggle-menu-header .icon,
-.google-dock-enabled .quick-toggle-menu .quick-toggle-menu-header .icon,
-.google-dock-enabled .quick-toggle-menu .header .icon,
-.google-dock-enabled .quick-toggle-menu .header .icon.active,
-.google-dock-quick-settings .quick-toggle-menu .popup-menu-item:checked,
-.google-dock-quick-settings .quick-toggle-menu .popup-menu-item:checked .popup-menu-icon,
-.google-dock-qs-root .quick-toggle-menu .popup-menu-item:checked,
-.google-dock-qs-root .quick-toggle-menu .popup-menu-item:checked .popup-menu-icon,
-.google-dock-enabled .quick-toggle-menu .popup-menu-item:checked,
-.google-dock-enabled .quick-toggle-menu .popup-menu-item:checked .popup-menu-icon,
-.google-dock-enabled .quick-toggle-menu .popup-menu-item:checked StIcon,
-.google-dock-enabled .quick-toggle-menu .popup-menu-item:checked StLabel {
+.slateos-quick-settings .quick-toggle-menu .quick-toggle-menu-header .icon,
+.slateos-qs-root .quick-toggle-menu .quick-toggle-menu-header .icon,
+.slateos-enabled .quick-toggle-menu .quick-toggle-menu-header .icon,
+.slateos-enabled .quick-toggle-menu .header .icon,
+.slateos-enabled .quick-toggle-menu .header .icon.active,
+.slateos-quick-settings .quick-toggle-menu .popup-menu-item:checked,
+.slateos-quick-settings .quick-toggle-menu .popup-menu-item:checked .popup-menu-icon,
+.slateos-qs-root .quick-toggle-menu .popup-menu-item:checked,
+.slateos-qs-root .quick-toggle-menu .popup-menu-item:checked .popup-menu-icon,
+.slateos-enabled .quick-toggle-menu .popup-menu-item:checked,
+.slateos-enabled .quick-toggle-menu .popup-menu-item:checked .popup-menu-icon,
+.slateos-enabled .quick-toggle-menu .popup-menu-item:checked StIcon,
+.slateos-enabled .quick-toggle-menu .popup-menu-item:checked StLabel {
     color: ${hex};
 }
 
 /* Date/Time calendar today highlight, event dots & toggles */
-.google-dock-date-menu .calendar-today,
-.google-dock-date-menu .calendar-today:hover,
-.google-dock-date-menu .calendar-today:focus,
-.google-dock-date-menu .calendar-today:selected,
-.google-dock-date-menu .calendar-day-base:selected,
-.google-dock-date-menu .toggle-switch:checked,
-.google-dock-date-menu .datemenu-today-button:active {
+.slateos-date-menu .calendar-today,
+.slateos-date-menu .calendar-today:hover,
+.slateos-date-menu .calendar-today:focus,
+.slateos-date-menu .calendar-today:selected,
+.slateos-date-menu .calendar-day-base:selected,
+.slateos-date-menu .toggle-switch:checked,
+.slateos-date-menu .datemenu-today-button:active {
     background-color: ${hex};
     color: ${inkHex};
 }
 
-.google-dock-date-menu .calendar-day-with-events {
+.slateos-date-menu .calendar-day-with-events {
     color: ${hex};
 }
 
-.google-dock-date-menu .calendar-today.calendar-day-with-events {
+.slateos-date-menu .calendar-today.calendar-day-with-events {
     color: ${inkHex};
 }
 
 /* Notifications & OSD */
-.google-dock-enabled .notification-banner .notification-button:hover,
-.google-dock-enabled .notification-banner .notification-button:focus,
-.google-dock-enabled .message .message-close-button:hover,
-.google-dock-enabled .osd-window .level {
+.slateos-enabled .notification-banner .notification-button:hover,
+.slateos-enabled .notification-banner .notification-button:focus,
+.slateos-enabled .message .message-close-button:hover,
+.slateos-enabled .osd-window .level {
     -barlevel-active-background-color: ${hex};
 }
 
-.google-dock-enabled .notification-banner .notification-button:hover,
-.google-dock-enabled .notification-banner .notification-button:focus,
-.google-dock-enabled .message .message-close-button:hover {
+.slateos-enabled .notification-banner .notification-button:hover,
+.slateos-enabled .notification-banner .notification-button:focus,
+.slateos-enabled .message .message-close-button:hover {
     background-color: ${hex};
     color: ${inkHex};
 }
 
-.google-dock-enabled .osd-window StIcon {
+.slateos-enabled .osd-window StIcon {
     color: ${hex};
 }
 
 /* Switchers, Modal Dialogs & Workspace Indicators */
-.google-dock-enabled .switcher-list .item-box:selected,
-.google-dock-enabled .switcher-list .item-box:focus,
-.google-dock-enabled .ws-switcher-active-up,
-.google-dock-enabled .ws-switcher-active-down,
-.google-dock-enabled .ws-switcher-active-left,
-.google-dock-enabled .ws-switcher-active-right {
+.slateos-enabled .switcher-list .item-box:selected,
+.slateos-enabled .switcher-list .item-box:focus,
+.slateos-enabled .ws-switcher-active-up,
+.slateos-enabled .ws-switcher-active-down,
+.slateos-enabled .ws-switcher-active-left,
+.slateos-enabled .ws-switcher-active-right {
     border-color: ${hex};
     background-color: ${soft24};
 }
 
-.google-dock-enabled .modal-dialog .modal-dialog-linked-button:default,
-.google-dock-enabled .modal-dialog .button:default,
-.google-dock-enabled .modal-dialog .modal-dialog-linked-button:focus,
-.google-dock-enabled .end-session-dialog .modal-dialog-linked-button:last-child:hover {
+.slateos-enabled .modal-dialog .modal-dialog-linked-button:default,
+.slateos-enabled .modal-dialog .button:default,
+.slateos-enabled .modal-dialog .modal-dialog-linked-button:focus,
+.slateos-enabled .end-session-dialog .modal-dialog-linked-button:last-child:hover {
     background-color: ${hex};
     color: ${inkHex};
 }
 
-.google-dock-enabled .modal-dialog StEntry:focus,
-.google-dock-enabled .prompt-dialog-password-entry:focus {
+.slateos-enabled .modal-dialog StEntry:focus,
+.slateos-enabled .prompt-dialog-password-entry:focus {
     border-color: ${hex};
     caret-color: ${hex};
     selection-background-color: ${hex};
     selected-color: ${inkHex};
 }
 
-#panel.google-dock-transparent-panel .workspace-dot.active,
-#panel.google-dock-transparent-panel .workspace-dot:checked {
+#panel.slateos-transparent-panel .workspace-dot.active,
+#panel.slateos-transparent-panel .workspace-dot:checked {
     background-color: ${hex};
 }
 
 /* Lock Screen accents */
-.google-dock-enabled .unlock-dialog-clock-date,
-.google-dock-lock-dialog .unlock-dialog-clock-date,
-.google-dock-enabled .unlock-dialog .login-dialog-message-warning,
-.google-dock-enabled .unlock-dialog .login-dialog-message-hint,
-.google-dock-lock-dialog .login-dialog-message-warning,
-.google-dock-lock-dialog .login-dialog-message-hint {
+.slateos-enabled .unlock-dialog-clock-date,
+.slateos-lock-dialog .unlock-dialog-clock-date,
+.slateos-enabled .unlock-dialog .login-dialog-message-warning,
+.slateos-enabled .unlock-dialog .login-dialog-message-hint,
+.slateos-lock-dialog .login-dialog-message-warning,
+.slateos-lock-dialog .login-dialog-message-hint {
     color: ${hex};
 }
 
-.google-dock-enabled .unlock-dialog .user-icon,
-.google-dock-lock-dialog .user-icon {
+.slateos-enabled .unlock-dialog .user-icon,
+.slateos-lock-dialog .user-icon {
     border-color: ${soft55};
 }
 
-.google-dock-enabled .unlock-dialog .login-dialog-prompt-entry,
-.google-dock-lock-dialog .login-dialog-prompt-entry {
+.slateos-enabled .unlock-dialog .login-dialog-prompt-entry,
+.slateos-lock-dialog .login-dialog-prompt-entry {
     caret-color: ${hex};
     selected-color: ${inkHex};
     selection-background-color: ${hex};
 }
 
-.google-dock-enabled .unlock-dialog .login-dialog-prompt-entry:focus,
-.google-dock-lock-dialog .login-dialog-prompt-entry:focus {
+.slateos-enabled .unlock-dialog .login-dialog-prompt-entry:focus,
+.slateos-lock-dialog .login-dialog-prompt-entry:focus {
     border-color: ${hex};
 }
 
-.google-dock-enabled .unlock-dialog .login-dialog-button:hover,
-.google-dock-enabled .unlock-dialog .login-dialog-button:focus,
-.google-dock-enabled .unlock-dialog .switch-user-button:hover,
-.google-dock-enabled .unlock-dialog .switch-user-button:focus,
-.google-dock-lock-dialog .login-dialog-button:hover,
-.google-dock-lock-dialog .login-dialog-button:focus,
-.google-dock-lock-dialog .switch-user-button:hover,
-.google-dock-lock-dialog .switch-user-button:focus {
+.slateos-enabled .unlock-dialog .login-dialog-button:hover,
+.slateos-enabled .unlock-dialog .login-dialog-button:focus,
+.slateos-enabled .unlock-dialog .switch-user-button:hover,
+.slateos-enabled .unlock-dialog .switch-user-button:focus,
+.slateos-lock-dialog .login-dialog-button:hover,
+.slateos-lock-dialog .login-dialog-button:focus,
+.slateos-lock-dialog .switch-user-button:hover,
+.slateos-lock-dialog .switch-user-button:focus {
     background-color: ${hex};
     color: ${inkHex};
 }
 
 /* Apps Panel, System Monitor, File Search, Task Manager, Clipboard, Window Previews */
-.google-dock-search-entry:focus,
-.google-dock-filesearch-entry:focus,
-.google-dock-taskmgr-search:focus,
-.google-dock-clipboard-search:focus {
+.slateos-search-entry:focus,
+.slateos-filesearch-entry:focus,
+.slateos-taskmgr-search:focus,
+.slateos-clipboard-search:focus {
     border-color: ${hex};
     caret-color: ${hex};
     selection-background-color: ${hex};
     selected-color: ${inkHex};
 }
 
-.google-dock-sysmon-card-icon,
-.google-dock-filesearch-row-icon,
-.google-dock-filesearch-calc-value,
-.google-dock-taskmgr-section,
-.google-dock-taskmgr-row-icon,
-.google-dock-clipboard-pin-btn.pinned,
-.google-dock-apps-url-icon,
-.google-dock-apps-url-subtitle,
-.google-dock-osk-key.latched {
+.slateos-sysmon-card-icon,
+.slateos-filesearch-row-icon,
+.slateos-filesearch-calc-value,
+.slateos-taskmgr-section,
+.slateos-taskmgr-row-icon,
+.slateos-clipboard-pin-btn.pinned,
+.slateos-apps-url-icon,
+.slateos-apps-url-subtitle,
+.slateos-osk-key.latched {
     color: ${hex};
 }
 
-.google-dock-filesearch-row.selected,
-.google-dock-clipboard-row.selected,
-.google-dock-winpreview-card.focused {
+.slateos-filesearch-row.selected,
+.slateos-clipboard-row.selected,
+.slateos-winpreview-card.focused {
     border-color: ${soft28};
 }
 
-.google-dock-filesearch-calc-card,
-.google-dock-apps-url-card {
+.slateos-filesearch-calc-card,
+.slateos-apps-url-card {
     background-color: ${soft14};
     border-color: ${soft28};
 }
 
-.google-dock-apps-url-card:hover,
-.google-dock-apps-url-card:focus {
+.slateos-apps-url-card:hover,
+.slateos-apps-url-card:focus {
     background-color: ${soft24};
     border-color: ${soft55};
 }
 
-.google-dock-filesearch-calc-copy:hover,
-.google-dock-filesearch-reveal-btn:hover,
-.google-dock-taskmgr-tab.active,
-.google-dock-clipboard-copy-badge,
-.google-dock-apps-url-hint,
-.google-dock-osk-key.enter-key,
-.google-dock-osk-key.locked {
+.slateos-filesearch-calc-copy:hover,
+.slateos-filesearch-reveal-btn:hover,
+.slateos-taskmgr-tab.active,
+.slateos-clipboard-copy-badge,
+.slateos-apps-url-hint,
+.slateos-osk-key.enter-key,
+.slateos-osk-key.locked {
     background-color: ${hex};
     color: ${inkHex};
 }
 
-.google-dock-osk-key.enter-key:hover,
-.google-dock-osk-key.enter-key.pressed {
+.slateos-osk-key.enter-key:hover,
+.slateos-osk-key.enter-key.pressed {
     background-color: ${hoverHex};
     color: ${inkHex};
 }
 
-.google-dock-osk-key.latched {
+.slateos-osk-key.latched {
     background-color: ${soft24};
     border-color: ${soft55};
 }
 
-.google-dock-filesearch-scroll StScrollBar StButton#vhandle,
-.google-dock-taskmgr-scroll StScrollBar StButton#vhandle,
-.google-dock-clipboard-scroll StScrollBar StButton#vhandle {
+.slateos-filesearch-scroll StScrollBar StButton#vhandle,
+.slateos-taskmgr-scroll StScrollBar StButton#vhandle,
+.slateos-clipboard-scroll StScrollBar StButton#vhandle {
     background-color: ${soft30};
 }
 
-.google-dock-filesearch-scroll StScrollBar StButton#vhandle:hover,
-.google-dock-filesearch-scroll StScrollBar StButton#vhandle:active,
-.google-dock-taskmgr-scroll StScrollBar StButton#vhandle:hover,
-.google-dock-taskmgr-scroll StScrollBar StButton#vhandle:active,
-.google-dock-clipboard-scroll StScrollBar StButton#vhandle:hover,
-.google-dock-clipboard-scroll StScrollBar StButton#vhandle:active {
+.slateos-filesearch-scroll StScrollBar StButton#vhandle:hover,
+.slateos-filesearch-scroll StScrollBar StButton#vhandle:active,
+.slateos-taskmgr-scroll StScrollBar StButton#vhandle:hover,
+.slateos-taskmgr-scroll StScrollBar StButton#vhandle:active,
+.slateos-clipboard-scroll StScrollBar StButton#vhandle:hover,
+.slateos-clipboard-scroll StScrollBar StButton#vhandle:active {
     background-color: ${soft65};
 }
 `;
@@ -463,7 +463,7 @@ export class AccentThemeManager {
     _getCssCachePath() {
         return GLib.build_filenamev([
             GLib.get_user_cache_dir(),
-            'google-dock-theme',
+            'slateos',
             'dynamic-accent.css',
         ]);
     }
@@ -551,7 +551,7 @@ export class AccentThemeManager {
             theme.load_stylesheet(file);
             this._loadedCssFile = file;
         } catch (e) {
-            console.error(`[GoogleDockTheme] Failed to load dynamic accent stylesheet: ${e.message}`);
+            console.error(`[SlateOS] Failed to load dynamic accent stylesheet: ${e.message}`);
         }
     }
 

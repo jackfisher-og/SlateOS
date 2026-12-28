@@ -1,8 +1,8 @@
 {
-  "uuid": "google-dock-theme@local",
-  "name": "Google Dock Theme",
+  "uuid": "slateos@local",
+  "name": "SlateOS",
   "description": "Always-visible full-width bottom #1a1a1a dock with solid white circular icon badges, configurable transparency, and adjustable icon gap.",
-  "settings-schema": "org.gnome.shell.extensions.google-dock-theme",
+  "settings-schema": "org.gnome.shell.extensions.slateos",
   "shell-version": [
     "45",
     "46",

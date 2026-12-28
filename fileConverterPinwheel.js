@@ -536,7 +536,7 @@ with open(dst, 'w', encoding='utf-8') as f:
 
     // 6. ARCHIVES
     if (group === 'Archive') {
-        const tmpDir = GLib.dir_make_tmp('gdt-conv-XXXXXX');
+        const tmpDir = GLib.dir_make_tmp('slateos-conv-XXXXXX');
         try {
             if (srcExt === 'zip' && unzip) {
                 await runSubprocessAsync([unzip, '-q', srcPath, '-d', tmpDir]);
@@ -579,8 +579,8 @@ with open(dst, 'w', encoding='utf-8') as f:
 async function runLibreOfficeConvert(loBin, srcPath, targetExt, desiredOutPath, { infilter = null } = {}) {
     // Isolate user profile so headless conversion works even while LibreOffice GUI is running,
     // and convert into a private temp dir first so we never clobber an existing file.
-    const tmpOut = GLib.dir_make_tmp('gdt-lo-out-XXXXXX');
-    const profileDir = GLib.build_filenamev([GLib.get_tmp_dir(), 'gdt-lo-profile']);
+    const tmpOut = GLib.dir_make_tmp('slateos-lo-out-XXXXXX');
+    const profileDir = GLib.build_filenamev([GLib.get_tmp_dir(), 'slateos-lo-profile']);
     const profileUri = GLib.filename_to_uri(profileDir, null);
 
     try {
@@ -672,19 +672,19 @@ export class FileConverterPinwheel {
 
     _buildUI() {
         this._root = new St.Widget({
-            name: 'googleDockConverterPinwheel',
-            style_class: 'google-dock-converter-root',
+            name: 'slateOSConverterPinwheel',
+            style_class: 'slateos-converter-root',
             reactive: false,
             visible: false,
         });
 
         this._wheelContainer = new St.Widget({
-            style_class: 'google-dock-converter-wheel-wrap',
+            style_class: 'slateos-converter-wheel-wrap',
             reactive: true,
         });
 
         this._canvas = new St.DrawingArea({
-            style_class: 'google-dock-converter-canvas',
+            style_class: 'slateos-converter-canvas',
             reactive: false,
         });
         this._canvas.connect('repaint', area => this._drawWheel(area));
@@ -696,14 +696,14 @@ export class FileConverterPinwheel {
         this._wheelContainer.add_child(this._labelsLayer);
 
         this._centerLabel = new St.Label({
-            style_class: 'google-dock-converter-center-label',
+            style_class: 'slateos-converter-center-label',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._wheelContainer.add_child(this._centerLabel);
 
         this._captionPill = new St.Label({
-            style_class: 'google-dock-converter-caption',
+            style_class: 'slateos-converter-caption',
             x_align: Clutter.ActorAlign.CENTER,
         });
         this._captionPill.clutter_text.set({
@@ -960,7 +960,7 @@ export class FileConverterPinwheel {
         for (let i = 0; i < count; i++) {
             const midAngle = startOffset + (i + 0.5) * sliceAngle;
             const lbl = new St.Label({
-                style_class: 'google-dock-converter-slice-label',
+                style_class: 'slateos-converter-slice-label',
                 text: this._targets[i].toUpperCase(),
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.CENTER,
@@ -1220,7 +1220,7 @@ export class FileConverterPinwheel {
                 });
             })
             .catch(err => {
-                console.error(`[GoogleDockTheme] File conversion failed: ${err.message}`);
+                console.error(`[SlateOS] File conversion failed: ${err.message}`);
                 const shortMsg = (err.message || 'Conversion failed').split('\n')[0];
                 this._onNotify?.({
                     iconName: 'dialog-error-symbolic',
