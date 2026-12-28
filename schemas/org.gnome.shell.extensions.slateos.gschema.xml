@@ -11,6 +11,11 @@
       <summary>Dock Mode</summary>
       <description>Choose between full screen width ('full') or a floating pill 10px above the bottom edge ('floating').</description>
     </key>
+    <key name="auto-hide-dock" type="b">
+      <default>false</default>
+      <summary>Auto Hide Dock</summary>
+      <description>Automatically hide the dock so windows use the full screen height, revealing it on top of windows when moving the cursor to the bottom edge.</description>
+    </key>
     <key name="dock-transparency" type="i">
       <range min="0" max="100"/>
       <default>0</default>

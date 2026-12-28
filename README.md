@@ -119,6 +119,7 @@ Configure everything live in **Extension Manager** → **SlateOS** → **Setting
 
 ### Appearance Tab
 - **Dock Layout**: Switch between **Full** and **Floating**.
+- **Auto Hide Dock**: Hide the dock automatically only when a window is maximized so apps use the full screen height; stays visible when no window is maximized, and slides up on top of maximized windows when moving the cursor to the bottom edge (off by default).
 - **Dock Transparency**: Slider from `0%` (solid `#1a1a1a`) to `100%` (fully transparent), synced across the dock and floating panels.
 - **Icon Gap**: Slider from `0 px` to `48 px` controlling spacing between dock icons.
 - **Dock Hover Window Previews**: Toggle live window preview popups above open dock icons.

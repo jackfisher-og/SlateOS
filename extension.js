@@ -1562,6 +1562,12 @@ export default class SlateOSExtension extends Extension {
         this._startupOverviewIdleId = 0;
         this._startupOverviewTimeoutId = 0;
         this._suppressStartupOverview = Boolean(Main.layoutManager._startingUp);
+        this._dockAutoHide = false;
+        this._dockRevealed = true;
+        this._hasMaximizedWindow = false;
+        this._dockHidePollId = 0;
+        this._dockHideDelayId = 0;
+        this._autoHideTrigger = null;
         this._containerWidthForced = false;
         this._dateMenuOrigParent = null;
         this._dateMenuOrigIndex = 0;
@@ -1617,10 +1623,15 @@ export default class SlateOSExtension extends Extension {
         );
         this._container.set_child(this._dash);
 
+        this._dockAutoHide = this._readAutoHideSetting();
+        this._dockRevealed = true;
+
         Main.layoutManager.addChrome(this._container, {
-            affectsStruts: true,
+            affectsStruts: !this._dockAutoHide,
             trackFullscreen: true,
         });
+
+        this._setupAutoHideTrigger();
 
         Main.uiGroup?.add_style_class_name('slateos-enabled');
         Main.panel?.add_style_class_name('slateos-transparent-panel');
@@ -1661,10 +1672,15 @@ export default class SlateOSExtension extends Extension {
             },
             onOpenChanged: isOpen => {
                 this._syncShowAppsChecked(isOpen);
-                if (isOpen)
+                if (isOpen) {
                     this._windowPreview?.hideImmediate();
-                else
+                    if (this._dockAutoHide)
+                        this._showAutoHiddenDock();
+                } else {
                     this._lastSuperOpenUs = 0;
+                    if (this._dockAutoHide && this._dockRevealed)
+                        this._startAutoHideWatch();
+                }
             },
             onSuperTap: () => this._handleSuperTap(),
         });
@@ -1741,8 +1757,12 @@ export default class SlateOSExtension extends Extension {
         this._touchKeyboard = new SlateOSTouchKeyboard({
             settings: this._settings,
             onVisibilityChanged: isOpen => {
-                if (this._container && !this._isLockScreenMode())
-                    this._container.visible = !isOpen;
+                if (!this._container || this._isLockScreenMode())
+                    return;
+                if (isOpen)
+                    this._container.visible = false;
+                else
+                    this._container.visible = !this._dockAutoHide || this._dockRevealed;
             },
         });
         this._touchKeyboard.enable();
@@ -1836,6 +1856,9 @@ export default class SlateOSExtension extends Extension {
                 this._welcomePopup?.repositionIfOpen();
                 this._powerMenuPanel?.repositionIfOpen();
             }),
+            this._settings.connect('changed::auto-hide-dock', () => {
+                this._syncAutoHideMode();
+            }),
             this._settings.connect('changed::dock-transparency', () => {
                 this._dash.applyTransparency();
                 this._windowPreview?.applyTransparency();
@@ -1894,8 +1917,274 @@ export default class SlateOSExtension extends Extension {
 
         this._updateGeometry();
         this._onSessionModeUpdated();
+        if (this._dockAutoHide && this._hasMaximizedWindow)
+            this._hideAutoHiddenDock({ immediate: true });
         if (!Main.layoutManager._startingUp)
             this._maybeShowWelcomePopup();
+    }
+
+    _readAutoHideSetting() {
+        try {
+            return Boolean(this._settings?.get_boolean('auto-hide-dock'));
+        } catch {
+            return false;
+        }
+    }
+
+    _setupAutoHideTrigger() {
+        this._autoHideTrigger = new St.Widget({
+            name: 'slateOSAutoHideTrigger',
+            reactive: true,
+            opacity: 0,
+            visible: this._dockAutoHide && !this._isLockScreenMode(),
+        });
+
+        const reveal = () => {
+            if (this._dockAutoHide && !this._isLockScreenMode())
+                this._showAutoHiddenDock();
+            return Clutter.EVENT_PROPAGATE;
+        };
+
+        this._autoHideTrigger.connect('enter-event', reveal);
+        this._autoHideTrigger.connect('motion-event', reveal);
+        this._autoHideTrigger.connect('touch-event', (_actor, event) => {
+            if (event.type() === Clutter.EventType.TOUCH_BEGIN)
+                reveal();
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        Main.layoutManager.addChrome(this._autoHideTrigger, {
+            affectsStruts: false,
+            trackFullscreen: true,
+        });
+        this._positionAutoHideTrigger();
+    }
+
+    _positionAutoHideTrigger() {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor || !this._autoHideTrigger)
+            return;
+
+        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const triggerH = Math.max(2, Math.round(3 * scaleFactor));
+        this._autoHideTrigger.set_position(monitor.x, monitor.y + monitor.height - triggerH);
+        this._autoHideTrigger.set_size(monitor.width, triggerH);
+    }
+
+    _syncAutoHideMode() {
+        const enabled = this._readAutoHideSetting();
+        if (enabled === this._dockAutoHide)
+            return;
+
+        this._dockAutoHide = enabled;
+        this._stopAutoHideTimers();
+
+        // Re-register dock chrome to toggle affectsStruts (false lets maximized windows use full height)
+        if (this._container) {
+            Main.layoutManager.removeChrome(this._container);
+            Main.layoutManager.addChrome(this._container, {
+                affectsStruts: !enabled,
+                trackFullscreen: true,
+            });
+        }
+
+        if (this._autoHideTrigger) {
+            this._autoHideTrigger.visible = enabled && !this._isLockScreenMode();
+            this._positionAutoHideTrigger();
+        }
+
+        this._updateGeometry();
+
+        if (enabled) {
+            if (this._shouldKeepDockVisible()) {
+                this._showAutoHiddenDock();
+            } else {
+                this._hideAutoHiddenDock({ immediate: false });
+            }
+        } else {
+            this._dockRevealed = true;
+            if (this._container) {
+                this._container.remove_all_transitions();
+                this._container.translation_y = 0;
+                this._container.opacity = 255;
+                this._container.visible = !this._isLockScreenMode() && !this._touchKeyboard?.isOpen;
+            }
+            Main.layoutManager._queueUpdateRegions?.();
+        }
+    }
+
+    _stopAutoHideTimers() {
+        if (this._dockHidePollId) {
+            GLib.Source.remove(this._dockHidePollId);
+            this._dockHidePollId = 0;
+        }
+        if (this._dockHideDelayId) {
+            GLib.Source.remove(this._dockHideDelayId);
+            this._dockHideDelayId = 0;
+        }
+    }
+
+    _shouldKeepDockVisible() {
+        if (!this._dockAutoHide)
+            return true;
+        if (this._isLockScreenMode() || this._touchKeyboard?.isOpen)
+            return false;
+
+        // Only auto-hide when a normal window is maximized on the primary monitor
+        if (!this._hasMaximizedWindow)
+            return true;
+
+        if (this._appsPanel?.isOpen || Main.overview.visible || this._windowPreview?.isOpen)
+            return true;
+
+        if (this._dash?._phoneMenu?.isOpen || this._dash?._draggedItem || this._dash?._dragPlaceholder)
+            return true;
+
+        // Keep visible if any dock app icon's right-click menu is currently open
+        if (this._dash?._box) {
+            for (const child of this._dash._box.get_children()) {
+                if (child.child?._menu?.isOpen)
+                    return true;
+            }
+        }
+
+        // Check if cursor is over the dock area (with subtle top/side grace) or at the bottom edge
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (monitor && this._container) {
+            const [px, py] = global.get_pointer();
+            const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+            const bottomEdgeTop = monitor.y + monitor.height - Math.max(4, Math.round(4 * scaleFactor));
+            if (px >= monitor.x && px <= monitor.x + monitor.width && py >= bottomEdgeTop)
+                return true;
+
+            if (this._container.visible) {
+                const [cx, cy] = this._container.get_transformed_position();
+                const [cw, ch] = this._container.get_transformed_size();
+                const topGrace = Math.round(12 * scaleFactor);
+                const sideGrace = Math.round(10 * scaleFactor);
+                if (cw > 0 && ch > 0 &&
+                    px >= cx - sideGrace && px <= cx + cw + sideGrace &&
+                    py >= cy - topGrace && py <= monitor.y + monitor.height) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    _showAutoHiddenDock({ watch = true } = {}) {
+        if (!this._dockAutoHide || !this._container || this._isLockScreenMode() || this._touchKeyboard?.isOpen)
+            return;
+
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (monitor?.inFullscreen)
+            return;
+
+        if (this._dockHideDelayId) {
+            GLib.Source.remove(this._dockHideDelayId);
+            this._dockHideDelayId = 0;
+        }
+
+        if (!this._dockRevealed || !this._container.visible) {
+            this._dockRevealed = true;
+            this._repositionDock();
+
+            const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+            const [, natH] = this._container.get_preferred_height(
+                this._dash?.isFloating() ? -1 : (monitor?.width ?? -1)
+            );
+            const slideDist = Math.round((natH || 64 * scaleFactor) + 8 * scaleFactor);
+
+            this._container.remove_all_transitions();
+            this._container.visible = true;
+            this._container.translation_y = slideDist;
+            this._container.opacity = 0;
+
+            // Ensure dock overlays on top of maximized windows and chrome
+            Main.uiGroup.set_child_above_sibling(this._container, null);
+            Main.layoutManager._queueUpdateRegions?.();
+
+            this._container.ease({
+                translation_y: 0,
+                opacity: 255,
+                duration: 190,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => Main.layoutManager._queueUpdateRegions?.(),
+            });
+        }
+
+        if (watch && this._hasMaximizedWindow)
+            this._startAutoHideWatch();
+        else if (!this._hasMaximizedWindow)
+            this._stopAutoHideTimers();
+    }
+
+    _startAutoHideWatch() {
+        if (!this._dockAutoHide || this._dockHidePollId)
+            return;
+
+        this._dockHidePollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+            if (!this._dockAutoHide || !this._dockRevealed) {
+                this._dockHidePollId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+
+            if (this._shouldKeepDockVisible()) {
+                if (this._dockHideDelayId) {
+                    GLib.Source.remove(this._dockHideDelayId);
+                    this._dockHideDelayId = 0;
+                }
+            } else if (!this._dockHideDelayId) {
+                this._dockHideDelayId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 360, () => {
+                    this._dockHideDelayId = 0;
+                    if (this._dockAutoHide && this._dockRevealed && !this._shouldKeepDockVisible())
+                        this._hideAutoHiddenDock({ immediate: false });
+                    return GLib.SOURCE_REMOVE;
+                });
+            }
+
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _hideAutoHiddenDock({ immediate = false } = {}) {
+        if (!this._container)
+            return;
+
+        this._stopAutoHideTimers();
+        this._dockRevealed = false;
+        this._windowPreview?.hideImmediate();
+        this._container.remove_all_transitions();
+
+        if (immediate) {
+            this._container.translation_y = 0;
+            this._container.opacity = 0;
+            this._container.visible = false;
+            Main.layoutManager._queueUpdateRegions?.();
+            return;
+        }
+
+        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const monitor = Main.layoutManager.primaryMonitor;
+        const [, natH] = this._container.get_preferred_height(
+            this._dash?.isFloating() ? -1 : (monitor?.width ?? -1)
+        );
+        const slideDist = Math.round((natH || 64 * scaleFactor) + 8 * scaleFactor);
+
+        this._container.ease({
+            translation_y: slideDist,
+            opacity: 0,
+            duration: 160,
+            mode: Clutter.AnimationMode.EASE_IN_QUAD,
+            onComplete: () => {
+                if (this._dockAutoHide && !this._dockRevealed && this._container) {
+                    this._container.visible = false;
+                    this._container.translation_y = 0;
+                    Main.layoutManager._queueUpdateRegions?.();
+                }
+            },
+        });
     }
 
     _activateFirstWorkspaceAndHideOverview() {
@@ -2036,11 +2325,15 @@ export default class SlateOSExtension extends Extension {
             this._powerMenuPanel?.close({ immediate: true });
             if (this._container)
                 this._container.visible = false;
+            if (this._autoHideTrigger)
+                this._autoHideTrigger.visible = false;
             Main.panel?.remove_style_class_name('slateos-panel-maximized');
             this._lockScreen?.syncActiveDialog();
         } else {
+            if (this._autoHideTrigger)
+                this._autoHideTrigger.visible = this._dockAutoHide;
             if (this._container)
-                this._container.visible = true;
+                this._container.visible = (!this._dockAutoHide || this._dockRevealed) && !this._touchKeyboard?.isOpen;
             if (this._prevOverlayKeyActionMode !== null) {
                 Main.wm.allowKeybinding(
                     'overlay-key',
@@ -2124,10 +2417,23 @@ export default class SlateOSExtension extends Extension {
             }
         }
 
+        this._hasMaximizedWindow = hasMaximized;
+
         if (hasMaximized)
             Main.panel.add_style_class_name('slateos-panel-maximized');
         else
             Main.panel.remove_style_class_name('slateos-panel-maximized');
+
+        if (this._dockAutoHide && !this._isLockScreenMode() && !this._touchKeyboard?.isOpen) {
+            if (!hasMaximized) {
+                this._showAutoHiddenDock({ watch: false });
+            } else if (this._dockRevealed) {
+                if (this._shouldKeepDockVisible())
+                    this._startAutoHideWatch();
+                else
+                    this._hideAutoHiddenDock({ immediate: false });
+            }
+        }
     }
 
     _syncSystemTheme() {
@@ -2368,6 +2674,8 @@ export default class SlateOSExtension extends Extension {
                     this._welcomePopup.close({ immediate: true });
                 if (this._powerMenuPanel?.isOpen)
                     this._powerMenuPanel.close({ immediate: true });
+                if (this._dockAutoHide)
+                    this._showAutoHiddenDock();
                 this._schedulePanelBgUpdate();
             },
             'shown', () => {
@@ -2377,7 +2685,11 @@ export default class SlateOSExtension extends Extension {
                 }
             },
             'hiding', () => this._schedulePanelBgUpdate(),
-            'hidden', () => this._schedulePanelBgUpdate(),
+            'hidden', () => {
+                this._schedulePanelBgUpdate();
+                if (this._dockAutoHide && this._dockRevealed)
+                    this._startAutoHideWatch();
+            },
             this
         );
     }
@@ -2994,9 +3306,13 @@ export default class SlateOSExtension extends Extension {
             if (this._container.x !== targetX || this._container.y !== targetY)
                 this._container.set_position(targetX, targetY);
         }
+
+        this._positionAutoHideTrigger();
     }
 
     disable() {
+        this._stopAutoHideTimers();
+
         if (this._repositionIdleId) {
             GLib.Source.remove(this._repositionIdleId);
             this._repositionIdleId = 0;
@@ -3172,6 +3488,12 @@ export default class SlateOSExtension extends Extension {
         if (this._dash) {
             this._dash.showAppsButton?.disconnectObject(this);
             this._dash = null;
+        }
+
+        if (this._autoHideTrigger) {
+            Main.layoutManager.removeChrome(this._autoHideTrigger);
+            this._autoHideTrigger.destroy();
+            this._autoHideTrigger = null;
         }
 
         if (this._container) {

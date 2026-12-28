@@ -44,6 +44,7 @@ export default class SlateOSPreferences extends ExtensionPreferences {
         });
         resetButton.connect('clicked', () => {
             settings.reset('dock-mode');
+            settings.reset('auto-hide-dock');
             settings.reset('dock-transparency');
             settings.reset('icon-gap');
             settings.reset('enable-window-previews');
@@ -62,6 +63,15 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             subtitle: 'Full spans the screen width; Floating renders a pill 10px above the bottom',
             values: ['full', 'floating'],
             labels: ['Full', 'Floating'],
+        });
+
+        this._addSwitchRow({
+            group: dockGroup,
+            settings,
+            signalIds,
+            key: 'auto-hide-dock',
+            title: 'Auto Hide Dock',
+            subtitle: 'Hide the dock when a window is maximized so apps use more screen space; move cursor to the bottom edge to reveal',
         });
 
         this._addSliderRow({
