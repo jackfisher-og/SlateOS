@@ -252,6 +252,15 @@ export default class GoogleDockThemePreferences extends ExtensionPreferences {
             subtitle: 'Show instant math and unit conversions at the top of File Search',
         });
 
+        this._addSwitchRow({
+            group: modulesGroup,
+            settings,
+            signalIds,
+            key: 'enable-touch-keyboard',
+            title: 'GoogleOS Touch Keyboard',
+            subtitle: 'Show a Pixel-styled QWERTY keyboard when tapping an input field on a touchscreen',
+        });
+
         window.connect('close-request', () => {
             for (const id of signalIds)
                 settings.disconnect(id);

@@ -25,6 +25,7 @@ import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
 import { TopBarOsdPill } from './topBarOsdPill.js';
+import { GoogleTouchKeyboard } from './touchKeyboard.js';
 import { DockWindowPreviewPopup } from './windowPreviewPopup.js';
 
 const ICON_SIZE = 28;
@@ -1540,6 +1541,16 @@ export default class GoogleDockThemeExtension extends Extension {
         });
         this._fileConverter.enable();
 
+        // GoogleOS / Pixel Touch On-Screen Keyboard
+        this._touchKeyboard = new GoogleTouchKeyboard({
+            settings: this._settings,
+            onVisibilityChanged: isOpen => {
+                if (this._container && !this._isLockScreenMode())
+                    this._container.visible = !isOpen;
+            },
+        });
+        this._touchKeyboard.enable();
+
         // Dynamic Material You Accent Engine (wallpaper-extracted or preset)
         this._accentTheme = new AccentThemeManager({
             settings: this._settings,
@@ -1572,6 +1583,7 @@ export default class GoogleDockThemeExtension extends Extension {
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
+                this._touchKeyboard?.repositionIfOpen();
             },
             'startup-complete', () => this._updateGeometry(),
             this
@@ -1589,6 +1601,7 @@ export default class GoogleDockThemeExtension extends Extension {
                 this._fileSearchPanel?.repositionIfOpen();
                 this._taskMgrPanel?.repositionIfOpen();
                 this._clipboardPanel?.repositionIfOpen();
+                this._touchKeyboard?.repositionIfOpen();
             },
             this
         );
@@ -1645,6 +1658,11 @@ export default class GoogleDockThemeExtension extends Extension {
                 this._fileSearchPanel?.setCalculatorEnabled(
                     this._settings.get_boolean('enable-inline-calculator')
                 );
+            }),
+            this._settings.connect('changed::enable-touch-keyboard', () => {
+                this._touchKeyboard?.setEnabled(
+                    this._settings.get_boolean('enable-touch-keyboard')
+                );
             })
         );
 
@@ -1688,6 +1706,7 @@ export default class GoogleDockThemeExtension extends Extension {
         if (this._isLockScreenMode()) {
             this._topOsdPill?.hide();
             this._fileConverter?.close();
+            this._touchKeyboard?.close({ immediate: true });
             this._windowPreview?.hideImmediate();
             this._appsPanel?.close({ immediate: true });
             this._sysMonPanel?.close({ immediate: true });
@@ -2516,6 +2535,11 @@ export default class GoogleDockThemeExtension extends Extension {
         this._unbindSystemMonitorShortcut();
         this._restoreSuperKey();
         this._restoreNativeAppGrid();
+
+        if (this._touchKeyboard) {
+            this._touchKeyboard.disable();
+            this._touchKeyboard = null;
+        }
 
         if (this._fileConverter) {
             this._fileConverter.disable();

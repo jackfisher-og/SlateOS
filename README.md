@@ -42,6 +42,7 @@ Rather than changing just the dock, it unifies the entire desktop experience aro
 - **Task Manager (`Super + T`)**: Lists all running **Foreground** (windowed apps with icons) and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) termination controls (protecting PID 1 and `gnome-shell`).
 - **Clipboard History (`Super + Alt + V`)**: ChromeOS-style centered clipboard manager that tracks recent copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/Enter re-copy.
 - **Built-In Radial File Converter (`Super + X`)**: Click and drag any supported file (or copy it with `Ctrl + C`) and press **`Super + X`** to summon a radial pinwheel centered at the cursor with context-aware target formats (**Images**, **Documents**, **Spreadsheets**, **Presentations**, **PDF**, **Audio**, **Video**, **Data**, and **Archives**). Dropping the file onto a slice creates a non-overwriting converted copy directly in the original folder and reports progress via the top-center status pill.
+- **GoogleOS / Pixel Touch Keyboard**: Automatically detects touchscreen taps on any text input field (across browsers, Electron/GTK/Qt apps, and GNOME Shell panels) and slides up a clean Material 3 Expressive QWERTY keyboard styled like Pixel Gboard—with a top number row, `?123` and `#+=` symbol layers, Shift/Caps Lock, repeating Backspace, wide pill spacebar, and a Material You accent Enter pill. Dismisses cleanly on tapping outside the keyboard or typing on a physical keyboard.
 
 ### Top Bar, Compact Center Status Pills, Menus & Dialogs
 - **Adaptive Top Bar & Pill Clusters**: Transparent top bar on the desktop with optional ChromeOS-style translucent `#1a1a1a` pill capsules and accent-styled workspace dots that seamlessly merge into a solid `#1a1a1a` top bar whenever a normal window is maximized, with Date & Time anchored to the far left.
@@ -77,7 +78,7 @@ Configure these live in **Extensions Manager** → **Google Dock Theme** → **S
   - **Force `#1a1a1a` Dark Window Theme**: Toggle GTK4/Libadwaita and GTK3 dark surface and accent overrides.
 - **Panels & Shortcuts Tab**:
   - Rebind or reset global shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, and **File Converter Pinwheel**.
-  - Toggle **Clipboard History Tracking** and **Inline Calculator & Unit Converter**.
+  - Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, and **GoogleOS Touch Keyboard**.
 
 ---
 

@@ -382,7 +382,8 @@ function buildDynamicAccentCss(palette) {
 .google-dock-taskmgr-row-icon,
 .google-dock-clipboard-pin-btn.pinned,
 .google-dock-apps-url-icon,
-.google-dock-apps-url-subtitle {
+.google-dock-apps-url-subtitle,
+.google-dock-osk-key.latched {
     color: ${hex};
 }
 
@@ -408,9 +409,22 @@ function buildDynamicAccentCss(palette) {
 .google-dock-filesearch-reveal-btn:hover,
 .google-dock-taskmgr-tab.active,
 .google-dock-clipboard-copy-badge,
-.google-dock-apps-url-hint {
+.google-dock-apps-url-hint,
+.google-dock-osk-key.enter-key,
+.google-dock-osk-key.locked {
     background-color: ${hex};
     color: ${inkHex};
+}
+
+.google-dock-osk-key.enter-key:hover,
+.google-dock-osk-key.enter-key.pressed {
+    background-color: ${hoverHex};
+    color: ${inkHex};
+}
+
+.google-dock-osk-key.latched {
+    background-color: ${soft24};
+    border-color: ${soft55};
 }
 
 .google-dock-filesearch-scroll StScrollBar StButton#vhandle,

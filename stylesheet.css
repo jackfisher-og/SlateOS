@@ -2582,3 +2582,137 @@
     max-width: 360px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
 }
+
+/* ============================================================================
+ * GoogleOS / Pixel Gboard Touch On-Screen Keyboard
+ * ============================================================================ */
+
+.google-dock-osk-container {
+    background-color: rgba(22, 22, 26, 0.96);
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 14px;
+    spacing: 8px;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.48);
+    font-family: 'Google Sans', sans-serif;
+}
+
+.google-dock-osk-rows {
+    spacing: 8px;
+}
+
+.google-dock-osk-row {
+    spacing: 7px;
+}
+
+.google-dock-osk-row.row-inset {
+    padding: 0 26px;
+}
+
+.google-dock-osk-mid-group {
+    spacing: 7px;
+}
+
+/* Standard Pixel Gboard key */
+.google-dock-osk-key {
+    min-height: 48px;
+    background-color: #272830;
+    color: #f4f4f8;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    font-family: 'Google Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    transition-duration: 90ms;
+}
+
+.google-dock-osk-key.num-key {
+    min-height: 36px;
+    border-radius: 12px;
+    background-color: #212229;
+    font-size: 14px;
+    color: #d8dae6;
+}
+
+.google-dock-osk-key:hover {
+    background-color: #31323d;
+}
+
+.google-dock-osk-key.pressed {
+    background-color: #3f4150;
+    color: #ffffff;
+}
+
+/* Action keys (Shift, Backspace, ?123) */
+.google-dock-osk-key.action-key {
+    background-color: #323442;
+    color: #e4e6f2;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 16px;
+}
+
+.google-dock-osk-key.action-key:hover,
+.google-dock-osk-key.action-key.pressed {
+    background-color: #3f4254;
+    color: #ffffff;
+}
+
+.google-dock-osk-key.wide-key {
+    min-width: 82px;
+}
+
+.google-dock-osk-key.mode-key {
+    min-width: 96px;
+    border-radius: 999px;
+}
+
+.google-dock-osk-key.punct-key {
+    min-width: 58px;
+    background-color: #2b2c36;
+    font-size: 18px;
+}
+
+.google-dock-osk-key.space-key {
+    border-radius: 999px;
+    background-color: #272830;
+    color: #8f92a6;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.google-dock-osk-key.space-key:hover,
+.google-dock-osk-key.space-key.pressed {
+    background-color: #343642;
+    color: #d8dae6;
+}
+
+/* Shift latched & Caps Lock locked states */
+.google-dock-osk-key.latched {
+    background-color: rgba(200, 205, 250, 0.24);
+    color: #c8cdfa;
+    border-color: rgba(200, 205, 250, 0.50);
+}
+
+.google-dock-osk-key.locked {
+    background-color: #c8cdfa;
+    color: #181822;
+    border-color: transparent;
+}
+
+/* Signature Pixel Gboard Material You Accent Enter Pill */
+.google-dock-osk-key.enter-key {
+    min-width: 96px;
+    border-radius: 999px;
+    background-color: #c8cdfa;
+    color: #181822;
+    border-color: transparent;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.google-dock-osk-key.enter-key:hover,
+.google-dock-osk-key.enter-key.pressed {
+    background-color: #d8dcfb;
+    color: #181822;
+}
