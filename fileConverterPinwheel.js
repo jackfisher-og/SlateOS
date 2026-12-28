@@ -1039,9 +1039,9 @@ export class FileConverterPinwheel {
         cr.save();
         cr.arc(cx, cy, outerR + 6 * scaleFactor, 0, Math.PI * 2);
         if (isLight)
-            cr.setSourceRGBA(0.968, 0.968, 0.968, 0.94);
+            cr.setSourceRGBA(0.968, 0.968, 0.968, 0.90);
         else
-            cr.setSourceRGBA(0.08, 0.08, 0.10, 0.88);
+            cr.setSourceRGBA(0.08, 0.08, 0.10, 0.90);
         cr.fill();
         cr.restore();
 

@@ -145,7 +145,7 @@
 /* Top-Center Status / OSD Pill (Volume, Brightness, Mic, Wi-Fi, BT, Power, Devices) */
 .slateos-enabled .slateos-top-osd-pill {
     min-height: 36px;
-    background-color: rgba(26, 26, 26, 0.95);
+    background-color: rgba(26, 26, 26, 0.90);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 0 18px;
@@ -186,9 +186,15 @@
 }
 
 /* Control Centre (Quick Settings) — Material 3 Expressive styling on #1a1a1a */
+.slateos-qs-root,
+.slateos-date-root {
+    -arrow-background-color: transparent;
+    -arrow-border-color: transparent;
+}
+
 .slateos-quick-settings.popup-menu-content,
 .slateos-quick-settings.quick-settings {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 20px;
@@ -456,7 +462,7 @@
 /* Top-of-screen notification popup banners — Material 3 Expressive on #1a1a1a */
 .slateos-enabled .notification-banner,
 .slateos-enabled .notification-banner.message {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     color: #ececf2;
     border-radius: 22px;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -469,7 +475,7 @@
 .slateos-enabled .notification-banner:focus,
 .slateos-enabled .notification-banner.message:hover,
 .slateos-enabled .notification-banner.message:focus {
-    background-color: #202026;
+    background-color: rgba(32, 32, 38, 0.94);
 }
 
 .slateos-enabled .notification-banner .message-title,
@@ -523,7 +529,7 @@
 
 /* Date/Time & Notifications panel — Material 3 Expressive styling on #1a1a1a */
 .slateos-date-menu.popup-menu-content {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 18px;
@@ -1482,7 +1488,7 @@
 }
 
 .slateos-sysmon-panel {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 20px;
@@ -1634,7 +1640,7 @@
 }
 
 .slateos-filesearch-panel {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 18px;
@@ -1803,7 +1809,7 @@
 }
 
 .slateos-taskmgr-panel {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 20px;
@@ -2086,7 +2092,7 @@
 
 /* Volume / Brightness / Caps Lock OSD pill */
 .slateos-enabled .osd-window {
-    background-color: rgba(26, 26, 26, 0.94);
+    background-color: rgba(26, 26, 26, 0.90);
     color: #f4f4f8;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.10);
@@ -2293,7 +2299,7 @@
 }
 
 .slateos-clipboard-panel {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 20px;
@@ -2608,7 +2614,7 @@
     font-size: 12px;
     font-weight: 600;
     color: #f4f4f8;
-    background-color: rgba(26, 26, 26, 0.94);
+    background-color: rgba(26, 26, 26, 0.90);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 6px 14px;
@@ -3112,7 +3118,7 @@
 }
 
 .slateos-powermenu-panel {
-    background-color: #1a1a1a;
+    background-color: rgba(26, 26, 26, 0.90);
     border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.10);
     padding: 20px 22px 18px 22px;
@@ -3540,7 +3546,7 @@
 
 /* Top-Center Status / OSD Pill */
 .slateos-light-theme .slateos-top-osd-pill {
-    background-color: rgba(247, 247, 247, 0.96);
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
@@ -3594,7 +3600,7 @@
 /* Control Centre (Quick Settings) */
 .slateos-light-theme .slateos-quick-settings.popup-menu-content,
 .slateos-light-theme .slateos-quick-settings.quick-settings {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     color: #1a1a1e;
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
@@ -3711,7 +3717,7 @@
 /* Notification Banners */
 .slateos-light-theme .notification-banner,
 .slateos-light-theme .notification-banner.message {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     color: #1a1a1e;
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
@@ -3721,7 +3727,7 @@
 .slateos-light-theme .notification-banner:focus,
 .slateos-light-theme .notification-banner.message:hover,
 .slateos-light-theme .notification-banner.message:focus {
-    background-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.94);
 }
 
 .slateos-light-theme .notification-banner .message-title,
@@ -3750,7 +3756,7 @@
 
 /* Date/Time & Notifications Panel */
 .slateos-light-theme .slateos-date-menu.popup-menu-content {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     color: #1a1a1e;
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
@@ -3902,7 +3908,7 @@
 }
 
 .slateos-light-theme .osd-window {
-    background-color: rgba(247, 247, 247, 0.96);
+    background-color: rgba(247, 247, 247, 0.90);
     color: #1a1a1e;
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
@@ -4196,7 +4202,7 @@
 
 /* System Capacity Monitor Panel */
 .slateos-light-theme .slateos-sysmon-panel {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
@@ -4243,7 +4249,7 @@
 
 /* System File Search & Inline Calculator Panel */
 .slateos-light-theme .slateos-filesearch-panel {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
@@ -4303,7 +4309,7 @@
 
 /* Task Manager Panel */
 .slateos-light-theme .slateos-taskmgr-panel {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
@@ -4414,7 +4420,7 @@
 
 /* Clipboard History Panel */
 .slateos-light-theme .slateos-clipboard-panel {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
@@ -4548,7 +4554,7 @@
 
 .slateos-light-theme .slateos-converter-caption {
     color: #1a1a1e;
-    background-color: rgba(247, 247, 247, 0.96);
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.12);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
 }
@@ -4743,7 +4749,7 @@
 }
 
 .slateos-light-theme .slateos-powermenu-panel {
-    background-color: #f7f7f7;
+    background-color: rgba(247, 247, 247, 0.90);
     border: 1px solid rgba(0, 0, 0, 0.10);
     box-shadow: 0 16px 44px rgba(0, 0, 0, 0.20);
 }

@@ -2492,6 +2492,11 @@ export default class SlateOSExtension extends Extension {
         return this._getThemeMode() === 'light' ? '#f7f7f7' : '#1a1a1a';
     }
 
+    _getThemeSurfaceRgba(alpha) {
+        const rgb = this._getThemeMode() === 'light' ? '247, 247, 247' : '26, 26, 26';
+        return `rgba(${rgb}, ${alpha.toFixed(2)})`;
+    }
+
     _syncSystemTheme() {
         if (!this._settings || !this._systemTheme)
             return;
@@ -2519,7 +2524,7 @@ export default class SlateOSExtension extends Extension {
         const qsMenu = Main.panel?.statusArea?.quickSettings?.menu;
         if (!qsMenu?.box)
             return;
-        qsMenu.box.set_style(`background-color: ${this._getThemeSurfaceHex()};`);
+        qsMenu.box.set_style(`background-color: ${this._getThemeSurfaceRgba(0.9)};`);
     }
 
     _applyQuickSettingsStyle() {
@@ -2548,7 +2553,7 @@ export default class SlateOSExtension extends Extension {
         const dateMenu = Main.panel?.statusArea?.dateMenu?.menu;
         if (!dateMenu?.box)
             return;
-        dateMenu.box.set_style(`background-color: ${this._getThemeSurfaceHex()};`);
+        dateMenu.box.set_style(`background-color: ${this._getThemeSurfaceRgba(0.9)};`);
     }
 
     _applyDateMenuStyle() {
@@ -2556,6 +2561,7 @@ export default class SlateOSExtension extends Extension {
         if (!dateMenu?.box)
             return;
 
+        dateMenu.actor?.add_style_class_name('slateos-date-root');
         this._prevDateMenuBoxStyle = dateMenu.box.get_style();
         dateMenu.box.add_style_class_name('slateos-date-menu');
         this._updateDateMenuBg();
@@ -2566,6 +2572,7 @@ export default class SlateOSExtension extends Extension {
         if (!dateMenu?.box)
             return;
 
+        dateMenu.actor?.remove_style_class_name('slateos-date-root');
         dateMenu.box.remove_style_class_name('slateos-date-menu');
         dateMenu.box.set_style(this._prevDateMenuBoxStyle ?? null);
         this._prevDateMenuBoxStyle = null;

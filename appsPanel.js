@@ -150,6 +150,61 @@ export class SlateOSAppsPanel {
                     }
                     return Clutter.EVENT_STOP;
                 }
+
+                // Type-to-search: if user starts typing while search bar isn't focused,
+                // activate the search bar immediately and insert the first character.
+                const searchFocused =
+                    global.stage.key_focus === this._searchEntry.clutter_text ||
+                    global.stage.key_focus === this._searchEntry;
+
+                if (!searchFocused && !this._activeAppMenu?.isOpen && !this._superKeyDown) {
+                    const mods = event.get_state?.() ?? 0;
+                    const hasShortcutMod = Boolean(
+                        mods & (
+                            Clutter.ModifierType.CONTROL_MASK |
+                            Clutter.ModifierType.MOD1_MASK |
+                            Clutter.ModifierType.MOD4_MASK |
+                            Clutter.ModifierType.SUPER_MASK |
+                            Clutter.ModifierType.META_MASK
+                        )
+                    );
+
+                    if (!hasShortcutMod) {
+                        if (symbol === Clutter.KEY_BackSpace) {
+                            const curText = this._searchEntry.get_text();
+                            if (curText.length > 0) {
+                                this._searchEntry.grab_key_focus();
+                                global.stage.set_key_focus(this._searchEntry.clutter_text);
+                                this._searchEntry.set_text(curText.slice(0, -1));
+                                this._searchEntry.clutter_text.set_cursor_position(-1);
+                                return Clutter.EVENT_STOP;
+                            }
+                        } else {
+                            let ch = '';
+                            const rawChar = typeof event.get_key_unicode === 'function'
+                                ? event.get_key_unicode()
+                                : '';
+                            if (rawChar && rawChar.length > 0) {
+                                const cp = rawChar.codePointAt(0);
+                                if (cp >= 0x20 && cp !== 0x7f)
+                                    ch = rawChar;
+                            }
+                            if (!ch && typeof Clutter.keysym_to_unicode === 'function') {
+                                const cp = Clutter.keysym_to_unicode(symbol);
+                                if (cp >= 0x20 && cp !== 0x7f)
+                                    ch = String.fromCodePoint(cp);
+                            }
+
+                            if (ch && (ch !== ' ' || this._searchEntry.get_text().length > 0)) {
+                                this._searchEntry.grab_key_focus();
+                                global.stage.set_key_focus(this._searchEntry.clutter_text);
+                                this._searchEntry.set_text(this._searchEntry.get_text() + ch);
+                                this._searchEntry.clutter_text.set_cursor_position(-1);
+                                return Clutter.EVENT_STOP;
+                            }
+                        }
+                    }
+                }
             } else if (eventType === Clutter.EventType.KEY_RELEASE) {
                 const symbol = event.get_key_symbol();
                 if (isSuperKeySymbol(symbol)) {

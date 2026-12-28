@@ -1231,7 +1231,7 @@ export class FileSearchPanel {
             return;
 
         const transparency = this._settings.get_int('dock-transparency');
-        const alpha = Math.max(0, Math.min(1, (100 - transparency) / 100));
+        const alpha = Math.max(0, Math.min(0.9, (100 - transparency) / 100));
         const rgb = this._settings.get_string('theme-mode') === 'light'
             ? '247, 247, 247'
             : '26, 26, 26';
