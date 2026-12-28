@@ -344,6 +344,7 @@ class SlateOSDash extends Dash.Dash {
                 this._background.set({
                     x_expand: false,
                     x_align: Clutter.ActorAlign.CENTER,
+                    y_align: Clutter.ActorAlign.END,
                 });
             }
         } else {
@@ -356,6 +357,7 @@ class SlateOSDash extends Dash.Dash {
                 this._background.set({
                     x_expand: true,
                     x_align: Clutter.ActorAlign.FILL,
+                    y_align: Clutter.ActorAlign.FILL,
                 });
             }
         }

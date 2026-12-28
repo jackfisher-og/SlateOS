@@ -15,6 +15,21 @@ const LAUNCHER_ICON_SIZE = 36;
 const LAUNCHER_ICON_PADDING = 6;
 const LAUNCHER_CIRCULAR_SIZE = LAUNCHER_ICON_SIZE + LAUNCHER_ICON_PADDING * 2; // 48px
 
+function getDefaultBrowserGIcon() {
+    try {
+        const appInfo =
+            Gio.AppInfo.get_default_for_uri_scheme('https') ??
+            Gio.AppInfo.get_default_for_uri_scheme('http') ??
+            Gio.AppInfo.get_default_for_type('x-scheme-handler/https', false);
+        const icon = appInfo?.get_icon?.();
+        if (icon)
+            return icon;
+    } catch {
+        // Fall through to generic browser icon
+    }
+    return new Gio.ThemedIcon({ name: 'web-browser' });
+}
+
 function isSuperKeySymbol(symbol) {
     return (
         symbol === Clutter.KEY_Super_L ||
@@ -161,11 +176,11 @@ export class SlateOSAppsPanel {
 
         this._menuManager = new PopupMenu.PopupMenuManager(this._panel);
 
-        // Search bar at top
-        const searchIcon = new St.Icon({
+        // Search bar at top with the user's colorized default browser icon
+        this._searchIcon = new St.Icon({
             style_class: 'slateos-search-icon',
-            icon_name: 'edit-find-symbolic',
-            icon_size: 16,
+            gicon: getDefaultBrowserGIcon(),
+            icon_size: 18,
         });
 
         this._clearIcon = new St.Icon({
@@ -176,11 +191,11 @@ export class SlateOSAppsPanel {
 
         this._searchEntry = new St.Entry({
             style_class: 'slateos-search-entry',
-            hint_text: 'Search apps or enter https:// URL...',
+            hint_text: 'Search apps and the web',
             can_focus: true,
             track_hover: true,
             x_expand: true,
-            primary_icon: searchIcon,
+            primary_icon: this._searchIcon,
         });
 
         const activateSearchEntry = () => {
@@ -212,7 +227,11 @@ export class SlateOSAppsPanel {
         });
 
         this._searchEntry.clutter_text.connect('activate', () => {
-            const url = extractHttpsUrl(this._searchEntry.get_text());
+            const rawText = this._searchEntry.get_text().trim();
+            if (!rawText)
+                return;
+
+            const url = extractHttpsUrl(rawText);
             if (url) {
                 this._openUrlInDefaultBrowser(url);
                 return;
@@ -222,7 +241,10 @@ export class SlateOSAppsPanel {
                 const app = this._filteredApps[0];
                 this.close();
                 app.activate();
+                return;
             }
+
+            this._searchWebInDefaultBrowser(rawText);
         });
 
         this._panel.add_child(this._searchEntry);
@@ -367,7 +389,15 @@ export class SlateOSAppsPanel {
         }
     }
 
-    _createUrlActionCard(url) {
+    _searchWebInDefaultBrowser(query) {
+        const trimmed = (query ?? '').trim();
+        if (!trimmed)
+            return;
+        const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`;
+        this._openUrlInDefaultBrowser(searchUrl);
+    }
+
+    _createWebActionCard({ title, subtitle, onActivate }) {
         const btn = new St.Button({
             style_class: 'slateos-apps-url-card',
             can_focus: true,
@@ -387,13 +417,9 @@ export class SlateOSAppsPanel {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({
-                gicon: Gio.ThemedIcon.new_from_names([
-                    'web-browser-symbolic',
-                    'globe-symbolic',
-                    'network-workgroup-symbolic',
-                ]),
+                gicon: getDefaultBrowserGIcon(),
                 icon_size: 20,
-                style_class: 'slateos-apps-url-icon',
+                style: '-st-icon-style: regular;',
             }),
         });
 
@@ -406,21 +432,21 @@ export class SlateOSAppsPanel {
 
         textCol.add_child(new St.Label({
             style_class: 'slateos-apps-url-title',
-            text: 'Open URL in Default Browser',
+            text: title,
             x_align: Clutter.ActorAlign.START,
         }));
 
-        const urlLabel = new St.Label({
+        const subtitleLabel = new St.Label({
             style_class: 'slateos-apps-url-subtitle',
-            text: url,
+            text: subtitle,
             x_align: Clutter.ActorAlign.START,
         });
-        urlLabel.clutter_text.set({
+        subtitleLabel.clutter_text.set({
             ellipsize: Pango.EllipsizeMode.END,
             line_wrap: false,
             single_line_mode: true,
         });
-        textCol.add_child(urlLabel);
+        textCol.add_child(subtitleLabel);
 
         const enterHint = new St.Label({
             style_class: 'slateos-apps-url-hint',
@@ -433,8 +459,24 @@ export class SlateOSAppsPanel {
         hbox.add_child(enterHint);
         btn.set_child(hbox);
 
-        btn.connect('clicked', () => this._openUrlInDefaultBrowser(url));
+        btn.connect('clicked', onActivate);
         return btn;
+    }
+
+    _createUrlActionCard(url) {
+        return this._createWebActionCard({
+            title: 'Open URL in Default Browser',
+            subtitle: url,
+            onActivate: () => this._openUrlInDefaultBrowser(url),
+        });
+    }
+
+    _createWebSearchCard(query) {
+        return this._createWebActionCard({
+            title: 'Search the Web in Default Browser',
+            subtitle: query,
+            onActivate: () => this._searchWebInDefaultBrowser(query),
+        });
     }
 
     _rebuildGrid() {
@@ -443,13 +485,19 @@ export class SlateOSAppsPanel {
         if (this._scrollView.vadjustment)
             this._scrollView.vadjustment.value = 0;
 
-        const url = extractHttpsUrl(this._searchEntry.get_text());
+        const rawQuery = this._searchEntry.get_text().trim();
+        const url = extractHttpsUrl(rawQuery);
         if (url)
             this._gridContainer.add_child(this._createUrlActionCard(url));
 
         if (this._filteredApps.length === 0) {
             if (url)
                 return;
+
+            if (rawQuery.length > 0) {
+                this._gridContainer.add_child(this._createWebSearchCard(rawQuery));
+                return;
+            }
 
             const emptyLabel = new St.Label({
                 style_class: 'slateos-apps-empty',
@@ -665,7 +713,7 @@ export class SlateOSAppsPanel {
         const topMargin = Math.round(20 * scaleFactor);
 
         const panelWidth = Math.min(
-            Math.round(620 * scaleFactor),
+            Math.round(700 * scaleFactor),
             Math.floor(monitor.width * 0.92)
         );
         const maxPanelHeight = Math.max(
@@ -705,6 +753,9 @@ export class SlateOSAppsPanel {
         } else if (this._scrollView.vadjustment) {
             this._scrollView.vadjustment.value = 0;
         }
+
+        if (this._searchIcon)
+            this._searchIcon.gicon = getDefaultBrowserGIcon();
 
         this.applyTransparency();
         this._positionPanel();

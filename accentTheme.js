@@ -459,7 +459,7 @@ function buildDynamicAccentCss(palette) {
 }
 
 #dash.slateos .dash-item-container .slateos-phone-circle.wireless {
-    border-color: ${soft55};
+    box-shadow: inset 0 0 0 1.5px ${soft55};
 }
 
 .slateos-filesearch-row.selected,
