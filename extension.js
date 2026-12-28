@@ -25,6 +25,7 @@ import { LockScreenManager } from './lockScreen.js';
 import { PhoneMirrorManager, PhoneWirelessPanel } from './phoneMirror.js';
 import { PointerCursorManager } from './pointerCursor.js';
 import { PowerMenuPanel } from './powerMenuPanel.js';
+import { QuickShareDropDown } from './quickSharePanel.js';
 import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
@@ -1726,6 +1727,14 @@ export default class SlateOSExtension extends Extension {
         });
         this._fileConverter.enable();
 
+        // Drag-to-Top Android Quick Share Drop-Down Panel
+        this._quickShare = new QuickShareDropDown({
+            settings: this._settings,
+            extensionPath: this.path,
+            onNotify: opts => this._topOsdPill?.showPill(opts),
+        });
+        this._quickShare.enable();
+
         // SlateOS / Pixel Touch On-Screen Keyboard
         this._touchKeyboard = new SlateOSTouchKeyboard({
             settings: this._settings,
@@ -1744,6 +1753,7 @@ export default class SlateOSExtension extends Extension {
                 this._sysMonPanel?.setAccentColor(palette?.hex);
                 this._topOsdPill?.setAccentColor(palette?.hex);
                 this._fileConverter?.setAccentColor(palette?.hex);
+                this._quickShare?.setAccentColor(palette?.hex);
             },
         });
         this._accentTheme.enable();
@@ -1773,6 +1783,7 @@ export default class SlateOSExtension extends Extension {
                 this._phoneWirelessPanel?.repositionIfOpen();
                 this._welcomePopup?.repositionIfOpen();
                 this._powerMenuPanel?.repositionIfOpen();
+                this._quickShare?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             'startup-complete', () => {
@@ -1797,6 +1808,7 @@ export default class SlateOSExtension extends Extension {
                 this._phoneWirelessPanel?.repositionIfOpen();
                 this._welcomePopup?.repositionIfOpen();
                 this._powerMenuPanel?.repositionIfOpen();
+                this._quickShare?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             this
@@ -1833,6 +1845,7 @@ export default class SlateOSExtension extends Extension {
                 this._phoneWirelessPanel?.applyTransparency();
                 this._welcomePopup?.applyTransparency();
                 this._powerMenuPanel?.applyTransparency();
+                this._quickShare?.applyTransparency();
             }),
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
@@ -2008,6 +2021,7 @@ export default class SlateOSExtension extends Extension {
         if (this._isLockScreenMode()) {
             this._topOsdPill?.hide();
             this._fileConverter?.close();
+            this._quickShare?.close({ immediate: true });
             this._touchKeyboard?.close({ immediate: true });
             this._windowPreview?.hideImmediate();
             this._appsPanel?.close({ immediate: true });
@@ -3045,6 +3059,11 @@ export default class SlateOSExtension extends Extension {
         if (this._touchKeyboard) {
             this._touchKeyboard.disable();
             this._touchKeyboard = null;
+        }
+
+        if (this._quickShare) {
+            this._quickShare.disable();
+            this._quickShare = null;
         }
 
         if (this._fileConverter) {

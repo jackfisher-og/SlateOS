@@ -389,8 +389,33 @@ function buildDynamicAccentCss(palette) {
 .slateos-wireless-chip,
 .slateos-welcome-link.primary,
 .slateos-powermenu-icon,
+.slateos-quickshare-badge-icon,
+.slateos-quickshare-device-icon,
 .slateos-osk-key.latched {
     color: ${hex};
+}
+
+.slateos-quickshare-device-card:hover,
+.slateos-quickshare-device-card.drag-hover {
+    background-color: ${soft14};
+    border-color: ${hex};
+}
+
+.slateos-quickshare-pin,
+.slateos-quickshare-bar-fill,
+.slateos-quickshare-primary-btn,
+.slateos-quickshare-device-card.drag-hover .slateos-quickshare-device-badge {
+    background-color: ${hex};
+    color: ${inkHex};
+}
+
+.slateos-quickshare-primary-btn:hover {
+    background-color: ${hoverHex};
+    color: ${inkHex};
+}
+
+.slateos-quickshare-device-card.drag-hover .slateos-quickshare-device-icon {
+    color: ${inkHex};
 }
 
 .slateos-powermenu-icon.danger {

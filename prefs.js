@@ -310,6 +310,41 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             settings,
         });
 
+        // Android Quick Share group
+        const quickShareGroup = new Adw.PreferencesGroup({
+            title: 'Quick Share (Android)',
+            description: 'Drag any file to the top edge of the screen to share with nearby Android devices on the same Wi-Fi network (set phone Quick Share visibility to Everyone).',
+        });
+        shortcutsPage.add(quickShareGroup);
+
+        this._addSwitchRow({
+            group: quickShareGroup,
+            settings,
+            signalIds,
+            key: 'enable-quick-share',
+            title: 'Enable Quick Share Drop-Down',
+            subtitle: 'Show nearby Quick Share devices when dragging files to the top of the screen',
+        });
+
+        this._addSwitchRow({
+            group: quickShareGroup,
+            settings,
+            signalIds,
+            key: 'quick-share-receive-enabled',
+            title: 'Receive Files from Nearby Devices',
+            subtitle: 'Advertise this PC over Quick Share so Android phones can send files to ~/Downloads',
+        });
+
+        this._addTextEntryRow({
+            group: quickShareGroup,
+            settings,
+            signalIds,
+            key: 'quick-share-device-name',
+            title: 'Visible Device Name',
+            subtitle: 'Leave blank to use your system hostname',
+            placeholder: GLib.get_host_name() || 'SlateOS',
+        });
+
         window.connect('close-request', () => {
             for (const id of signalIds)
                 settings.disconnect(id);
@@ -576,6 +611,42 @@ export default class SlateOSPreferences extends ExtensionPreferences {
 
         row.add_suffix(scale);
         row.activatable_widget = scale;
+        group.add(row);
+    }
+
+    _addTextEntryRow({ group, settings, signalIds, key, title, subtitle, placeholder }) {
+        const row = new Adw.ActionRow({ title, subtitle });
+        const entry = new Gtk.Entry({
+            placeholder_text: placeholder,
+            text: settings.get_string(key),
+            width_chars: 20,
+            valign: Gtk.Align.CENTER,
+        });
+
+        let updating = false;
+        entry.connect('changed', () => {
+            if (updating)
+                return;
+            const val = entry.get_text().trim();
+            if (settings.get_string(key) !== val) {
+                updating = true;
+                settings.set_string(key, val);
+                updating = false;
+            }
+        });
+
+        signalIds.push(settings.connect(`changed::${key}`, () => {
+            if (updating)
+                return;
+            const current = settings.get_string(key);
+            if (entry.get_text() !== current) {
+                updating = true;
+                entry.set_text(current);
+                updating = false;
+            }
+        }));
+
+        row.add_suffix(entry);
         group.add(row);
     }
 

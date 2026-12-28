@@ -86,6 +86,21 @@
       <summary>Show Welcome Pop-Up</summary>
       <description>Show the SlateOS welcome pop-up on startup until dismissed with "Do not show again".</description>
     </key>
+    <key name="enable-quick-share" type="b">
+      <default>true</default>
+      <summary>Enable Quick Share</summary>
+      <description>Drop down a Quick Share panel at the top of the screen when dragging files to share with nearby Android devices.</description>
+    </key>
+    <key name="quick-share-receive-enabled" type="b">
+      <default>true</default>
+      <summary>Receive Files via Quick Share</summary>
+      <description>Advertise this Linux PC over Quick Share so nearby Android devices can send files to ~/Downloads.</description>
+    </key>
+    <key name="quick-share-device-name" type="s">
+      <default>''</default>
+      <summary>Quick Share Device Name</summary>
+      <description>Custom display name shown to nearby Android devices (leave blank to use your system hostname).</description>
+    </key>
     <key name="toggle-system-monitor-shortcut" type="as">
       <default><![CDATA[['<Super>c']]]></default>
       <summary>Toggle System Monitor Panel</summary>
