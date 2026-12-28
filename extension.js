@@ -23,6 +23,7 @@ import { FileConverterPinwheel } from './fileConverterPinwheel.js';
 import { FileSearchPanel } from './fileSearchPanel.js';
 import { LockScreenManager } from './lockScreen.js';
 import { PhoneMirrorManager, PhoneWirelessPanel } from './phoneMirror.js';
+import { PointerCursorManager } from './pointerCursor.js';
 import { SystemMonitorPanel } from './systemMonitorPanel.js';
 import { SystemThemeManager } from './systemTheme.js';
 import { TaskManagerPanel } from './taskManagerPanel.js';
@@ -1700,6 +1701,11 @@ export default class SlateOSExtension extends Extension {
             extensionPath: this.path,
         });
 
+        // Hand pointer cursor on all dock icons, top bar buttons, menus, and panel buttons
+        this._pointerCursor = new PointerCursorManager();
+        this._pointerCursor.enable();
+        this._pointerCursor.tagSubtree(this._container);
+
         // Compact Top-Center Status / OSD Pill replacing stock GNOME OSD popups
         this._topOsdPill = new TopBarOsdPill();
         this._topOsdPill.enable();
@@ -2886,6 +2892,11 @@ export default class SlateOSExtension extends Extension {
         if (this._fileConverter) {
             this._fileConverter.disable();
             this._fileConverter = null;
+        }
+
+        if (this._pointerCursor) {
+            this._pointerCursor.disable();
+            this._pointerCursor = null;
         }
 
         if (this._topOsdPill) {
