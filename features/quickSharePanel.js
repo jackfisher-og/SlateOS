@@ -405,7 +405,7 @@ export class QuickShareDropDown {
             return;
 
         const pythonPath = GLib.find_program_in_path('python3');
-        const scriptPath = GLib.build_filenamev([this._extensionPath, 'quickShareHelper.py']);
+        const scriptPath = GLib.build_filenamev([this._extensionPath, 'features', 'quickShareHelper.py']);
         if (!pythonPath || !GLib.file_test(scriptPath, GLib.FileTest.IS_REGULAR))
             return;
 

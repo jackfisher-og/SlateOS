@@ -13,7 +13,7 @@ import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import { PhoneMirrorManager } from './phoneMirror.js';
+import { PhoneMirrorManager } from '../features/phoneMirror.js';
 
 const ICON_SIZE = 28;
 const ICON_PADDING = 5;
@@ -616,7 +616,7 @@ class SlateOSDash extends Dash.Dash {
             return null;
 
         try {
-            const svgPath = GLib.build_filenamev([this._extensionPath, filename]);
+            const svgPath = GLib.build_filenamev([this._extensionPath, 'assets', 'icons', filename]);
             const file = Gio.File.new_for_path(svgPath);
             if (!file.query_exists(null))
                 return null;

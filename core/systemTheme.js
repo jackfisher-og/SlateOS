@@ -663,7 +663,7 @@ export class SystemThemeManager {
             GLib.mkdir_with_parents(destDir, 0o755);
 
             for (const fontName of BUNDLED_FONTS) {
-                const srcPath = GLib.build_filenamev([this._extensionPath, 'fonts', fontName]);
+                const srcPath = GLib.build_filenamev([this._extensionPath, 'assets', 'fonts', fontName]);
                 if (!GLib.file_test(srcPath, GLib.FileTest.IS_REGULAR))
                     continue;
 

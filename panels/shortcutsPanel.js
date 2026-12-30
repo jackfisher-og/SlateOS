@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import { ModalPanelBase } from './modalPanelBase.js';
+import { ModalPanelBase } from '../core/modalPanelBase.js';
 
 const MODIFIER_LABELS = {
     primary: 'Ctrl',

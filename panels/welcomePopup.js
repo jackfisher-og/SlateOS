@@ -4,7 +4,7 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import { ModalPanelBase } from './modalPanelBase.js';
+import { ModalPanelBase } from '../core/modalPanelBase.js';
 
 const BANNER_ASPECT_RATIO = 720 / 1920; // SlateOS_banner.png (1920x720)
 
@@ -120,7 +120,7 @@ export class WelcomePopup extends ModalPanelBase {
             return null;
 
         for (const filename of ['SlateOS_banner.png', 'SlateOS_Banner.png']) {
-            const fullPath = GLib.build_filenamev([this._extensionPath, filename]);
+            const fullPath = GLib.build_filenamev([this._extensionPath, 'assets', filename]);
             const file = Gio.File.new_for_path(fullPath);
             if (file.query_exists(null))
                 return file.get_uri();

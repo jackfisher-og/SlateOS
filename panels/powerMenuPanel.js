@@ -6,7 +6,7 @@ import St from 'gi://St';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import { ModalPanelBase } from './modalPanelBase.js';
+import { ModalPanelBase } from '../core/modalPanelBase.js';
 
 const ACTIONS = [
     {

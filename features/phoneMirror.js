@@ -8,7 +8,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import { ModalPanelBase } from './modalPanelBase.js';
+import { ModalPanelBase } from '../core/modalPanelBase.js';
 
 const POLL_INTERVAL_SECONDS = 4;
 const WIRELESS_POLL_EVERY_N_TICKS = 3; // ~12s between background wireless discovery checks

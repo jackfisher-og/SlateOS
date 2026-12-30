@@ -6,7 +6,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import { ModalPanelBase } from './modalPanelBase.js';
+import { ModalPanelBase } from '../core/modalPanelBase.js';
 
 const SEARCH_DEBOUNCE_MS = 140;
 const MAX_RAW_CANDIDATES = 140;

@@ -10,25 +10,27 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
-import { AccentThemeManager } from './accentTheme.js';
-import { SlateOSAppsPanel } from './appsPanel.js';
-import { ClipboardHistoryPanel } from './clipboardPanel.js';
-import { SlateOSDash } from './dock.js';
-import { FileConverterPinwheel } from './fileConverterPinwheel.js';
-import { FileSearchPanel } from './fileSearchPanel.js';
-import { LockScreenManager } from './lockScreen.js';
-import { PhoneWirelessPanel } from './phoneMirror.js';
-import { PointerCursorManager } from './pointerCursor.js';
-import { PowerMenuPanel } from './powerMenuPanel.js';
-import { QuickShareDropDown } from './quickSharePanel.js';
-import { KeyboardShortcutsPanel } from './shortcutsPanel.js';
-import { SystemMonitorPanel } from './systemMonitorPanel.js';
-import { SystemThemeManager } from './systemTheme.js';
-import { TaskManagerPanel } from './taskManagerPanel.js';
-import { TopBarOsdPill } from './topBarOsdPill.js';
-import { SlateOSTouchKeyboard } from './touchKeyboard.js';
-import { WelcomePopup } from './welcomePopup.js';
-import { DockWindowPreviewPopup } from './windowPreviewPopup.js';
+import { AccentThemeManager } from './core/accentTheme.js';
+import { SlateOSDash } from './core/dock.js';
+import { LockScreenManager } from './core/lockScreen.js';
+import { PointerCursorManager } from './core/pointerCursor.js';
+import { SystemThemeManager } from './core/systemTheme.js';
+import { TopBarOsdPill } from './core/topBarOsdPill.js';
+import { SlateOSTouchKeyboard } from './core/touchKeyboard.js';
+import { DockWindowPreviewPopup } from './core/windowPreviewPopup.js';
+
+import { SlateOSAppsPanel } from './panels/appsPanel.js';
+import { ClipboardHistoryPanel } from './panels/clipboardPanel.js';
+import { FileSearchPanel } from './panels/fileSearchPanel.js';
+import { PowerMenuPanel } from './panels/powerMenuPanel.js';
+import { KeyboardShortcutsPanel } from './panels/shortcutsPanel.js';
+import { SystemMonitorPanel } from './panels/systemMonitorPanel.js';
+import { TaskManagerPanel } from './panels/taskManagerPanel.js';
+import { WelcomePopup } from './panels/welcomePopup.js';
+
+import { FileConverterPinwheel } from './features/fileConverterPinwheel.js';
+import { PhoneWirelessPanel } from './features/phoneMirror.js';
+import { QuickShareDropDown } from './features/quickSharePanel.js';
 
 const SUPER_DOUBLE_TAP_MS = 550;
 const SUPER_DEDUP_US = 80_000;

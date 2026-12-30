@@ -1,4 +1,4 @@
-![SlateOS](SlateOS_banner.png)
+![SlateOS](assets/SlateOS_banner.png)
 
 # SlateOS
 
