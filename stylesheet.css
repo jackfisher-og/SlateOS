@@ -2974,6 +2974,27 @@
     padding: 0 2px;
 }
 
+.slateos-apps-recent-card {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    padding: 10px 8px 6px 8px;
+    margin-bottom: 4px;
+    spacing: 4px;
+}
+
+.slateos-apps-section-label {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #c8cdfa;
+    padding: 0 8px 2px 8px;
+}
+
+.slateos-apps-section-label.all-apps {
+    padding: 4px 8px 0 8px;
+}
+
 /* ============================================================================
  * SlateOS — Consolidated Light Theme (#F7F7F7 Primary Surface)
  * ============================================================================ */
@@ -3934,4 +3955,9 @@
     color: #1a1a1e;
     background-color: #eceef4;
     border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.slateos-light-theme .slateos-apps-recent-card {
+    background-color: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(0, 0, 0, 0.07);
 }

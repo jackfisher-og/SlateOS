@@ -6,6 +6,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import { applyPanelBlur } from './modalPanelBase.js';
+
 const SHOW_DELAY_MS = 300;
 const HIDE_DELAY_MS = 220;
 const MAX_PREVIEW_WINDOWS = 5;
@@ -89,6 +91,14 @@ export class DockWindowPreviewPopup {
         this._popup.set_style(
             `background-color: rgba(${rgb}, ${alpha.toFixed(2)});`
         );
+
+        let blurEnabled = false;
+        try {
+            blurEnabled = this._settings.get_boolean('enable-panel-blur');
+        } catch {
+            blurEnabled = false;
+        }
+        applyPanelBlur(this._popup, blurEnabled && alpha < 0.99, { radius: 20 });
     }
 
     _cancelShowTimer() {

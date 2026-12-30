@@ -7,6 +7,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import { applyPanelBlur } from '../core/modalPanelBase.js';
+
 const DRAG_POLL_MS = 30;
 const SCAN_POLL_MS = 4000;
 const TOP_TRIGGER_MARGIN = 26;
@@ -1123,6 +1125,14 @@ export class QuickShareDropDown {
         this._panel.set_style(
             `background-color: rgba(${rgb}, ${alpha.toFixed(2)});`
         );
+
+        let blurEnabled = false;
+        try {
+            blurEnabled = this._settings.get_boolean('enable-panel-blur');
+        } catch {
+            blurEnabled = false;
+        }
+        applyPanelBlur(this._panel, blurEnabled && alpha < 0.99, { radius: 22 });
     }
 
     _positionPanel() {

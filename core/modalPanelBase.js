@@ -4,6 +4,37 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+const BLUR_EFFECT_NAME = 'slateos-blur';
+
+export function applyPanelBlur(actor, enabled, { radius = 24 } = {}) {
+    if (!actor)
+        return;
+
+    const existing = actor.get_effect?.(BLUR_EFFECT_NAME);
+    if (!enabled) {
+        if (existing)
+            actor.remove_effect_by_name(BLUR_EFFECT_NAME);
+        return;
+    }
+
+    if (existing)
+        return;
+
+    try {
+        const effect = new Shell.BlurEffect({
+            mode: Shell.BlurMode.BACKGROUND,
+            brightness: 1.0,
+        });
+        if ('radius' in effect)
+            effect.radius = radius;
+        else if ('sigma' in effect)
+            effect.sigma = radius;
+        actor.add_effect_with_name(BLUR_EFFECT_NAME, effect);
+    } catch {
+        // BlurEffect unavailable on this compositor/GPU
+    }
+}
+
 /**
  * Shared base class for SlateOS centered / floating modal overlay panels.
  * Centralizes backdrop handling, outside-click dismissal, Main.pushModal/popModal,
@@ -163,6 +194,14 @@ export class ModalPanelBase {
         this._panel.set_style(
             `background-color: rgba(${rgb}, ${alpha.toFixed(2)});${extra}`
         );
+
+        let blurEnabled = false;
+        try {
+            blurEnabled = this._settings.get_boolean('enable-panel-blur');
+        } catch {
+            blurEnabled = false;
+        }
+        applyPanelBlur(this._panel, blurEnabled && alpha < 0.99);
     }
 
     _positionPanel() {

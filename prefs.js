@@ -17,6 +17,15 @@ const MODIFIER_KEYS = new Set([
     Gdk.KEY_Caps_Lock,
 ]);
 
+const TIME_SLOTS = [];
+for (let h = 0; h < 24; h++) {
+    for (const m of [0, 30]) {
+        TIME_SLOTS.push(
+            `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+        );
+    }
+}
+
 export default class SlateOSPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
@@ -46,11 +55,16 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             settings.reset('dock-mode');
             settings.reset('auto-hide-dock');
             settings.reset('dock-transparency');
+            settings.reset('enable-panel-blur');
             settings.reset('icon-gap');
             settings.reset('enable-window-previews');
+            settings.reset('enable-recent-apps-strip');
             settings.reset('topbar-pills');
             settings.reset('accent-mode');
             settings.reset('theme-mode');
+            settings.reset('auto-theme-schedule');
+            settings.reset('theme-light-start');
+            settings.reset('theme-dark-start');
         });
         dockGroup.set_header_suffix(resetButton);
 
@@ -88,6 +102,15 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             formatValue: value => `${value}%`,
         });
 
+        this._addSwitchRow({
+            group: dockGroup,
+            settings,
+            signalIds,
+            key: 'enable-panel-blur',
+            title: 'Frosted-Glass Panel Blur',
+            subtitle: 'Apply subtle background blur behind translucent panels, Quick Settings, Date Menu, and dock',
+        });
+
         this._addSliderRow({
             group: dockGroup,
             settings,
@@ -118,6 +141,15 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             key: 'topbar-pills',
             title: 'Top Bar Pill Clusters',
             subtitle: 'Wrap desktop top bar buttons in translucent pills until a window is maximized',
+        });
+
+        this._addSwitchRow({
+            group: dockGroup,
+            settings,
+            signalIds,
+            key: 'enable-recent-apps-strip',
+            title: 'Recent Apps Strip in Apps Panel',
+            subtitle: 'Show a quick-launch row of your 6 most-used apps at the top of the Apps Panel',
         });
 
         // Material You Accent group
@@ -162,6 +194,54 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             values: ['dark', 'light'],
             labels: ['Dark', 'Light'],
         });
+
+        this._addSwitchRow({
+            group: themeGroup,
+            settings,
+            signalIds,
+            key: 'auto-theme-schedule',
+            title: 'Auto Schedule Light / Dark',
+            subtitle: 'Automatically switch between Light and Dark themes on a daily schedule',
+        });
+
+        const lightStartRow = this._addComboRow({
+            group: themeGroup,
+            settings,
+            signalIds,
+            key: 'theme-light-start',
+            title: 'Light Theme Starts',
+            subtitle: 'Local time to switch automatically to Light (#F7F7F7)',
+            values: TIME_SLOTS,
+            labels: TIME_SLOTS,
+        });
+
+        const darkStartRow = this._addComboRow({
+            group: themeGroup,
+            settings,
+            signalIds,
+            key: 'theme-dark-start',
+            title: 'Dark Theme Starts',
+            subtitle: 'Local time to switch automatically to Dark (#1A1A1A)',
+            values: TIME_SLOTS,
+            labels: TIME_SLOTS,
+        });
+
+        const syncScheduleSensitivity = () => {
+            const on = settings.get_boolean('auto-theme-schedule');
+            lightStartRow.sensitive = on;
+            darkStartRow.sensitive = on;
+        };
+        syncScheduleSensitivity();
+        signalIds.push(settings.connect('changed::auto-theme-schedule', syncScheduleSensitivity));
+
+        // Backup & Restore (JSON Export / Import)
+        const backupGroup = new Adw.PreferencesGroup({
+            title: 'Backup & Restore',
+            description: 'Export all SlateOS preferences and custom hotkeys to a JSON file, or import a saved backup.',
+        });
+        appearancePage.add(backupGroup);
+
+        this._addBackupRestoreRows({ window, group: backupGroup, settings });
 
         // ====================================================================
         // Page 2: Panels & Shortcuts
@@ -411,6 +491,7 @@ export default class SlateOSPreferences extends ExtensionPreferences {
         }));
 
         group.add(row);
+        return row;
     }
 
     _addSwitchRow({ group, settings, signalIds, key, title, subtitle }) {
@@ -884,5 +965,187 @@ export default class SlateOSPreferences extends ExtensionPreferences {
         } catch (e) {
             callback(false, e.message);
         }
+    }
+
+    _showToast(window, title) {
+        try {
+            window.add_toast(new Adw.Toast({ title, timeout: 3 }));
+        } catch {
+            // Fallback if add_toast unavailable
+        }
+    }
+
+    _addBackupRestoreRows({ window, group, settings }) {
+        const exportRow = new Adw.ActionRow({
+            title: 'Export Settings',
+            subtitle: 'Save all SlateOS preferences and hotkeys to a JSON file',
+        });
+        const exportBtn = new Gtk.Button({
+            label: 'Export…',
+            valign: Gtk.Align.CENTER,
+        });
+        exportBtn.connect('clicked', () => this._exportSettingsJson(window, settings));
+        exportRow.add_suffix(exportBtn);
+        exportRow.activatable_widget = exportBtn;
+        group.add(exportRow);
+
+        const importRow = new Adw.ActionRow({
+            title: 'Import Settings',
+            subtitle: 'Restore SlateOS preferences and hotkeys from a previously exported JSON file',
+        });
+        const importBtn = new Gtk.Button({
+            label: 'Import…',
+            valign: Gtk.Align.CENTER,
+        });
+        importBtn.connect('clicked', () => this._importSettingsJson(window, settings));
+        importRow.add_suffix(importBtn);
+        importRow.activatable_widget = importBtn;
+        group.add(importRow);
+    }
+
+    _exportSettingsJson(window, settings) {
+        const schema = settings.settings_schema;
+        if (!schema)
+            return;
+
+        const data = {};
+        for (const key of schema.list_keys()) {
+            const typeStr = schema.get_key(key).get_value_type().dup_string();
+            if (typeStr === 'b')
+                data[key] = settings.get_boolean(key);
+            else if (typeStr === 'i')
+                data[key] = settings.get_int(key);
+            else if (typeStr === 's')
+                data[key] = settings.get_string(key);
+            else if (typeStr === 'as')
+                data[key] = settings.get_strv(key);
+        }
+
+        const payload = JSON.stringify({
+            format: 'slateos-settings',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            settings: data,
+        }, null, 2);
+
+        const dialog = new Gtk.FileDialog({
+            title: 'Export SlateOS Settings',
+            initial_name: 'slateos-settings.json',
+        });
+
+        const filter = new Gtk.FileFilter();
+        filter.set_name('JSON Files (*.json)');
+        filter.add_pattern('*.json');
+        const filters = new Gio.ListStore({ item_type: Gtk.FileFilter.$gtype });
+        filters.append(filter);
+        dialog.set_filters(filters);
+
+        dialog.save(window, null, (dlg, res) => {
+            try {
+                const file = dlg.save_finish(res);
+                if (!file)
+                    return;
+                const bytes = new TextEncoder().encode(payload);
+                file.replace_contents_async(
+                    bytes,
+                    null,
+                    false,
+                    Gio.FileCreateFlags.REPLACE_DESTINATION,
+                    null,
+                    (f, writeRes) => {
+                        try {
+                            f.replace_contents_finish(writeRes);
+                            this._showToast(window, `Exported ${Object.keys(data).length} SlateOS settings`);
+                        } catch (e) {
+                            this._showToast(window, `Export failed: ${e.message}`);
+                        }
+                    }
+                );
+            } catch {
+                // User cancelled save dialog
+            }
+        });
+    }
+
+    _importSettingsJson(window, settings) {
+        const schema = settings.settings_schema;
+        if (!schema)
+            return;
+
+        const dialog = new Gtk.FileDialog({
+            title: 'Import SlateOS Settings',
+        });
+
+        const filter = new Gtk.FileFilter();
+        filter.set_name('JSON Files (*.json)');
+        filter.add_pattern('*.json');
+        const filters = new Gio.ListStore({ item_type: Gtk.FileFilter.$gtype });
+        filters.append(filter);
+        dialog.set_filters(filters);
+
+        dialog.open(window, null, (dlg, res) => {
+            try {
+                const file = dlg.open_finish(res);
+                if (!file)
+                    return;
+
+                file.load_contents_async(null, (f, readRes) => {
+                    try {
+                        const [ok, bytes] = f.load_contents_finish(readRes);
+                        if (!ok || !bytes) {
+                            this._showToast(window, 'Could not read settings file');
+                            return;
+                        }
+
+                        const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+                        const entries = parsed?.format === 'slateos-settings' && typeof parsed.settings === 'object'
+                            ? parsed.settings
+                            : (parsed && typeof parsed === 'object' ? parsed : null);
+
+                        if (!entries) {
+                            this._showToast(window, 'Invalid SlateOS settings JSON file');
+                            return;
+                        }
+
+                        let applied = 0;
+                        for (const key of schema.list_keys()) {
+                            if (!(key in entries))
+                                continue;
+                            const val = entries[key];
+                            const schemaKey = schema.get_key(key);
+                            const typeStr = schemaKey.get_value_type().dup_string();
+
+                            try {
+                                let variant = null;
+                                if (typeStr === 'b' && typeof val === 'boolean')
+                                    variant = GLib.Variant.new_boolean(val);
+                                else if (typeStr === 'i' && typeof val === 'number' && Number.isFinite(val))
+                                    variant = GLib.Variant.new_int32(Math.round(val));
+                                else if (typeStr === 's' && typeof val === 'string')
+                                    variant = GLib.Variant.new_string(val);
+                                else if (typeStr === 'as' && Array.isArray(val) && val.every(x => typeof x === 'string'))
+                                    variant = GLib.Variant.new_strv(val);
+
+                                if (variant && schemaKey.range_check(variant)) {
+                                    settings.set_value(key, variant);
+                                    applied++;
+                                }
+                            } catch {
+                                // Skip incompatible individual key
+                            }
+                        }
+
+                        if (applied > 0)
+                            this._showToast(window, `Imported ${applied} SlateOS settings`);
+                        else
+                            this._showToast(window, 'No valid SlateOS settings found in file');
+                    } catch (e) {
+                        this._showToast(window, `Import failed: ${e.message}`);
+                    }
+                });
+            } catch {
+                // User cancelled open dialog
+            }
+        });
     }
 }

@@ -407,6 +407,7 @@ function buildDynamicAccentCss(palette) {
 .slateos-filesearch-calc-value,
 .slateos-taskmgr-section,
 .slateos-shortcuts-section,
+.slateos-apps-section-label,
 .slateos-taskmgr-row-icon,
 .slateos-clipboard-pin-btn.pinned,
 .slateos-apps-url-icon,

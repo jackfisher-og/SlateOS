@@ -13,8 +13,10 @@ import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewContro
 import { AccentThemeManager } from './core/accentTheme.js';
 import { SlateOSDash } from './core/dock.js';
 import { LockScreenManager } from './core/lockScreen.js';
+import { applyPanelBlur } from './core/modalPanelBase.js';
 import { PointerCursorManager } from './core/pointerCursor.js';
 import { SystemThemeManager } from './core/systemTheme.js';
+import { ThemeScheduler } from './core/themeScheduler.js';
 import { TopBarOsdPill } from './core/topBarOsdPill.js';
 import { SlateOSTouchKeyboard } from './core/touchKeyboard.js';
 import { DockWindowPreviewPopup } from './core/windowPreviewPopup.js';
@@ -178,6 +180,8 @@ export default class SlateOSExtension extends Extension {
         this._systemTheme = new SystemThemeManager(this.path);
         this._systemTheme.installFonts();
         this._syncSystemTheme();
+        this._themeScheduler = new ThemeScheduler({ settings: this._settings });
+        this._themeScheduler.enable();
         this._applyQuickSettingsStyle();
         this._applyDateMenuStyle();
         this._applyOverviewBackgroundStyle();
@@ -301,6 +305,17 @@ export default class SlateOSExtension extends Extension {
                 this._windowPreview?.applyTransparency();
                 this._applyPanelsTransparency();
                 this._quickShare?.applyTransparency();
+            }),
+            this._settings.connect('changed::enable-panel-blur', () => {
+                this._dash.applyTransparency();
+                this._windowPreview?.applyTransparency();
+                this._applyPanelsTransparency();
+                this._quickShare?.applyTransparency();
+                this._updateQuickSettingsBg();
+                this._updateDateMenuBg();
+            }),
+            this._settings.connect('changed::enable-recent-apps-strip', () => {
+                this._getPanel('apps', { create: false })?.refreshRecentStrip();
             }),
             this._settings.connect('changed::icon-gap', () => {
                 this._dash.applyIconGap();
@@ -913,6 +928,7 @@ export default class SlateOSExtension extends Extension {
             this._updateGeometry();
             this._updatePanelBackground();
             this._moveDateMenuLeft();
+            this._themeScheduler?.syncNow();
             this._maybeShowWelcomePopup();
         }
     }
@@ -1046,11 +1062,20 @@ export default class SlateOSExtension extends Extension {
         this._lockScreen?.setLightMode?.(isLight);
     }
 
+    _isPanelBlurEnabled() {
+        try {
+            return Boolean(this._settings?.get_boolean('enable-panel-blur'));
+        } catch {
+            return false;
+        }
+    }
+
     _updateQuickSettingsBg() {
         const qsMenu = Main.panel?.statusArea?.quickSettings?.menu;
         if (!qsMenu?.box)
             return;
         qsMenu.box.set_style(`background-color: ${this._getThemeSurfaceRgba(0.9)};`);
+        applyPanelBlur(qsMenu.box, this._isPanelBlurEnabled(), { radius: 24 });
     }
 
     _applyQuickSettingsStyle() {
@@ -1069,6 +1094,7 @@ export default class SlateOSExtension extends Extension {
         if (!qsMenu?.box)
             return;
 
+        applyPanelBlur(qsMenu.box, false);
         qsMenu.actor?.remove_style_class_name('slateos-qs-root');
         qsMenu.box.remove_style_class_name('slateos-quick-settings');
         qsMenu.box.set_style(this._prevQuickSettingsBoxStyle ?? null);
@@ -1080,6 +1106,7 @@ export default class SlateOSExtension extends Extension {
         if (!dateMenu?.box)
             return;
         dateMenu.box.set_style(`background-color: ${this._getThemeSurfaceRgba(0.9)};`);
+        applyPanelBlur(dateMenu.box, this._isPanelBlurEnabled(), { radius: 24 });
     }
 
     _applyDateMenuStyle() {
@@ -1098,6 +1125,7 @@ export default class SlateOSExtension extends Extension {
         if (!dateMenu?.box)
             return;
 
+        applyPanelBlur(dateMenu.box, false);
         dateMenu.actor?.remove_style_class_name('slateos-date-root');
         dateMenu.box.remove_style_class_name('slateos-date-menu');
         dateMenu.box.set_style(this._prevDateMenuBoxStyle ?? null);
@@ -1737,6 +1765,10 @@ export default class SlateOSExtension extends Extension {
         Main.uiGroup?.remove_style_class_name('slateos-light-theme');
         Main.layoutManager?.screenShieldGroup?.remove_style_class_name('slateos-light-theme');
 
+        if (this._themeScheduler) {
+            this._themeScheduler.disable();
+            this._themeScheduler = null;
+        }
         if (this._systemTheme) {
             this._systemTheme.restore();
             this._systemTheme.removeFonts();

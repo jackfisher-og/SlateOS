@@ -10,10 +10,21 @@ import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import { applyPanelBlur } from '../core/modalPanelBase.js';
+
 const GRID_COLUMNS = 6;
 const LAUNCHER_ICON_SIZE = 36;
 const LAUNCHER_ICON_PADDING = 6;
 const LAUNCHER_CIRCULAR_SIZE = LAUNCHER_ICON_SIZE + LAUNCHER_ICON_PADDING * 2; // 48px
+const APP_USAGE_SAVE_DELAY_MS = 1000;
+
+function getAppUsageCachePath() {
+    return GLib.build_filenamev([
+        GLib.get_user_cache_dir(),
+        'slateos',
+        'app-usage.json',
+    ]);
+}
 
 function getDefaultBrowserGIcon() {
     try {
@@ -63,7 +74,10 @@ export class SlateOSAppsPanel {
         this._gridDirty = true;
         this._superKeyDown = false;
         this._superComboUsed = false;
+        this._appUsage = new Map(); // appId -> { count: number, lastUsed: number }
+        this._usageSaveId = 0;
 
+        this._loadUsageFromDisk();
         this._buildUI();
         this._refreshInstalledApps();
 
@@ -294,6 +308,7 @@ export class SlateOSAppsPanel {
 
             if (this._filteredApps.length > 0) {
                 const app = this._filteredApps[0];
+                this._recordAppLaunch(app);
                 this.close();
                 app.activate();
                 return;
@@ -344,6 +359,120 @@ export class SlateOSAppsPanel {
             `background-color: rgba(${rgb}, ${alpha.toFixed(2)}); ` +
             `box-shadow: none;`
         );
+
+        let blurEnabled = false;
+        try {
+            blurEnabled = this._settings.get_boolean('enable-panel-blur');
+        } catch {
+            blurEnabled = false;
+        }
+        applyPanelBlur(this._panel, blurEnabled && alpha < 0.99, { radius: 24 });
+    }
+
+    _loadUsageFromDisk() {
+        try {
+            const path = getAppUsageCachePath();
+            if (!GLib.file_test(path, GLib.FileTest.IS_REGULAR))
+                return;
+            const [ok, bytes] = GLib.file_get_contents(path);
+            if (!ok || !bytes)
+                return;
+            const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+            if (!parsed || typeof parsed !== 'object')
+                return;
+            for (const [id, entry] of Object.entries(parsed)) {
+                if (entry && typeof entry.count === 'number') {
+                    this._appUsage.set(id, {
+                        count: entry.count,
+                        lastUsed: typeof entry.lastUsed === 'number' ? entry.lastUsed : 0,
+                    });
+                }
+            }
+        } catch {
+            // Ignore unreadable usage cache
+        }
+    }
+
+    _scheduleSaveUsage() {
+        if (this._usageSaveId)
+            return;
+        this._usageSaveId = GLib.timeout_add(GLib.PRIORITY_LOW, APP_USAGE_SAVE_DELAY_MS, () => {
+            this._usageSaveId = 0;
+            this._flushUsageToDisk();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _flushUsageToDisk() {
+        try {
+            const path = getAppUsageCachePath();
+            GLib.mkdir_with_parents(GLib.path_get_dirname(path), 0o755);
+            const obj = {};
+            for (const [id, entry] of this._appUsage.entries())
+                obj[id] = entry;
+            GLib.file_set_contents(path, JSON.stringify(obj));
+        } catch {
+            // Ignore cache write errors
+        }
+    }
+
+    _recordAppLaunch(app) {
+        const id = app?.get_id?.();
+        if (!id)
+            return;
+        const prev = this._appUsage.get(id) ?? { count: 0, lastUsed: 0 };
+        this._appUsage.set(id, {
+            count: prev.count + 1,
+            lastUsed: Date.now(),
+        });
+        this._gridDirty = true;
+        this._scheduleSaveUsage();
+    }
+
+    _getRecentApps() {
+        const appById = new Map();
+        for (const app of this._allApps) {
+            const id = app.get_id?.();
+            if (id)
+                appById.set(id, app);
+        }
+
+        const scores = new Map();
+
+        // Seed with GNOME's built-in Shell.AppUsage most-used list
+        try {
+            const mostUsed = Shell.AppUsage.get_default()?.get_most_used?.() ?? [];
+            const total = mostUsed.length;
+            for (let i = 0; i < total; i++) {
+                const id = mostUsed[i]?.get_id?.();
+                if (id && appById.has(id))
+                    scores.set(id, (scores.get(id) ?? 0) + (total - i) * 1.5);
+            }
+        } catch {
+            // Shell.AppUsage unavailable
+        }
+
+        // Blend SlateOS's own launch counts & recency
+        const now = Date.now();
+        for (const [id, entry] of this._appUsage.entries()) {
+            if (!appById.has(id))
+                continue;
+            const ageHours = Math.max(0, (now - entry.lastUsed) / 3_600_000);
+            const recencyBoost = Math.max(0, 12 - ageHours * 0.25);
+            scores.set(id, (scores.get(id) ?? 0) + entry.count * 4 + recencyBoost);
+        }
+
+        return [...scores.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, GRID_COLUMNS)
+            .map(([id]) => appById.get(id))
+            .filter(Boolean);
+    }
+
+    refreshRecentStrip() {
+        this._gridDirty = true;
+        if (this._isOpen)
+            this._rebuildGrid();
     }
 
     _refreshInstalledApps() {
@@ -569,6 +698,56 @@ export class SlateOSAppsPanel {
             return;
         }
 
+        let showRecent = false;
+        try {
+            showRecent = rawQuery.length === 0 &&
+                Boolean(this._settings?.get_boolean('enable-recent-apps-strip'));
+        } catch {
+            showRecent = false;
+        }
+
+        if (showRecent) {
+            const recentApps = this._getRecentApps();
+            if (recentApps.length > 0) {
+                const recentCard = new St.BoxLayout({
+                    style_class: 'slateos-apps-recent-card',
+                    orientation: Clutter.Orientation.VERTICAL,
+                    x_expand: true,
+                });
+
+                recentCard.add_child(new St.Label({
+                    style_class: 'slateos-apps-section-label',
+                    text: 'RECENT & FREQUENT',
+                    x_align: Clutter.ActorAlign.START,
+                }));
+
+                const recentRow = new St.BoxLayout({
+                    style_class: 'slateos-apps-row',
+                    orientation: Clutter.Orientation.HORIZONTAL,
+                    x_expand: true,
+                });
+                recentRow.layout_manager.homogeneous = true;
+
+                for (const app of recentApps)
+                    recentRow.add_child(this._createAppTile(app));
+                for (let pad = recentApps.length; pad < GRID_COLUMNS; pad++) {
+                    recentRow.add_child(new St.Widget({
+                        style_class: 'slateos-app-tile-spacer',
+                        x_expand: true,
+                    }));
+                }
+
+                recentCard.add_child(recentRow);
+                this._gridContainer.add_child(recentCard);
+
+                this._gridContainer.add_child(new St.Label({
+                    style_class: 'slateos-apps-section-label all-apps',
+                    text: 'ALL APPS',
+                    x_align: Clutter.ActorAlign.START,
+                }));
+            }
+        }
+
         for (let i = 0; i < this._filteredApps.length; i += GRID_COLUMNS) {
             const row = new St.BoxLayout({
                 style_class: 'slateos-apps-row',
@@ -671,6 +850,7 @@ export class SlateOSAppsPanel {
             if (btn === 3)
                 return Clutter.EVENT_STOP;
             if (btn === 2) {
+                this._recordAppLaunch(app);
                 this.close();
                 app.open_new_window(-1);
                 return Clutter.EVENT_STOP;
@@ -691,6 +871,7 @@ export class SlateOSAppsPanel {
         });
 
         tile.connect('clicked', () => {
+            this._recordAppLaunch(app);
             this.close();
             app.activate();
         });
@@ -907,6 +1088,12 @@ export class SlateOSAppsPanel {
 
     destroy() {
         this._closeContextMenu();
+
+        if (this._usageSaveId) {
+            GLib.Source.remove(this._usageSaveId);
+            this._usageSaveId = 0;
+            this._flushUsageToDisk();
+        }
 
         if (this._grab) {
             Main.popModal(this._grab);

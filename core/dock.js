@@ -14,6 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import { PhoneMirrorManager } from '../features/phoneMirror.js';
+import { applyPanelBlur } from './modalPanelBase.js';
 
 const ICON_SIZE = 28;
 const ICON_PADDING = 5;
@@ -946,6 +947,14 @@ class SlateOSDash extends Dash.Dash {
             `margin: ${margin}; ` +
             `box-shadow: none;`
         );
+
+        let blurEnabled = false;
+        try {
+            blurEnabled = this._settings.get_boolean('enable-panel-blur');
+        } catch {
+            blurEnabled = false;
+        }
+        applyPanelBlur(this._background, blurEnabled && alpha < 0.99, { radius: 22 });
     }
 
     _applyDividerSpacing() {

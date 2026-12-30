@@ -87,7 +87,7 @@ Disabling SlateOS automatically restores your previous system fonts, Fontconfig 
 - **Slate Launcher Pill & First-Run Welcome**: Features a slate pill launcher button on the left side of the dock and a centered welcome pop-up on first launch with **Continue** and **Do not show again** actions.
 
 ### Launcher & Workspaces
-- **Floating Alphabetical Apps Panel**: Clicking the launcher pill or tapping **`Super`** opens a centered `#1a1a1a` 6-column searchable grid of installed apps. The search bar activates only when tapped or clicked (avoiding accidental on-screen keyboard pop-ups), and typing any `https://` URL displays an instant card to open it in your default browser.
+- **Floating Alphabetical Apps Panel**: Clicking the launcher pill or tapping **`Super`** opens a centered `0.90`-opacity 6-column searchable grid of installed apps with an optional **Recent & Frequent** top strip of your 6 most-used apps. The search bar stays unfocused on open (activating on tap or as soon as you start typing), and typing any `https://` URL or web query lets you open or search directly in your default browser.
 - **Native Right-Click App Menus**: Right-clicking any app tile opens GNOME's native application context menu (pin/unpin, new window, app details, etc.).
 - **Dedicated Workspaces View**: Double-tapping **`Super`** opens GNOME's Workspaces View against a matching `#1a1a1a` background, while GNOME's built-in App Grid is disabled.
 
@@ -122,12 +122,15 @@ Configure everything live in **Extension Manager** → **SlateOS** → **Setting
 ### Appearance Tab
 - **Dock Layout**: Switch between **Full** and **Floating**.
 - **Auto Hide Dock**: Hide the dock automatically only when a window is maximized so apps use the full screen height; stays visible when no window is maximized, and slides up on top of maximized windows when moving the cursor to the bottom edge (off by default).
-- **Dock Transparency**: Slider from `0%` (solid) to `100%` (fully transparent), synced across the dock and floating panels.
+- **Dock Transparency**: Slider from `0%` (solid dock / `0.90`-opacity panels) to `100%` (fully transparent), synced across the dock and floating panels.
+- **Frosted-Glass Panel Blur**: Toggle subtle background blur (`Shell.BlurEffect`) behind translucent panels, Quick Settings, Date Menu, and the dock.
 - **Icon Gap**: Slider from `0 px` to `48 px` controlling spacing between dock icons.
 - **Dock Hover Window Previews**: Toggle live window preview popups above open dock icons.
 - **Top Bar Pill Clusters**: Toggle translucent desktop top bar pills.
+- **Recent Apps Strip in Apps Panel**: Toggle the top 6-app frequent/recent launch row inside the Apps Panel.
 - **Material You Accent Color**: Choose **Auto (Wallpaper)** or a preset (**Lavender**, **Pixel Blue**, **Sage Green**, **Peach**, **Rose**).
-- **Theme**: Dropdown selector to switch between **Dark** (default, `#1a1a1a`) and **Light** (`#F7F7F7`) across SlateOS surfaces and GTK3/GTK4 applications.
+- **Theme & Auto Schedule**: Switch between **Dark** (default, `#1a1a1a`) and **Light** (`#F7F7F7`), or enable **Auto Schedule Light / Dark** with custom daily start times.
+- **Backup & Restore**: One-click **Export Settings…** and **Import Settings…** to save or restore all SlateOS preferences and custom hotkeys as JSON.
 
 ### Panels & Shortcuts Tab
 - **Global Hotkeys**: Rebind or reset shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, **File Converter Pinwheel**, **Power Options**, and **Keyboard Shortcuts**.
