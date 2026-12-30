@@ -1,11 +1,12 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import { ModalPanelBase } from './modalPanelBase.js';
 
 const ACTIONS = [
     {
@@ -51,128 +52,101 @@ function isSuperKeySymbol(symbol) {
     );
 }
 
-export class PowerMenuPanel {
+export class PowerMenuPanel extends ModalPanelBase {
     constructor({ settings, onToggleShortcut = null }) {
-        this._settings = settings;
+        super({
+            settings,
+            backdropName: 'slateOSPowerMenuBackdrop',
+            backdropClass: 'slateos-powermenu-backdrop',
+            panelName: 'slateOSPowerMenuPanel',
+            panelClass: 'slateos-powermenu-panel',
+            maxAlpha: 0.90,
+            animation: 'slide',
+            openDurationMs: 180,
+            closeDurationMs: 120,
+            canFocusBackdrop: true,
+            lazyUI: true,
+        });
         this._onToggleShortcut = onToggleShortcut;
         this._systemActions = SystemActions.getDefault();
-
-        this._isOpen = false;
-        this._grab = null;
         this._selectedIndex = -1;
         this._actionButtons = [];
         this._superKeyDown = false;
         this._superComboUsed = false;
-
-        this._buildUI();
     }
 
-    get isOpen() {
-        return this._isOpen;
-    }
+    _onCapturedEvent(event) {
+        const type = event.type();
 
-    _buildUI() {
-        this._backdrop = new St.Widget({
-            name: 'slateOSPowerMenuBackdrop',
-            style_class: 'slateos-powermenu-backdrop',
-            reactive: true,
-            can_focus: true,
-            visible: false,
-        });
+        if (type === Clutter.EventType.BUTTON_PRESS) {
+            if (this._superKeyDown)
+                this._superComboUsed = true;
+            return Clutter.EVENT_PROPAGATE;
+        }
 
-        this._backdrop.connect('button-press-event', (_actor, event) => {
-            const [stageX, stageY] = event.get_coords();
-            const [panelX, panelY] = this._panel.get_transformed_position();
-            const [panelW, panelH] = this._panel.get_transformed_size();
+        if (type === Clutter.EventType.KEY_PRESS) {
+            const sym = event.get_key_symbol();
+            const state = event.get_state();
 
-            const insidePanel =
-                stageX >= panelX && stageX <= panelX + panelW &&
-                stageY >= panelY && stageY <= panelY + panelH;
+            if (isSuperKeySymbol(sym)) {
+                this._superKeyDown = true;
+                this._superComboUsed = false;
+                return Clutter.EVENT_PROPAGATE;
+            }
+            if (this._superKeyDown)
+                this._superComboUsed = true;
 
-            if (!insidePanel) {
+            // Pressing Ctrl+Alt+Delete again closes the panel
+            const hasCtrl = Boolean(state & Clutter.ModifierType.CONTROL_MASK);
+            const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
+            if (hasCtrl && hasAlt && sym === Clutter.KEY_Delete) {
+                if (this._onToggleShortcut)
+                    this._onToggleShortcut();
+                else
+                    this.close();
+                return Clutter.EVENT_STOP;
+            }
+
+            if (sym === Clutter.KEY_Escape) {
                 this.close();
                 return Clutter.EVENT_STOP;
             }
-            return Clutter.EVENT_PROPAGATE;
-        });
 
-        this._backdrop.connect('captured-event', (_actor, event) => {
-            const type = event.type();
-
-            if (type === Clutter.EventType.BUTTON_PRESS) {
-                if (this._superKeyDown)
-                    this._superComboUsed = true;
-                return Clutter.EVENT_PROPAGATE;
+            if (sym === Clutter.KEY_Right || sym === Clutter.KEY_Tab) {
+                this._moveSelection(1);
+                return Clutter.EVENT_STOP;
             }
 
-            if (type === Clutter.EventType.KEY_PRESS) {
-                const sym = event.get_key_symbol();
-                const state = event.get_state();
+            if (sym === Clutter.KEY_Left || sym === Clutter.KEY_ISO_Left_Tab) {
+                this._moveSelection(-1);
+                return Clutter.EVENT_STOP;
+            }
 
-                if (isSuperKeySymbol(sym)) {
-                    this._superKeyDown = true;
-                    this._superComboUsed = false;
-                    return Clutter.EVENT_PROPAGATE;
+            if (sym === Clutter.KEY_Return || sym === Clutter.KEY_KP_Enter || sym === Clutter.KEY_space) {
+                if (this._selectedIndex >= 0 && this._actionButtons[this._selectedIndex]) {
+                    const entry = this._actionButtons[this._selectedIndex];
+                    if (entry.btn.reactive)
+                        this._triggerAction(entry.action);
                 }
-                if (this._superKeyDown)
-                    this._superComboUsed = true;
-
-                // Pressing Ctrl+Alt+Delete again closes the panel
-                const hasCtrl = Boolean(state & Clutter.ModifierType.CONTROL_MASK);
-                const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
-                if (hasCtrl && hasAlt && sym === Clutter.KEY_Delete) {
-                    if (this._onToggleShortcut)
-                        this._onToggleShortcut();
-                    else
-                        this.close();
-                    return Clutter.EVENT_STOP;
-                }
-
-                if (sym === Clutter.KEY_Escape) {
+                return Clutter.EVENT_STOP;
+            }
+        } else if (type === Clutter.EventType.KEY_RELEASE) {
+            const sym = event.get_key_symbol();
+            if (isSuperKeySymbol(sym)) {
+                const wasCombo = this._superComboUsed;
+                this._superKeyDown = false;
+                this._superComboUsed = false;
+                if (!wasCombo && this._isOpen) {
                     this.close();
                     return Clutter.EVENT_STOP;
                 }
-
-                if (sym === Clutter.KEY_Right || sym === Clutter.KEY_Tab) {
-                    this._moveSelection(1);
-                    return Clutter.EVENT_STOP;
-                }
-
-                if (sym === Clutter.KEY_Left || sym === Clutter.KEY_ISO_Left_Tab) {
-                    this._moveSelection(-1);
-                    return Clutter.EVENT_STOP;
-                }
-
-                if (sym === Clutter.KEY_Return || sym === Clutter.KEY_KP_Enter || sym === Clutter.KEY_space) {
-                    if (this._selectedIndex >= 0 && this._actionButtons[this._selectedIndex]) {
-                        const entry = this._actionButtons[this._selectedIndex];
-                        if (entry.btn.reactive)
-                            this._triggerAction(entry.action);
-                    }
-                    return Clutter.EVENT_STOP;
-                }
-            } else if (type === Clutter.EventType.KEY_RELEASE) {
-                const sym = event.get_key_symbol();
-                if (isSuperKeySymbol(sym)) {
-                    const wasCombo = this._superComboUsed;
-                    this._superKeyDown = false;
-                    this._superComboUsed = false;
-                    if (!wasCombo && this._isOpen) {
-                        this.close();
-                        return Clutter.EVENT_STOP;
-                    }
-                }
             }
+        }
 
-            return Clutter.EVENT_PROPAGATE;
-        });
+        return Clutter.EVENT_PROPAGATE;
+    }
 
-        this._panel = new St.BoxLayout({
-            name: 'slateOSPowerMenuPanel',
-            style_class: 'slateos-powermenu-panel',
-            orientation: Clutter.Orientation.VERTICAL,
-            reactive: true,
-        });
+    _buildPanelContent(panel) {
 
         // Header
         const header = new St.BoxLayout({
@@ -287,10 +261,6 @@ export class PowerMenuPanel {
             x_align: Clutter.ActorAlign.CENTER,
             x_expand: true,
         }));
-
-        this._backdrop.add_child(this._panel);
-        Main.uiGroup.add_child(this._backdrop);
-        this.applyTransparency();
     }
 
     _syncCapabilities() {
@@ -361,152 +331,32 @@ export class PowerMenuPanel {
         });
     }
 
-    applyTransparency() {
-        if (!this._panel || !this._settings)
-            return;
-
-        const transparency = this._settings.get_int('dock-transparency');
-        const alpha = Math.max(0, Math.min(0.9, (100 - transparency) / 100));
-        const rgb = this._settings.get_string('theme-mode') === 'light'
-            ? '247, 247, 247'
-            : '26, 26, 26';
-        this._panel.set_style(
-            `background-color: rgba(${rgb}, ${alpha.toFixed(2)});`
-        );
+    _computePanelGeometry(monitor, scaleFactor) {
+        return {
+            width: Math.min(
+                Math.round(560 * scaleFactor),
+                Math.floor(monitor.width * 0.92)
+            ),
+        };
     }
 
-    _positionPanel() {
-        const monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor)
-            return;
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        const panelWidth = Math.min(
-            Math.round(560 * scaleFactor),
-            Math.floor(monitor.width * 0.92)
-        );
-
-        this._backdrop.set_position(monitor.x, monitor.y);
-        this._backdrop.set_size(monitor.width, monitor.height);
-
-        this._panel.set_width(panelWidth);
-        const [, natHeight] = this._panel.get_preferred_height(panelWidth);
-
-        const panelX = Math.round((monitor.width - panelWidth) / 2);
-        const panelY = Math.round((monitor.height - natHeight) / 2);
-        this._panel.set_position(panelX, panelY);
-    }
-
-    open() {
-        if (this._isOpen)
-            return;
-
+    _onBeforeOpen() {
         if (Main.overview.visible)
             Main.overview.hide();
-
-        this._isOpen = true;
         this._superKeyDown = false;
         this._superComboUsed = false;
-
         this._syncCapabilities();
         this._setSelectedIndex(-1);
-
-        this.applyTransparency();
-        this._backdrop.show();
-        Main.uiGroup.set_child_above_sibling(this._backdrop, null);
-        this._positionPanel();
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.remove_all_transitions();
-        this._panel.opacity = 0;
-        this._panel.translation_y = Math.round(14 * scaleFactor);
-
-        try {
-            this._grab = Main.pushModal(this._backdrop, {
-                actionMode: Shell.ActionMode.POPUP,
-            });
-        } catch {
-            this._grab = null;
-            this._backdrop.hide();
-            this._isOpen = false;
-            return;
-        }
-
-        this._panel.ease({
-            opacity: 255,
-            translation_y: 0,
-            duration: 180,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-
-        this._backdrop.grab_key_focus();
-        global.stage.set_key_focus(this._backdrop);
     }
 
-    close({ immediate = false } = {}) {
-        if (!this._isOpen)
-            return;
-
-        this._isOpen = false;
+    _onBeforeClose() {
         this._superKeyDown = false;
         this._superComboUsed = false;
-
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._panel.remove_all_transitions();
-
-        if (immediate) {
-            this._panel.opacity = 0;
-            this._panel.translation_y = 0;
-            this._backdrop?.hide();
-            return;
-        }
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.ease({
-            opacity: 0,
-            translation_y: Math.round(10 * scaleFactor),
-            duration: 120,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => {
-                if (!this._isOpen && this._backdrop)
-                    this._backdrop.hide();
-            },
-        });
     }
 
-    toggle() {
-        if (this._isOpen)
-            this.close();
-        else
-            this.open();
-    }
-
-    repositionIfOpen() {
-        if (this._isOpen)
-            this._positionPanel();
-    }
-
-    destroy() {
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._isOpen = false;
+    _onDestroy() {
         this._actionButtons = [];
-
-        if (this._backdrop) {
-            this._backdrop.destroy();
-            this._backdrop = null;
-            this._panel = null;
-        }
-
         this._systemActions = null;
-        this._settings = null;
         this._onToggleShortcut = null;
     }
 }

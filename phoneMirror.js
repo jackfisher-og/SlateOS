@@ -8,6 +8,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import { ModalPanelBase } from './modalPanelBase.js';
+
 const POLL_INTERVAL_SECONDS = 4;
 const WIRELESS_POLL_EVERY_N_TICKS = 3; // ~12s between background wireless discovery checks
 const USB_DEBOUNCE_MS = 600;
@@ -998,114 +1000,89 @@ export class PhoneMirrorManager {
     }
 }
 
-export class PhoneWirelessPanel {
+export class PhoneWirelessPanel extends ModalPanelBase {
     constructor({ settings, phoneMirror }) {
-        this._settings = settings;
+        super({
+            settings,
+            backdropName: 'slateOSPhoneWirelessBackdrop',
+            backdropClass: 'slateos-wireless-backdrop',
+            panelName: 'slateOSPhoneWirelessPanel',
+            panelClass: 'slateos-wireless-panel',
+            maxAlpha: 1,
+            animation: 'slide',
+            openDurationMs: 180,
+            closeDurationMs: 120,
+            canFocusBackdrop: true,
+            lazyUI: true,
+        });
         this._phoneMirror = phoneMirror;
 
-        this._isOpen = false;
-        this._grab = null;
         this._activeTab = 'pair'; // 'pair' | 'connect'
         this._busy = false;
         this._mdnsPollId = 0;
         this._superKeyDown = false;
         this._superComboUsed = false;
         this._lastDiscovered = { connect: [], pairing: [] };
+        this._pendingInitialTab = null;
 
         this._stateListener = () => {
             if (this._isOpen)
                 this._rebuildDevicesSection();
         };
         this._phoneMirror?.addStateListener(this._stateListener);
-
-        this._buildUI();
     }
 
-    get isOpen() {
-        return this._isOpen;
-    }
+    _onCapturedEvent(event) {
+        const type = event.type();
 
-    _buildUI() {
-        this._backdrop = new St.Widget({
-            name: 'slateOSPhoneWirelessBackdrop',
-            style_class: 'slateos-wireless-backdrop',
-            reactive: true,
-            can_focus: true,
-            visible: false,
-        });
+        if (type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN) {
+            if (type === Clutter.EventType.BUTTON_PRESS && this._superKeyDown)
+                this._superComboUsed = true;
 
-        this._backdrop.connect('button-press-event', (_actor, event) => {
-            const [stageX, stageY] = event.get_coords();
-            const [panelX, panelY] = this._panel.get_transformed_position();
-            const [panelW, panelH] = this._panel.get_transformed_size();
+            const source = event.get_source?.();
+            const inPanel = Boolean(source && this._panel.contains(source));
+            const inAnyEntry =
+                Boolean(source && this._pairAddrEntry?.contains(source)) ||
+                Boolean(source && this._pairCodeEntry?.contains(source)) ||
+                Boolean(source && this._connectAddrEntry?.contains(source));
 
-            const insidePanel =
-                stageX >= panelX && stageX <= panelX + panelW &&
-                stageY >= panelY && stageY <= panelY + panelH;
+            if (inPanel && !inAnyEntry && this._hasEntryFocus())
+                global.stage.set_key_focus(this._backdrop);
 
-            if (!insidePanel) {
+            return Clutter.EVENT_PROPAGATE;
+        }
+
+        if (type === Clutter.EventType.KEY_PRESS) {
+            const sym = event.get_key_symbol();
+            if (isSuperKeySymbol(sym)) {
+                this._superKeyDown = true;
+                this._superComboUsed = false;
+                return Clutter.EVENT_PROPAGATE;
+            }
+            if (this._superKeyDown)
+                this._superComboUsed = true;
+
+            if (sym === Clutter.KEY_Escape) {
                 this.close();
                 return Clutter.EVENT_STOP;
             }
-            return Clutter.EVENT_PROPAGATE;
-        });
-
-        this._backdrop.connect('captured-event', (_actor, event) => {
-            const type = event.type();
-
-            if (type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN) {
-                if (type === Clutter.EventType.BUTTON_PRESS && this._superKeyDown)
-                    this._superComboUsed = true;
-
-                const source = event.get_source?.();
-                const inPanel = Boolean(source && this._panel.contains(source));
-                const inAnyEntry =
-                    Boolean(source && this._pairAddrEntry?.contains(source)) ||
-                    Boolean(source && this._pairCodeEntry?.contains(source)) ||
-                    Boolean(source && this._connectAddrEntry?.contains(source));
-
-                if (inPanel && !inAnyEntry && this._hasEntryFocus())
-                    global.stage.set_key_focus(this._backdrop);
-
-                return Clutter.EVENT_PROPAGATE;
-            }
-
-            if (type === Clutter.EventType.KEY_PRESS) {
-                const sym = event.get_key_symbol();
-                if (isSuperKeySymbol(sym)) {
-                    this._superKeyDown = true;
-                    this._superComboUsed = false;
-                    return Clutter.EVENT_PROPAGATE;
-                }
-                if (this._superKeyDown)
-                    this._superComboUsed = true;
-
-                if (sym === Clutter.KEY_Escape) {
+        } else if (type === Clutter.EventType.KEY_RELEASE) {
+            const sym = event.get_key_symbol();
+            if (isSuperKeySymbol(sym)) {
+                const wasCombo = this._superComboUsed;
+                this._superKeyDown = false;
+                this._superComboUsed = false;
+                if (!wasCombo && this._isOpen) {
                     this.close();
                     return Clutter.EVENT_STOP;
                 }
-            } else if (type === Clutter.EventType.KEY_RELEASE) {
-                const sym = event.get_key_symbol();
-                if (isSuperKeySymbol(sym)) {
-                    const wasCombo = this._superComboUsed;
-                    this._superKeyDown = false;
-                    this._superComboUsed = false;
-                    if (!wasCombo && this._isOpen) {
-                        this.close();
-                        return Clutter.EVENT_STOP;
-                    }
-                }
             }
+        }
 
-            return Clutter.EVENT_PROPAGATE;
-        });
+        return Clutter.EVENT_PROPAGATE;
+    }
 
-        this._panel = new St.BoxLayout({
-            name: 'slateOSPhoneWirelessPanel',
-            style_class: 'slateos-wireless-panel',
-            orientation: Clutter.Orientation.VERTICAL,
-            reactive: true,
-        });
+    _buildPanelContent() {
 
         // Header
         const header = new St.BoxLayout({
@@ -1294,10 +1271,6 @@ export class PhoneWirelessPanel {
         });
         this._statusLabel.clutter_text.line_wrap = true;
         this._panel.add_child(this._statusLabel);
-
-        this._backdrop.add_child(this._panel);
-        Main.uiGroup.add_child(this._backdrop);
-        this.applyTransparency();
     }
 
     _createEntry(hintText) {
@@ -1669,41 +1642,11 @@ export class PhoneWirelessPanel {
         }
     }
 
-    applyTransparency() {
-        if (!this._panel || !this._settings)
-            return;
-
-        const transparency = this._settings.get_int('dock-transparency');
-        const alpha = Math.max(0, Math.min(1, (100 - transparency) / 100));
-        const rgb = this._settings.get_string('theme-mode') === 'light'
-            ? '247, 247, 247'
-            : '26, 26, 26';
-        this._panel.set_style(
-            `background-color: rgba(${rgb}, ${alpha.toFixed(2)});`
-        );
-    }
-
-    _positionPanel() {
-        const monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor)
-            return;
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        const panelWidth = Math.min(
-            Math.round(520 * scaleFactor),
-            Math.floor(monitor.width * 0.92)
-        );
-
-        this._backdrop.set_position(monitor.x, monitor.y);
-        this._backdrop.set_size(monitor.width, monitor.height);
-
-        this._panel.set_width(panelWidth);
-        const [, natHeight] = this._panel.get_preferred_height(panelWidth);
-        const clampedHeight = Math.min(natHeight, Math.floor(monitor.height * 0.84));
-
-        const panelX = Math.round((monitor.width - panelWidth) / 2);
-        const panelY = Math.round((monitor.height - clampedHeight) / 2);
-        this._panel.set_position(panelX, panelY);
+    _computePanelGeometry(monitor, scaleFactor) {
+        return {
+            width: Math.min(Math.round(520 * scaleFactor), Math.floor(monitor.width * 0.92)),
+            maxHeight: Math.floor(monitor.height * 0.84),
+        };
     }
 
     _startMdnsPolling() {
@@ -1732,11 +1675,14 @@ export class PhoneWirelessPanel {
                 this._setActiveTab(initialTab);
             return;
         }
+        this._pendingInitialTab = initialTab;
+        super.open();
+    }
 
+    _onBeforeOpen() {
         if (Main.overview.visible)
             Main.overview.hide();
 
-        this._isOpen = true;
         this._superKeyDown = false;
         this._superComboUsed = false;
 
@@ -1744,105 +1690,28 @@ export class PhoneWirelessPanel {
         if (saved && !this._connectAddrEntry.get_text().trim())
             this._connectAddrEntry.set_text(saved);
 
-        this._setActiveTab(initialTab ?? (saved ? 'connect' : 'pair'));
+        const tab = this._pendingInitialTab ?? (saved ? 'connect' : 'pair');
+        this._pendingInitialTab = null;
+        this._setActiveTab(tab);
         this._rebuildDevicesSection();
         this._setStatus('Scanning Wi-Fi for Android Wireless Debugging…');
+    }
 
-        this.applyTransparency();
-        this._backdrop.show();
-        Main.uiGroup.set_child_above_sibling(this._backdrop, null);
-        this._positionPanel();
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.remove_all_transitions();
-        this._panel.opacity = 0;
-        this._panel.translation_y = Math.round(14 * scaleFactor);
-
-        try {
-            this._grab = Main.pushModal(this._backdrop, {
-                actionMode: Shell.ActionMode.POPUP,
-            });
-        } catch {
-            this._grab = null;
-            this._backdrop.hide();
-            this._isOpen = false;
-            return;
-        }
-
-        this._panel.ease({
-            opacity: 255,
-            translation_y: 0,
-            duration: 180,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-
-        this._backdrop.grab_key_focus();
-        global.stage.set_key_focus(this._backdrop);
-
+    _onAfterOpen() {
+        super._onAfterOpen();
         this._scanServicesAndDevices(false);
         this._startMdnsPolling();
     }
 
-    close({ immediate = false } = {}) {
+    _onBeforeClose() {
         this._stopMdnsPolling();
-
-        if (!this._isOpen)
-            return;
-
-        this._isOpen = false;
         this._superKeyDown = false;
         this._superComboUsed = false;
-
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._panel.remove_all_transitions();
-
-        if (immediate) {
-            this._panel.opacity = 0;
-            this._panel.translation_y = 0;
-            this._backdrop?.hide();
-            return;
-        }
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.ease({
-            opacity: 0,
-            translation_y: Math.round(10 * scaleFactor),
-            duration: 120,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => {
-                if (!this._isOpen && this._backdrop)
-                    this._backdrop.hide();
-            },
-        });
     }
 
-    repositionIfOpen() {
-        if (this._isOpen)
-            this._positionPanel();
-    }
-
-    destroy() {
+    _onDestroy() {
         this._stopMdnsPolling();
-
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._isOpen = false;
         this._phoneMirror?.removeStateListener(this._stateListener);
-
-        if (this._backdrop) {
-            this._backdrop.destroy();
-            this._backdrop = null;
-            this._panel = null;
-        }
-
-        this._settings = null;
         this._phoneMirror = null;
     }
 }

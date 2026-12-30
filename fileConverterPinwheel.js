@@ -12,7 +12,7 @@ const WHEEL_SIZE = 284;
 const INNER_RADIUS = 42;
 const OUTER_RADIUS = 122;
 const HOVER_OUTER_RADIUS = 132;
-const POINTER_POLL_MS = 30;
+const DRAG_POINTER_POLL_MS = 45;
 
 const TONE_POSITIVE = '#81c995';
 const TONE_ALERT = '#f28b82';
@@ -1146,28 +1146,29 @@ export class FileConverterPinwheel {
     _startInteractionTracking() {
         this._stopInteractionTracking();
 
-        // Poll pointer smoothly during drag/hover without breaking Wayland's DND pointer grab
-        this._pointerPollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, POINTER_POLL_MS, () => {
-            if (!this._isOpen) {
-                this._pointerPollId = 0;
-                return GLib.SOURCE_REMOVE;
-            }
+        // Only poll pointer during active Wayland DND drag (when Wayland grabs pointer
+        // motion away from Shell actors). Non-drag mode uses event-driven MOTION events below.
+        if (this._openedDuringDrag) {
+            this._pointerPollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, DRAG_POINTER_POLL_MS, () => {
+                if (!this._isOpen) {
+                    this._pointerPollId = 0;
+                    return GLib.SOURCE_REMOVE;
+                }
 
-            const [px, py, mods] = global.get_pointer();
-            this._updateHoverFromPointer(px, py);
+                const [px, py, mods] = global.get_pointer();
+                this._updateHoverFromPointer(px, py);
 
-            if (this._openedDuringDrag) {
                 const button1Held = Boolean(mods & Clutter.ModifierType.BUTTON1_MASK);
                 if (!button1Held) {
                     this._commitOrCancelDrop();
                     return GLib.SOURCE_REMOVE;
                 }
-            }
 
-            return GLib.SOURCE_CONTINUE;
-        });
+                return GLib.SOURCE_CONTINUE;
+            });
+        }
 
-        // Capture Escape (cancel) and clicks when opened in non-drag (clipboard) mode
+        // Capture Escape (cancel), motion hover, and clicks in non-drag (clipboard) mode
         this._stageCaptureId = global.stage.connect('captured-event', (_stage, event) => {
             if (!this._isOpen)
                 return Clutter.EVENT_PROPAGATE;
@@ -1178,6 +1179,9 @@ export class FileConverterPinwheel {
                     this.close();
                     return Clutter.EVENT_STOP;
                 }
+            } else if (!this._openedDuringDrag && type === Clutter.EventType.MOTION) {
+                const [px, py] = event.get_coords();
+                this._updateHoverFromPointer(px, py);
             } else if (!this._openedDuringDrag && type === Clutter.EventType.BUTTON_PRESS) {
                 const [px, py] = event.get_coords();
                 this._updateHoverFromPointer(px, py);

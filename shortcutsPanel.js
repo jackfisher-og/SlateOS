@@ -1,11 +1,9 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import { ModalPanelBase } from './modalPanelBase.js';
 
 const MODIFIER_LABELS = {
     primary: 'Ctrl',
@@ -264,24 +262,25 @@ function dedupeCapGroups(capGroups) {
     return out;
 }
 
-export class KeyboardShortcutsPanel {
+export class KeyboardShortcutsPanel extends ModalPanelBase {
     constructor({ settings, onToggleShortcut }) {
-        this._settings = settings;
+        super({
+            settings,
+            backdropName: 'slateOSShortcutsBackdrop',
+            backdropClass: 'slateos-shortcuts-backdrop',
+            panelName: 'slateOSShortcutsPanel',
+            panelClass: 'slateos-shortcuts-panel',
+            maxAlpha: 0.90,
+            animation: 'scale',
+            openDurationMs: 180,
+            closeDurationMs: 130,
+            lazyUI: true,
+        });
         this._onToggleShortcut = onToggleShortcut;
-
-        this._isOpen = false;
-        this._grab = null;
         this._activeTab = 'slateos'; // 'slateos' | 'system'
-
         this._slateosItems = [];
         this._systemItems = [];
         this._tabButtons = {};
-
-        this._buildUI();
-    }
-
-    get isOpen() {
-        return this._isOpen;
     }
 
     _getPrimaryShortcutLabel(key, fallback) {
@@ -299,72 +298,43 @@ export class KeyboardShortcutsPanel {
         return fallback;
     }
 
-    _buildUI() {
-        this._backdrop = new St.Widget({
-            name: 'slateOSShortcutsBackdrop',
-            style_class: 'slateos-shortcuts-backdrop',
-            reactive: true,
-            visible: false,
-        });
+    _onCapturedEvent(event) {
+        if (event.type() !== Clutter.EventType.KEY_PRESS)
+            return Clutter.EVENT_PROPAGATE;
 
-        this._backdrop.connect('button-press-event', (_actor, event) => {
-            const [stageX, stageY] = event.get_coords();
-            const [panelX, panelY] = this._panel.get_transformed_position();
-            const [panelW, panelH] = this._panel.get_transformed_size();
+        const symbol = event.get_key_symbol();
+        const state = event.get_state();
+        const hasSuper = Boolean(
+            (state & Clutter.ModifierType.SUPER_MASK) ||
+            (state & Clutter.ModifierType.MOD4_MASK)
+        );
+        const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
 
-            const insidePanel =
-                stageX >= panelX && stageX <= panelX + panelW &&
-                stageY >= panelY && stageY <= panelY + panelH;
+        if (hasSuper && hasAlt && (symbol === Clutter.KEY_z || symbol === Clutter.KEY_Z)) {
+            this._onToggleShortcut?.();
+            return Clutter.EVENT_STOP;
+        }
 
-            if (!insidePanel) {
+        if (symbol === Clutter.KEY_Escape) {
+            if (this._searchEntry.get_text().length > 0) {
+                this._searchEntry.set_text('');
+                this._searchEntry.grab_key_focus();
+                global.stage.set_key_focus(this._searchEntry.clutter_text);
+            } else {
                 this.close();
-                return Clutter.EVENT_STOP;
             }
-            return Clutter.EVENT_PROPAGATE;
-        });
+            return Clutter.EVENT_STOP;
+        }
 
-        this._backdrop.connect('captured-event', (_actor, event) => {
-            if (event.type() !== Clutter.EventType.KEY_PRESS)
-                return Clutter.EVENT_PROPAGATE;
+        if (symbol === Clutter.KEY_Tab || symbol === Clutter.KEY_ISO_Left_Tab) {
+            this._setActiveTab(this._activeTab === 'slateos' ? 'system' : 'slateos');
+            return Clutter.EVENT_STOP;
+        }
 
-            const symbol = event.get_key_symbol();
-            const state = event.get_state();
-            const hasSuper = Boolean(
-                (state & Clutter.ModifierType.SUPER_MASK) ||
-                (state & Clutter.ModifierType.MOD4_MASK)
-            );
-            const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
+        return Clutter.EVENT_PROPAGATE;
+    }
 
-            if (hasSuper && hasAlt && (symbol === Clutter.KEY_z || symbol === Clutter.KEY_Z)) {
-                this._onToggleShortcut?.();
-                return Clutter.EVENT_STOP;
-            }
-
-            if (symbol === Clutter.KEY_Escape) {
-                if (this._searchEntry.get_text().length > 0) {
-                    this._searchEntry.set_text('');
-                    this._searchEntry.grab_key_focus();
-                    global.stage.set_key_focus(this._searchEntry.clutter_text);
-                } else {
-                    this.close();
-                }
-                return Clutter.EVENT_STOP;
-            }
-
-            if (symbol === Clutter.KEY_Tab || symbol === Clutter.KEY_ISO_Left_Tab) {
-                this._setActiveTab(this._activeTab === 'slateos' ? 'system' : 'slateos');
-                return Clutter.EVENT_STOP;
-            }
-
-            return Clutter.EVENT_PROPAGATE;
-        });
-
-        this._panel = new St.BoxLayout({
-            name: 'slateOSShortcutsPanel',
-            style_class: 'slateos-shortcuts-panel',
-            orientation: Clutter.Orientation.VERTICAL,
-            reactive: true,
-        });
+    _buildPanelContent(panel) {
 
         // Header bar
         const header = new St.BoxLayout({
@@ -508,12 +478,7 @@ export class KeyboardShortcutsPanel {
             text: 'Press Tab to switch tabs  ·  Esc to close',
             x_align: Clutter.ActorAlign.START,
         });
-        this._panel.add_child(this._statusLabel);
-
-        this._backdrop.add_child(this._panel);
-        Main.uiGroup.add_child(this._backdrop);
-
-        this.applyTransparency();
+        panel.add_child(this._statusLabel);
     }
 
     _syncTabStyles() {
@@ -907,154 +872,31 @@ export class KeyboardShortcutsPanel {
             : `${sourceItems.length} ${tabName} shortcuts  ·  Tab to switch tabs  ·  Esc to close`;
     }
 
-    applyTransparency() {
-        if (!this._panel || !this._settings)
-            return;
-
-        const transparency = this._settings.get_int('dock-transparency');
-        const alpha = Math.max(0, Math.min(0.9, (100 - transparency) / 100));
-        const rgb = this._settings.get_string('theme-mode') === 'light'
-            ? '247, 247, 247'
-            : '26, 26, 26';
-
-        this._panel.set_style(
-            `background-color: rgba(${rgb}, ${alpha.toFixed(2)});`
-        );
+    _computePanelGeometry(monitor, scaleFactor) {
+        return {
+            width: Math.min(Math.round(720 * scaleFactor), Math.floor(monitor.width * 0.92)),
+            height: Math.min(Math.round(600 * scaleFactor), Math.floor(monitor.height * 0.82)),
+        };
     }
 
-    _positionPanel() {
-        const monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor)
-            return;
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        const panelWidth = Math.min(
-            Math.round(720 * scaleFactor),
-            Math.floor(monitor.width * 0.92)
-        );
-        const panelHeight = Math.min(
-            Math.round(600 * scaleFactor),
-            Math.floor(monitor.height * 0.82)
-        );
-
-        this._backdrop.set_position(monitor.x, monitor.y);
-        this._backdrop.set_size(monitor.width, monitor.height);
-
-        this._panel.set_size(panelWidth, panelHeight);
-        const targetX = Math.round((monitor.width - panelWidth) / 2);
-        const targetY = Math.round((monitor.height - panelHeight) / 2);
-        this._panel.set_position(targetX, targetY);
-    }
-
-    open() {
-        if (this._isOpen)
-            return;
-
-        this._isOpen = true;
+    _onBeforeOpen() {
         this._searchEntry.set_text('');
         this._searchEntry.secondary_icon = null;
         if (this._scrollView?.vadjustment)
             this._scrollView.vadjustment.value = 0;
-
         this._refreshShortcuts();
         this._renderList();
-        this.applyTransparency();
-        this._positionPanel();
+    }
 
-        this._backdrop.show();
-        Main.uiGroup.set_child_above_sibling(this._backdrop, null);
-
-        this._panel.set_pivot_point(0.5, 0.5);
-        this._panel.remove_all_transitions();
-        this._panel.opacity = 0;
-        this._panel.scale_x = 0.94;
-        this._panel.scale_y = 0.94;
-
-        try {
-            this._grab = Main.pushModal(this._backdrop, {
-                actionMode: Shell.ActionMode.POPUP,
-            });
-        } catch {
-            this._grab = null;
-            this._backdrop.hide();
-            this._isOpen = false;
-            return;
-        }
-
-        this._panel.ease({
-            opacity: 255,
-            scale_x: 1.0,
-            scale_y: 1.0,
-            duration: 180,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-
+    _onAfterOpen() {
         this._searchEntry.grab_key_focus();
         global.stage.set_key_focus(this._searchEntry.clutter_text);
     }
 
-    close({ immediate = false } = {}) {
-        if (!this._isOpen)
-            return;
-
-        this._isOpen = false;
-
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._panel.remove_all_transitions();
-
-        if (immediate) {
-            this._panel.opacity = 0;
-            this._panel.scale_x = 1.0;
-            this._panel.scale_y = 1.0;
-            this._backdrop?.hide();
-            return;
-        }
-
-        this._panel.ease({
-            opacity: 0,
-            scale_x: 0.96,
-            scale_y: 0.96,
-            duration: 130,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => {
-                if (!this._isOpen && this._backdrop)
-                    this._backdrop.hide();
-            },
-        });
-    }
-
-    toggle() {
-        if (this._isOpen)
-            this.close();
-        else
-            this.open();
-    }
-
-    repositionIfOpen() {
-        if (this._isOpen)
-            this._positionPanel();
-    }
-
-    destroy() {
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._isOpen = false;
-
-        if (this._backdrop) {
-            this._backdrop.destroy();
-            this._backdrop = null;
-            this._panel = null;
-        }
-
+    _onDestroy() {
         this._slateosItems = [];
         this._systemItems = [];
         this._tabButtons = {};
+        this._onToggleShortcut = null;
     }
 }

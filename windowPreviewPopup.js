@@ -13,8 +13,9 @@ const THUMB_WIDTH = 184;
 const THUMB_HEIGHT = 112;
 
 export class DockWindowPreviewPopup {
-    constructor({ settings }) {
+    constructor({ settings, onHidden = null }) {
         this._settings = settings;
+        this._onHidden = onHidden;
         this._enabled = this._settings?.get_boolean('enable-window-previews') ?? true;
 
         this._isOpen = false;
@@ -383,6 +384,7 @@ export class DockWindowPreviewPopup {
                 if (!this._isOpen && this._popup) {
                     this._popup.hide();
                     this._cardsRow?.destroy_all_children();
+                    this._onHidden?.();
                 }
             },
         });
@@ -417,5 +419,6 @@ export class DockWindowPreviewPopup {
         }
 
         this._settings = null;
+        this._onHidden = null;
     }
 }

@@ -2,10 +2,11 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import { ModalPanelBase } from './modalPanelBase.js';
 
 const MAX_HISTORY_ITEMS = 25;
 const MAX_STORED_CHARS = 8000;
@@ -38,13 +39,22 @@ function summarizeSnippet(text) {
     };
 }
 
-export class ClipboardHistoryPanel {
+export class ClipboardHistoryPanel extends ModalPanelBase {
     constructor({ settings, onToggleShortcut }) {
-        this._settings = settings;
+        super({
+            settings,
+            backdropName: 'slateOSClipboardBackdrop',
+            backdropClass: 'slateos-clipboard-backdrop',
+            panelName: 'slateOSClipboardPanel',
+            panelClass: 'slateos-clipboard-panel',
+            maxAlpha: 0.90,
+            animation: 'slide',
+            openDurationMs: 160,
+            closeDurationMs: 120,
+            lazyUI: true,
+        });
         this._onToggleShortcut = onToggleShortcut;
 
-        this._isOpen = false;
-        this._grab = null;
         this._enabled = true;
         this._entries = []; // { id, text, pinned, timestampUs }
         this._nextId = 1;
@@ -56,12 +66,7 @@ export class ClipboardHistoryPanel {
         this._selection = null;
         this._clipboard = St.Clipboard.get_default();
 
-        this._buildUI();
         this._connectSelectionWatcher();
-    }
-
-    get isOpen() {
-        return this._isOpen;
     }
 
     setTrackingEnabled(enabled) {
@@ -148,90 +153,61 @@ export class ClipboardHistoryPanel {
         this._entries = [...pinned, ...unpinned.slice(0, maxUnpinned)];
     }
 
-    _buildUI() {
-        this._backdrop = new St.Widget({
-            name: 'slateOSClipboardBackdrop',
-            style_class: 'slateos-clipboard-backdrop',
-            reactive: true,
-            visible: false,
-        });
+    _onCapturedEvent(event) {
+        if (event.type() !== Clutter.EventType.KEY_PRESS)
+            return Clutter.EVENT_PROPAGATE;
 
-        this._backdrop.connect('button-press-event', (_actor, event) => {
-            const [stageX, stageY] = event.get_coords();
-            const [panelX, panelY] = this._panel.get_transformed_position();
-            const [panelW, panelH] = this._panel.get_transformed_size();
+        const symbol = event.get_key_symbol();
+        const state = event.get_state();
+        const hasSuper = Boolean(
+            (state & Clutter.ModifierType.SUPER_MASK) ||
+            (state & Clutter.ModifierType.MOD4_MASK)
+        );
+        const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
 
-            const insidePanel =
-                stageX >= panelX && stageX <= panelX + panelW &&
-                stageY >= panelY && stageY <= panelY + panelH;
+        if (hasSuper && hasAlt && (symbol === Clutter.KEY_v || symbol === Clutter.KEY_V)) {
+            this._onToggleShortcut?.();
+            return Clutter.EVENT_STOP;
+        }
 
-            if (!insidePanel) {
+        if (symbol === Clutter.KEY_Escape) {
+            if (this._searchEntry.get_text().length > 0) {
+                this._searchEntry.set_text('');
+                this._searchEntry.grab_key_focus();
+                global.stage.set_key_focus(this._searchEntry.clutter_text);
+            } else {
                 this.close();
+            }
+            return Clutter.EVENT_STOP;
+        }
+
+        if (symbol === Clutter.KEY_Down && this._filteredEntries.length > 0) {
+            this._setSelectedIndex((this._selectedIndex + 1) % this._filteredEntries.length);
+            return Clutter.EVENT_STOP;
+        }
+
+        if (symbol === Clutter.KEY_Up && this._filteredEntries.length > 0) {
+            const next = this._selectedIndex <= 0
+                ? this._filteredEntries.length - 1
+                : this._selectedIndex - 1;
+            this._setSelectedIndex(next);
+            return Clutter.EVENT_STOP;
+        }
+
+        if ((symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter) &&
+            this._filteredEntries.length > 0) {
+            const idx = this._selectedIndex >= 0 ? this._selectedIndex : 0;
+            const entry = this._filteredEntries[idx];
+            if (entry) {
+                this._selectEntry(entry);
                 return Clutter.EVENT_STOP;
             }
-            return Clutter.EVENT_PROPAGATE;
-        });
+        }
 
-        this._backdrop.connect('captured-event', (_actor, event) => {
-            if (event.type() !== Clutter.EventType.KEY_PRESS)
-                return Clutter.EVENT_PROPAGATE;
+        return Clutter.EVENT_PROPAGATE;
+    }
 
-            const symbol = event.get_key_symbol();
-            const state = event.get_state();
-            const hasSuper = Boolean(
-                (state & Clutter.ModifierType.SUPER_MASK) ||
-                (state & Clutter.ModifierType.MOD4_MASK)
-            );
-            const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
-
-            if (hasSuper && hasAlt && (symbol === Clutter.KEY_v || symbol === Clutter.KEY_V)) {
-                this._onToggleShortcut?.();
-                return Clutter.EVENT_STOP;
-            }
-
-            if (symbol === Clutter.KEY_Escape) {
-                if (this._searchEntry.get_text().length > 0) {
-                    this._searchEntry.set_text('');
-                    this._searchEntry.grab_key_focus();
-                    global.stage.set_key_focus(this._searchEntry.clutter_text);
-                } else {
-                    this.close();
-                }
-                return Clutter.EVENT_STOP;
-            }
-
-            if (symbol === Clutter.KEY_Down && this._filteredEntries.length > 0) {
-                this._setSelectedIndex((this._selectedIndex + 1) % this._filteredEntries.length);
-                return Clutter.EVENT_STOP;
-            }
-
-            if (symbol === Clutter.KEY_Up && this._filteredEntries.length > 0) {
-                const next = this._selectedIndex <= 0
-                    ? this._filteredEntries.length - 1
-                    : this._selectedIndex - 1;
-                this._setSelectedIndex(next);
-                return Clutter.EVENT_STOP;
-            }
-
-            if ((symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter) &&
-                this._filteredEntries.length > 0) {
-                const idx = this._selectedIndex >= 0 ? this._selectedIndex : 0;
-                const entry = this._filteredEntries[idx];
-                if (entry) {
-                    this._selectEntry(entry);
-                    return Clutter.EVENT_STOP;
-                }
-            }
-
-            return Clutter.EVENT_PROPAGATE;
-        });
-
-        this._panel = new St.BoxLayout({
-            name: 'slateOSClipboardPanel',
-            style_class: 'slateos-clipboard-panel',
-            orientation: Clutter.Orientation.VERTICAL,
-            reactive: true,
-        });
+    _buildPanelContent() {
 
         // Header
         const header = new St.BoxLayout({
@@ -357,11 +333,6 @@ export class ClipboardHistoryPanel {
             x_align: Clutter.ActorAlign.START,
         });
         this._panel.add_child(this._statusLabel);
-
-        this._backdrop.add_child(this._panel);
-        Main.uiGroup.add_child(this._backdrop);
-
-        this.applyTransparency();
     }
 
     _renderList() {
@@ -545,138 +516,29 @@ export class ClipboardHistoryPanel {
         this.close();
     }
 
-    applyTransparency() {
-        if (!this._panel || !this._settings)
-            return;
-
-        const transparency = this._settings.get_int('dock-transparency');
-        const alpha = Math.max(0, Math.min(0.9, (100 - transparency) / 100));
-        const rgb = this._settings.get_string('theme-mode') === 'light'
-            ? '247, 247, 247'
-            : '26, 26, 26';
-
-        this._panel.set_style(
-            `background-color: rgba(${rgb}, ${alpha.toFixed(2)});`
-        );
+    _computePanelGeometry(monitor, scaleFactor) {
+        return {
+            width: Math.min(Math.round(580 * scaleFactor), Math.floor(monitor.width * 0.92)),
+            height: Math.min(Math.round(520 * scaleFactor), Math.floor(monitor.height * 0.78)),
+        };
     }
 
-    _positionPanel() {
-        const monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor)
-            return;
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        const panelWidth = Math.min(
-            Math.round(580 * scaleFactor),
-            Math.floor(monitor.width * 0.92)
-        );
-        const panelHeight = Math.min(
-            Math.round(520 * scaleFactor),
-            Math.floor(monitor.height * 0.78)
-        );
-
-        this._backdrop.set_position(monitor.x, monitor.y);
-        this._backdrop.set_size(monitor.width, monitor.height);
-
-        const panelX = Math.round((monitor.width - panelWidth) / 2);
-        const panelY = Math.round((monitor.height - panelHeight) / 2);
-
-        this._panel.set_size(panelWidth, panelHeight);
-        this._panel.set_position(panelX, panelY);
-    }
-
-    open() {
-        if (this._isOpen)
-            return;
-
+    _onBeforeOpen() {
         if (Main.overview.visible)
             Main.overview.hide();
-
-        this._isOpen = true;
         this._searchEntry.set_text('');
         this._searchEntry.secondary_icon = null;
         if (this._enabled)
             this._captureCurrentClipboard();
         this._renderList();
+    }
 
-        this.applyTransparency();
-        this._backdrop.show();
-        Main.uiGroup.set_child_above_sibling(this._backdrop, null);
-        this._positionPanel();
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.remove_all_transitions();
-        this._panel.opacity = 0;
-        this._panel.translation_y = Math.round(12 * scaleFactor);
-
-        try {
-            this._grab = Main.pushModal(this._backdrop, {
-                actionMode: Shell.ActionMode.POPUP,
-            });
-        } catch {
-            this._grab = null;
-            this._backdrop.hide();
-            this._isOpen = false;
-            return;
-        }
-
-        this._panel.ease({
-            opacity: 255,
-            translation_y: 0,
-            duration: 160,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-
+    _onAfterOpen() {
         this._searchEntry.grab_key_focus();
         global.stage.set_key_focus(this._searchEntry.clutter_text);
     }
 
-    close({ immediate = false } = {}) {
-        if (!this._isOpen)
-            return;
-
-        this._isOpen = false;
-
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._panel.remove_all_transitions();
-
-        if (immediate) {
-            this._panel.opacity = 0;
-            this._panel.translation_y = 0;
-            this._backdrop?.hide();
-            return;
-        }
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.ease({
-            opacity: 0,
-            translation_y: Math.round(10 * scaleFactor),
-            duration: 120,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => {
-                if (!this._isOpen && this._backdrop)
-                    this._backdrop.hide();
-            },
-        });
-    }
-
-    toggle() {
-        if (this._isOpen)
-            this.close();
-        else
-            this.open();
-    }
-
-    repositionIfOpen() {
-        if (this._isOpen)
-            this._positionPanel();
-    }
-
-    destroy() {
+    _onDestroy() {
         if (this._selection && this._selectionSignalId) {
             try {
                 this._selection.disconnect(this._selectionSignalId);
@@ -687,23 +549,9 @@ export class ClipboardHistoryPanel {
             this._selection = null;
         }
 
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._isOpen = false;
         this._entries = [];
         this._filteredEntries = [];
         this._rowButtons = [];
-
-        if (this._backdrop) {
-            this._backdrop.destroy();
-            this._backdrop = null;
-            this._panel = null;
-        }
-
-        this._settings = null;
         this._onToggleShortcut = null;
         this._clipboard = null;
     }

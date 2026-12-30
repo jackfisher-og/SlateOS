@@ -2,10 +2,11 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import { ModalPanelBase } from './modalPanelBase.js';
 
 const SEARCH_DEBOUNCE_MS = 140;
 const MAX_RAW_CANDIDATES = 140;
@@ -428,13 +429,22 @@ function scoreMatch(fullPath, queryLower, tokens, homeDir, queryWantsHidden) {
     return rank * 1000 + Math.min(depth, 50) * 10 + Math.min(base.length, 99);
 }
 
-export class FileSearchPanel {
+export class FileSearchPanel extends ModalPanelBase {
     constructor({ settings, onToggleShortcut }) {
-        this._settings = settings;
+        super({
+            settings,
+            backdropName: 'slateOSFileSearchBackdrop',
+            backdropClass: 'slateos-filesearch-backdrop',
+            panelName: 'slateOSFileSearchPanel',
+            panelClass: 'slateos-filesearch-panel',
+            maxAlpha: 0.90,
+            animation: 'slide',
+            openDurationMs: 160,
+            closeDurationMs: 120,
+            lazyUI: true,
+        });
         this._onToggleShortcut = onToggleShortcut;
 
-        this._isOpen = false;
-        this._grab = null;
         this._debounceId = 0;
         this._previewTimerId = 0;
         this._searchSeq = 0;
@@ -449,8 +459,6 @@ export class FileSearchPanel {
         this._selectedIndex = -1;
         this._inlineAnswer = null;
         this._calculatorEnabled = this._settings?.get_boolean('enable-inline-calculator') ?? true;
-
-        this._buildUI();
     }
 
     setCalculatorEnabled(enabled) {
@@ -459,103 +467,70 @@ export class FileSearchPanel {
             this._hideCalcCard();
     }
 
-    get isOpen() {
-        return this._isOpen;
+    _onCapturedEvent(event) {
+        if (event.type() !== Clutter.EventType.KEY_PRESS)
+            return Clutter.EVENT_PROPAGATE;
+
+        const symbol = event.get_key_symbol();
+        const state = event.get_state();
+        const hasSuper = Boolean(
+            (state & Clutter.ModifierType.SUPER_MASK) ||
+            (state & Clutter.ModifierType.MOD4_MASK)
+        );
+        const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
+
+        if (hasSuper && hasAlt && symbol === Clutter.KEY_space) {
+            this._onToggleShortcut?.();
+            return Clutter.EVENT_STOP;
+        }
+
+        if (symbol === Clutter.KEY_Escape) {
+            if (this._searchEntry.get_text().length > 0) {
+                this._searchEntry.set_text('');
+                this._searchEntry.grab_key_focus();
+                global.stage.set_key_focus(this._searchEntry.clutter_text);
+            } else {
+                this.close();
+            }
+            return Clutter.EVENT_STOP;
+        }
+
+        if (symbol === Clutter.KEY_Down) {
+            if (this._results.length > 0) {
+                this._setSelectedIndex((this._selectedIndex + 1) % this._results.length);
+                return Clutter.EVENT_STOP;
+            }
+        } else if (symbol === Clutter.KEY_Up) {
+            if (this._results.length > 0) {
+                const next = this._selectedIndex <= 0
+                    ? this._results.length - 1
+                    : this._selectedIndex - 1;
+                this._setSelectedIndex(next);
+                return Clutter.EVENT_STOP;
+            }
+        } else if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter) {
+            if (this._inlineAnswer && this._results.length === 0) {
+                this._copyInlineAnswer();
+                return Clutter.EVENT_STOP;
+            }
+            if (this._results.length > 0) {
+                const idx = this._selectedIndex >= 0 ? this._selectedIndex : 0;
+                const item = this._results[idx];
+                if (item) {
+                    const reveal = Boolean(state & Clutter.ModifierType.SHIFT_MASK);
+                    if (reveal)
+                        this._revealInFileManager(item.path);
+                    else
+                        this._openFilePath(item.path);
+                    return Clutter.EVENT_STOP;
+                }
+            }
+        }
+
+        return Clutter.EVENT_PROPAGATE;
     }
 
-    _buildUI() {
-        this._backdrop = new St.Widget({
-            name: 'slateOSFileSearchBackdrop',
-            style_class: 'slateos-filesearch-backdrop',
-            reactive: true,
-            visible: false,
-        });
-
-        this._backdrop.connect('button-press-event', (_actor, event) => {
-            const [stageX, stageY] = event.get_coords();
-            const [panelX, panelY] = this._panel.get_transformed_position();
-            const [panelW, panelH] = this._panel.get_transformed_size();
-
-            const insidePanel =
-                stageX >= panelX && stageX <= panelX + panelW &&
-                stageY >= panelY && stageY <= panelY + panelH;
-
-            if (!insidePanel) {
-                this.close();
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-
-        this._backdrop.connect('captured-event', (_actor, event) => {
-            if (event.type() !== Clutter.EventType.KEY_PRESS)
-                return Clutter.EVENT_PROPAGATE;
-
-            const symbol = event.get_key_symbol();
-            const state = event.get_state();
-            const hasSuper = Boolean(
-                (state & Clutter.ModifierType.SUPER_MASK) ||
-                (state & Clutter.ModifierType.MOD4_MASK)
-            );
-            const hasAlt = Boolean(state & Clutter.ModifierType.MOD1_MASK);
-
-            if (hasSuper && hasAlt && symbol === Clutter.KEY_space) {
-                this._onToggleShortcut?.();
-                return Clutter.EVENT_STOP;
-            }
-
-            if (symbol === Clutter.KEY_Escape) {
-                if (this._searchEntry.get_text().length > 0) {
-                    this._searchEntry.set_text('');
-                    this._searchEntry.grab_key_focus();
-                    global.stage.set_key_focus(this._searchEntry.clutter_text);
-                } else {
-                    this.close();
-                }
-                return Clutter.EVENT_STOP;
-            }
-
-            if (symbol === Clutter.KEY_Down) {
-                if (this._results.length > 0) {
-                    this._setSelectedIndex((this._selectedIndex + 1) % this._results.length);
-                    return Clutter.EVENT_STOP;
-                }
-            } else if (symbol === Clutter.KEY_Up) {
-                if (this._results.length > 0) {
-                    const next = this._selectedIndex <= 0
-                        ? this._results.length - 1
-                        : this._selectedIndex - 1;
-                    this._setSelectedIndex(next);
-                    return Clutter.EVENT_STOP;
-                }
-            } else if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter) {
-                if (this._inlineAnswer && this._results.length === 0) {
-                    this._copyInlineAnswer();
-                    return Clutter.EVENT_STOP;
-                }
-                if (this._results.length > 0) {
-                    const idx = this._selectedIndex >= 0 ? this._selectedIndex : 0;
-                    const item = this._results[idx];
-                    if (item) {
-                        const reveal = Boolean(state & Clutter.ModifierType.SHIFT_MASK);
-                        if (reveal)
-                            this._revealInFileManager(item.path);
-                        else
-                            this._openFilePath(item.path);
-                        return Clutter.EVENT_STOP;
-                    }
-                }
-            }
-
-            return Clutter.EVENT_PROPAGATE;
-        });
-
-        this._panel = new St.BoxLayout({
-            name: 'slateOSFileSearchPanel',
-            style_class: 'slateos-filesearch-panel',
-            orientation: Clutter.Orientation.VERTICAL,
-            reactive: true,
-        });
+    _buildPanelContent() {
 
         // Search bar at top
         const searchIcon = new St.Icon({
@@ -660,11 +635,6 @@ export class FileSearchPanel {
             x_align: Clutter.ActorAlign.START,
         });
         this._panel.add_child(this._statusLabel);
-
-        this._backdrop.add_child(this._panel);
-        Main.uiGroup.add_child(this._backdrop);
-
-        this.applyTransparency();
     }
 
     _cancelActiveSearch() {
@@ -1226,35 +1196,11 @@ export class FileSearchPanel {
         }
     }
 
-    applyTransparency() {
-        if (!this._panel || !this._settings)
-            return;
-
-        const transparency = this._settings.get_int('dock-transparency');
-        const alpha = Math.max(0, Math.min(0.9, (100 - transparency) / 100));
-        const rgb = this._settings.get_string('theme-mode') === 'light'
-            ? '247, 247, 247'
-            : '26, 26, 26';
-
-        this._panel.set_style(
-            `background-color: rgba(${rgb}, ${alpha.toFixed(2)});`
-        );
-    }
-
-    _positionPanel() {
-        const monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor)
-            return;
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    _computePanelGeometry(monitor, scaleFactor) {
         const panelWidth = Math.min(
             Math.round(620 * scaleFactor),
             Math.floor(monitor.width * 0.92)
         );
-
-        this._backdrop.set_position(monitor.x, monitor.y);
-        this._backdrop.set_size(monitor.width, monitor.height);
-
         const maxPanelHeight = Math.min(
             Math.round(540 * scaleFactor),
             Math.floor(monitor.height * 0.78)
@@ -1281,131 +1227,42 @@ export class FileSearchPanel {
 
         const [, natHeight] = this._panel.get_preferred_height(panelWidth);
         const panelHeight = Math.min(natHeight, maxPanelHeight);
-
-        const panelX = Math.round((monitor.width - panelWidth) / 2);
-        // Keep the top edge gently anchored around upper-center so typing doesn't jump the search bar wildly
         const centeredY = Math.round((monitor.height - panelHeight) / 2);
         const anchorY = Math.round(monitor.height * 0.24);
         const panelY = this._results.length > 0
             ? Math.max(Math.round(48 * scaleFactor), Math.min(centeredY, anchorY))
             : centeredY;
 
-        this._panel.set_position(panelX, panelY);
+        return {
+            width: panelWidth,
+            height: null,
+            y: panelY,
+        };
     }
 
-    open() {
-        if (this._isOpen)
-            return;
-
+    _onBeforeOpen() {
         if (Main.overview.visible)
             Main.overview.hide();
-
-        this._isOpen = true;
         this._cancelActiveSearch();
-
         this._searchEntry.set_text('');
         this._searchEntry.secondary_icon = null;
         this._hideCalcCard();
         this._clearResults('Type to search files, calculate, or convert units · Super + Alt + Space to close');
+    }
 
-        this.applyTransparency();
-        this._backdrop.show();
-        Main.uiGroup.set_child_above_sibling(this._backdrop, null);
-        this._positionPanel();
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.remove_all_transitions();
-        this._panel.opacity = 0;
-        this._panel.translation_y = Math.round(12 * scaleFactor);
-
-        try {
-            this._grab = Main.pushModal(this._backdrop, {
-                actionMode: Shell.ActionMode.POPUP,
-            });
-        } catch {
-            this._grab = null;
-            this._backdrop.hide();
-            this._isOpen = false;
-            return;
-        }
-
-        this._panel.ease({
-            opacity: 255,
-            translation_y: 0,
-            duration: 160,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-
+    _onAfterOpen() {
         this._searchEntry.grab_key_focus();
         global.stage.set_key_focus(this._searchEntry.clutter_text);
     }
 
-    close({ immediate = false } = {}) {
+    _onBeforeClose() {
         this._cancelActiveSearch();
-
-        if (!this._isOpen)
-            return;
-
-        this._isOpen = false;
-
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._panel.remove_all_transitions();
-
-        if (immediate) {
-            this._panel.opacity = 0;
-            this._panel.translation_y = 0;
-            this._backdrop?.hide();
-            return;
-        }
-
-        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._panel.ease({
-            opacity: 0,
-            translation_y: Math.round(10 * scaleFactor),
-            duration: 120,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => {
-                if (!this._isOpen && this._backdrop)
-                    this._backdrop.hide();
-            },
-        });
     }
 
-    toggle() {
-        if (this._isOpen)
-            this.close();
-        else
-            this.open();
-    }
-
-    repositionIfOpen() {
-        if (this._isOpen)
-            this._positionPanel();
-    }
-
-    destroy() {
+    _onDestroy() {
         this._cancelActiveSearch();
-
-        if (this._grab) {
-            Main.popModal(this._grab);
-            this._grab = null;
-        }
-
-        this._isOpen = false;
         this._results = [];
         this._rowButtons = [];
-
-        if (this._backdrop) {
-            this._backdrop.destroy();
-            this._backdrop = null;
-            this._panel = null;
-        }
-
-        this._settings = null;
         this._onToggleShortcut = null;
     }
 }
