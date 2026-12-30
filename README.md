@@ -70,6 +70,7 @@ Disabling SlateOS automatically restores your previous system fonts, Fontconfig 
 | **`Super + Alt + V`** | Toggle the centered **Clipboard History** panel to search, pin, and re-copy recent text snippets. |
 | **`Super + X`** *(while dragging or after copying a file)* | Open the radial **File Converter Pinwheel** at the cursor; drop onto a format slice to save a converted copy in the original folder. |
 | **`Super + Alt + Z`** | Toggle the centered **Keyboard Shortcuts** panel listing all registered **SlateOS** and **System** shortcuts. |
+| **`Super + Alt + Enter`** | Open the Material 3 **Snap Layouts / Window Tiling** picker for the focused window (also opens automatically when dragging a window to the top edge). |
 | **`Ctrl + Alt + Delete`** | Open the centered **Power Options** panel (**Suspend**, **Restart**, **Power Off**, and **Log Out**), overriding GNOME's default logout-only shortcut. |
 | **`Escape`** | Clear the active search/filter input, or close the currently open panel. |
 
@@ -97,6 +98,7 @@ Disabling SlateOS automatically restores your previous system fonts, Fontconfig 
 - **Task Manager (`Super + T`)**: Lists running **Foreground** and **Background** processes with live CPU % and RAM usage, search filtering, `All` / `Foreground` / `Background` tabs, and **`End`** (`SIGTERM`) / **`Force`** (`SIGKILL` or `Shift + Click`) controls (protecting PID 1 and `gnome-shell`).
 - **Clipboard History (`Super + Alt + V`)**: Tracks recently copied text snippets with instant search, pinning, individual delete, clear unpinned, and one-click/`Enter` re-copy.
 - **Radial File Converter Pinwheel (`Super + X`)**: Drag (or copy) a supported file and press **`Super + X`** to open a context-aware radial converter at the cursor supporting **Images**, **Documents**, **Spreadsheets**, **Presentations**, **PDF**, **Audio**, **Video**, **Data**, and **Archives**—saving a non-overwriting converted copy in the original folder.
+- **Snap Layouts / Window Tiling (`Super + Alt + Enter` or Drag Window to Top Edge)**: Frosted Material 3 drop-down tiling bar with 6 layouts (**Halves `50/50`**, **Primary + Side `66/34`**, **Thirds `33/33/33`**, **Quarters `2×2`**, **Focus Center `70%`**, and **Full Work Area**), live animated desktop ghost previews, keyboard (`Arrows`, `1`–`6`, `Enter`) and drag-and-drop snapping, multi-monitor work-area awareness, configurable tiling gap (`0–24 px`), and automatic pre-snap window size restore when dragging away.
 - **Keyboard Shortcuts Panel (`Super + Alt + Z`)**: Centered searchable reference listing all registered shortcuts across two tabs—**SlateOS** (live extension bindings and built-in actions) and **System** (GNOME Shell, Windows & Workspaces, Window Tiling, Media/System keys, Accessibility, and Custom Shortcuts)—with crisp keycap badges and `Tab` switching.
 - **Power Options Panel (`Ctrl + Alt + Delete`)**: Overrides GNOME's default logout-only `Ctrl + Alt + Delete` shortcut with a centered panel offering **Suspend**, **Restart**, **Power Off**, and **Log Out** (with keyboard arrow/Enter navigation and automatic restoration of GNOME's default binding on disable).
 - **Android Quick Share Drop-Down**: Drag any file(s) to the top edge of the screen to slide down a centered **Quick Share** panel listing nearby Android devices on your Wi-Fi network (with Quick Share set to *Everyone*). Drop onto a device card to send directly over Android's encrypted Quick Share protocol (UKEY2 + AES-256-CBC) with live 4-digit PIN verification and progress bar—and receive incoming files from your phone straight into `~/Downloads`.
@@ -133,8 +135,8 @@ Configure everything live in **Extension Manager** → **SlateOS** → **Setting
 - **Backup & Restore**: One-click **Export Settings…** and **Import Settings…** to save or restore all SlateOS preferences and custom hotkeys as JSON.
 
 ### Panels & Shortcuts Tab
-- **Global Hotkeys**: Rebind or reset shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, **File Converter Pinwheel**, **Power Options**, and **Keyboard Shortcuts**.
-- **Utility Features**: Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, and **SlateOS Touch Keyboard**.
+- **Global Hotkeys**: Rebind or reset shortcuts for **System Capacity**, **File Search**, **Task Manager**, **Clipboard History**, **File Converter Pinwheel**, **Power Options**, **Keyboard Shortcuts**, and **Snap Layouts Picker**.
+- **Utility Features**: Toggle **Clipboard History Tracking**, **Inline Calculator & Unit Converter**, **SlateOS Touch Keyboard**, and **Snap Layouts / Window Tiling** (with configurable **Window Tiling Gap**).
 - **Phone Mirroring (`scrcpy`)**: Toggle **Auto-Connect Wireless Debugging** and **Always Show Phone Button in Dock**, save/connect a Wireless Debugging `IP:Port`, or pair a new Android 11+ phone with a 6-digit pairing code.
 - **Quick Share (Android)**: Toggle the drag-to-top **Quick Share Drop-Down**, enable/disable receiving files from nearby Android devices into `~/Downloads`, and customize your PC's visible device name.
 

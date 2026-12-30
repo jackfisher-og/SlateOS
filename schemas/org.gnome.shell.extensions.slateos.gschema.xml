@@ -100,6 +100,17 @@
       <summary>SlateOS Touch On-Screen Keyboard</summary>
       <description>Automatically show a Pixel / Gboard-styled QWERTY keyboard when tapping any text input field on a touchscreen.</description>
     </key>
+    <key name="enable-snap-layouts" type="b">
+      <default>true</default>
+      <summary>Enable Snap Layouts / Window Tiling</summary>
+      <description>Show a frosted Material 3 tiling overlay when dragging a window to the top edge or pressing the Snap Layouts hotkey.</description>
+    </key>
+    <key name="snap-tiling-gap" type="i">
+      <range min="0" max="24"/>
+      <default>8</default>
+      <summary>Window Tiling Gap</summary>
+      <description>Gap in pixels between snapped windows and screen edges (0 = flush).</description>
+    </key>
     <key name="phone-wireless-auto-connect" type="b">
       <default>true</default>
       <summary>Auto-Connect Wireless Phone Mirroring</summary>
@@ -169,6 +180,11 @@
       <default><![CDATA[['<Super><Alt>z']]]></default>
       <summary>Toggle Keyboard Shortcuts Panel</summary>
       <description>Global keyboard shortcut to open or close the centered Keyboard Shortcuts panel showing SlateOS and System shortcuts.</description>
+    </key>
+    <key name="toggle-snap-layouts-shortcut" type="as">
+      <default><![CDATA[['<Super><Alt>Return']]]></default>
+      <summary>Open Snap Layouts Picker</summary>
+      <description>Global keyboard shortcut to open the Material 3 window tiling picker for the focused window.</description>
     </key>
   </schema>
 </schemalist>

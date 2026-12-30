@@ -342,6 +342,16 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             subtitle: 'Browse all registered SlateOS and System keyboard shortcuts',
         });
 
+        this._addShortcutRow({
+            window,
+            group: hotkeysGroup,
+            settings,
+            signalIds,
+            key: 'toggle-snap-layouts-shortcut',
+            title: 'Snap Layouts Picker',
+            subtitle: 'Tile the focused window into halves, thirds, quarters, or centered focus',
+        });
+
         const modulesGroup = new Adw.PreferencesGroup({
             title: 'Utility Features',
             description: 'Toggle optional background tracking and inline tools.',
@@ -373,6 +383,29 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             key: 'enable-touch-keyboard',
             title: 'SlateOS Touch Keyboard',
             subtitle: 'Show a Pixel-styled QWERTY keyboard when tapping an input field on a touchscreen',
+        });
+
+        this._addSwitchRow({
+            group: modulesGroup,
+            settings,
+            signalIds,
+            key: 'enable-snap-layouts',
+            title: 'Snap Layouts / Window Tiling',
+            subtitle: 'Drop down a tiling bar when dragging a window to the top edge or pressing the Snap Layouts hotkey',
+        });
+
+        this._addSliderRow({
+            group: modulesGroup,
+            settings,
+            signalIds,
+            key: 'snap-tiling-gap',
+            title: 'Window Tiling Gap',
+            subtitle: 'Spacing in pixels between snapped windows and screen edges',
+            min: 0,
+            max: 24,
+            step: 1,
+            pageStep: 4,
+            formatValue: value => `${value} px`,
         });
 
         // Phone Mirroring (scrcpy — USB & Wireless Debugging)

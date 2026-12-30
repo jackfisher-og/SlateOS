@@ -33,6 +33,7 @@ import { WelcomePopup } from './panels/welcomePopup.js';
 import { FileConverterPinwheel } from './features/fileConverterPinwheel.js';
 import { PhoneWirelessPanel } from './features/phoneMirror.js';
 import { QuickShareDropDown } from './features/quickSharePanel.js';
+import { WindowTilingManager } from './features/windowTiling.js';
 
 const SUPER_DOUBLE_TAP_MS = 550;
 const SUPER_DEDUP_US = 80_000;
@@ -103,6 +104,7 @@ export default class SlateOSExtension extends Extension {
         this._lastSuperOpenUs = 0;
         this._lastSuperEventUs = 0;
         this._lastFileConverterToggleUs = 0;
+        this._lastSnapToggleUs = 0;
         this._panelToggleTimes = {};
         this._savedMediaKeyLogout = [];
         this._mediaKeysSettings = null;
@@ -224,6 +226,12 @@ export default class SlateOSExtension extends Extension {
         });
         this._quickShare.enable();
 
+        // Material 3 Snap Layouts / Window Tiling (Drag Window to Top or Super + Alt + Enter)
+        this._windowTiling = new WindowTilingManager({
+            settings: this._settings,
+        });
+        this._windowTiling.enable();
+
         // SlateOS / Pixel Touch On-Screen Keyboard
         this._touchKeyboard = new SlateOSTouchKeyboard({
             settings: this._settings,
@@ -247,6 +255,7 @@ export default class SlateOSExtension extends Extension {
                 this._topOsdPill?.setAccentColor(palette?.hex);
                 this._fileConverter?.setAccentColor(palette?.hex);
                 this._quickShare?.setAccentColor(palette?.hex);
+                this._windowTiling?.setAccentColor(palette?.hex);
             },
         });
         this._accentTheme.enable();
@@ -257,6 +266,7 @@ export default class SlateOSExtension extends Extension {
         this._interceptSuperKey();
         this._bindRegisteredPanelShortcuts();
         this._bindFileConverterShortcut();
+        this._bindSnapLayoutsShortcut();
         this._overrideSystemCtrlAltDelete();
 
         // Keep dock sized and centered on monitor / scale changes
@@ -266,6 +276,7 @@ export default class SlateOSExtension extends Extension {
                 this._windowPreview?.hideImmediate();
                 this._repositionOpenPanels();
                 this._quickShare?.repositionIfOpen();
+                this._windowTiling?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             'startup-complete', () => {
@@ -284,6 +295,7 @@ export default class SlateOSExtension extends Extension {
                 this._windowPreview?.hideImmediate();
                 this._repositionOpenPanels();
                 this._quickShare?.repositionIfOpen();
+                this._windowTiling?.repositionIfOpen();
                 this._touchKeyboard?.repositionIfOpen();
             },
             this
@@ -305,12 +317,14 @@ export default class SlateOSExtension extends Extension {
                 this._windowPreview?.applyTransparency();
                 this._applyPanelsTransparency();
                 this._quickShare?.applyTransparency();
+                this._windowTiling?.applyTransparency();
             }),
             this._settings.connect('changed::enable-panel-blur', () => {
                 this._dash.applyTransparency();
                 this._windowPreview?.applyTransparency();
                 this._applyPanelsTransparency();
                 this._quickShare?.applyTransparency();
+                this._windowTiling?.applyTransparency();
                 this._updateQuickSettingsBg();
                 this._updateDateMenuBg();
             }),
@@ -330,6 +344,7 @@ export default class SlateOSExtension extends Extension {
                 this._windowPreview?.applyTransparency();
                 this._applyPanelsTransparency();
                 this._quickShare?.applyTransparency();
+                this._windowTiling?.applyTransparency();
             }),
             this._settings.connect('changed::accent-mode', () => {
                 this._accentTheme?.refresh();
@@ -355,6 +370,11 @@ export default class SlateOSExtension extends Extension {
             this._settings.connect('changed::enable-touch-keyboard', () => {
                 this._touchKeyboard?.setEnabled(
                     this._settings.get_boolean('enable-touch-keyboard')
+                );
+            }),
+            this._settings.connect('changed::enable-snap-layouts', () => {
+                this._windowTiling?.setEnabled(
+                    this._settings.get_boolean('enable-snap-layouts')
                 );
             }),
             this._settings.connect('changed::phone-always-show-button', () => {
@@ -905,6 +925,7 @@ export default class SlateOSExtension extends Extension {
             this._topOsdPill?.hide();
             this._fileConverter?.close();
             this._quickShare?.close({ immediate: true });
+            this._windowTiling?.close({ immediate: true });
             this._touchKeyboard?.close({ immediate: true });
             this._windowPreview?.hideImmediate();
             this._closeAllPanels({ immediate: true });
@@ -1299,6 +1320,7 @@ export default class SlateOSExtension extends Extension {
         Main.overview.connectObject(
             'showing', () => {
                 this._windowPreview?.hideImmediate();
+                this._windowTiling?.close({ immediate: true });
                 const appsPanel = this._getPanel('apps', { create: false });
                 if (appsPanel?.isOpen)
                     appsPanel.close();
@@ -1473,6 +1495,43 @@ export default class SlateOSExtension extends Extension {
         this._fileConverter.triggerAtCursor();
     }
 
+    _bindSnapLayoutsShortcut() {
+        Main.wm.addKeybinding(
+            'toggle-snap-layouts-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.POPUP,
+            () => this._toggleSnapLayouts()
+        );
+    }
+
+    _unbindSnapLayoutsShortcut() {
+        try {
+            Main.wm.removeKeybinding('toggle-snap-layouts-shortcut');
+        } catch {
+            // Keybinding already removed
+        }
+    }
+
+    _toggleSnapLayouts() {
+        if (this._isLockScreenMode() || !this._windowTiling)
+            return;
+
+        const nowUs = GLib.get_monotonic_time();
+        if (this._lastSnapToggleUs > 0 && (nowUs - this._lastSnapToggleUs) < SUPER_DEDUP_US)
+            return;
+        this._lastSnapToggleUs = nowUs;
+
+        if (this._windowTiling.isOpen) {
+            this._windowTiling.close();
+            return;
+        }
+
+        this._windowPreview?.hideImmediate();
+        this._closeAllPanels({ immediate: true });
+        this._windowTiling.toggleForFocusedWindow();
+    }
+
     _overrideSystemCtrlAltDelete() {
         this._savedMediaKeyLogout = [];
         try {
@@ -1552,6 +1611,12 @@ export default class SlateOSExtension extends Extension {
         this._lastSuperEventUs = nowUs;
 
         this._windowPreview?.hideImmediate();
+
+        if (this._windowTiling?.isOpen) {
+            this._lastSuperOpenUs = 0;
+            this._windowTiling.close();
+            return;
+        }
 
         for (const id of SUPER_DISMISS_ORDER) {
             const panel = this._getPanel(id, { create: false });
@@ -1720,6 +1785,7 @@ export default class SlateOSExtension extends Extension {
 
         this._unbindRegisteredPanelShortcuts();
         this._restoreSystemCtrlAltDelete();
+        this._unbindSnapLayoutsShortcut();
         this._unbindFileConverterShortcut();
         this._restoreSuperKey();
         this._restoreNativeAppGrid();
@@ -1727,6 +1793,10 @@ export default class SlateOSExtension extends Extension {
         if (this._touchKeyboard) {
             this._touchKeyboard.disable();
             this._touchKeyboard = null;
+        }
+        if (this._windowTiling) {
+            this._windowTiling.disable();
+            this._windowTiling = null;
         }
         if (this._quickShare) {
             this._quickShare.disable();

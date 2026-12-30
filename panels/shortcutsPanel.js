@@ -570,6 +570,12 @@ export class KeyboardShortcutsPanel extends ModalPanelBase {
             },
             {
                 category: 'Panels & Utilities',
+                title: 'Snap Layouts Picker',
+                detail: 'Tile the focused window into halves, thirds, quarters, or centered focus',
+                capGroups: readKeyCaps('toggle-snap-layouts-shortcut', [['Super', 'Alt', 'Enter']]),
+            },
+            {
+                category: 'Panels & Utilities',
                 title: 'Power Options Panel',
                 detail: 'Suspend, Restart, Power Off, and Log Out menu',
                 capGroups: readKeyCaps('toggle-power-menu-shortcut', [['Ctrl', 'Alt', 'Delete']]),
@@ -585,6 +591,12 @@ export class KeyboardShortcutsPanel extends ModalPanelBase {
                 title: 'Force Kill Process (SIGKILL)',
                 detail: 'Inside Task Manager, hold Shift while clicking End',
                 capGroups: [['Shift', 'Click End']],
+            },
+            {
+                category: 'Panel Actions',
+                title: 'Snap Layouts (Drag Window)',
+                detail: 'Drag any window to the top edge of any display to open the tiling bar',
+                capGroups: [['Drag Window to Top']],
             },
             {
                 category: 'Panel Actions',

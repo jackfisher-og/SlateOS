@@ -521,7 +521,9 @@ function buildDynamicAccentCss(palette) {
 .slateos-wireless-primary-btn,
 .slateos-wireless-mirror-btn,
 .slateos-osk-key.enter-key,
-.slateos-osk-key.locked {
+.slateos-osk-key.locked,
+.slateos-snap-zone:hover,
+.slateos-snap-zone.active {
     background-color: ${hex};
     color: ${inkHex};
 }
