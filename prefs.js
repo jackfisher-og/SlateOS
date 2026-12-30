@@ -252,6 +252,16 @@ export default class SlateOSPreferences extends ExtensionPreferences {
             subtitle: 'Overrides Ctrl+Alt+Delete logout to show Suspend, Restart, Power Off, and Log Out',
         });
 
+        this._addShortcutRow({
+            window,
+            group: hotkeysGroup,
+            settings,
+            signalIds,
+            key: 'toggle-shortcuts-panel-shortcut',
+            title: 'Keyboard Shortcuts Panel',
+            subtitle: 'Browse all registered SlateOS and System keyboard shortcuts',
+        });
+
         const modulesGroup = new Adw.PreferencesGroup({
             title: 'Utility Features',
             description: 'Toggle optional background tracking and inline tools.',

@@ -140,5 +140,10 @@
       <summary>Toggle Power Options Panel</summary>
       <description>Global keyboard shortcut to open or close the centered Suspend, Restart, Power Off, and Log Out panel (overrides Ctrl+Alt+Delete logout).</description>
     </key>
+    <key name="toggle-shortcuts-panel-shortcut" type="as">
+      <default><![CDATA[['<Super><Alt>z']]]></default>
+      <summary>Toggle Keyboard Shortcuts Panel</summary>
+      <description>Global keyboard shortcut to open or close the centered Keyboard Shortcuts panel showing SlateOS and System shortcuts.</description>
+    </key>
   </schema>
 </schemalist>

@@ -394,7 +394,8 @@ function buildDynamicAccentCss(palette) {
 .slateos-filesearch-entry:focus,
 .slateos-taskmgr-search:focus,
 .slateos-clipboard-search:focus,
-.slateos-wireless-entry:focus {
+.slateos-wireless-entry:focus,
+.slateos-shortcuts-search:focus {
     border-color: ${hex};
     caret-color: ${hex};
     selection-background-color: ${hex};
@@ -405,6 +406,7 @@ function buildDynamicAccentCss(palette) {
 .slateos-filesearch-row-icon,
 .slateos-filesearch-calc-value,
 .slateos-taskmgr-section,
+.slateos-shortcuts-section,
 .slateos-taskmgr-row-icon,
 .slateos-clipboard-pin-btn.pinned,
 .slateos-apps-url-icon,
@@ -511,6 +513,7 @@ function buildDynamicAccentCss(palette) {
 .slateos-filesearch-calc-copy:hover,
 .slateos-filesearch-reveal-btn:hover,
 .slateos-taskmgr-tab.active,
+.slateos-shortcuts-tab.active,
 .slateos-clipboard-copy-badge,
 .slateos-apps-url-hint,
 .slateos-wireless-tab.active,
@@ -539,7 +542,8 @@ function buildDynamicAccentCss(palette) {
 
 .slateos-filesearch-scroll StScrollBar StButton#vhandle,
 .slateos-taskmgr-scroll StScrollBar StButton#vhandle,
-.slateos-clipboard-scroll StScrollBar StButton#vhandle {
+.slateos-clipboard-scroll StScrollBar StButton#vhandle,
+.slateos-shortcuts-scroll StScrollBar StButton#vhandle {
     background-color: ${soft30};
 }
 
@@ -548,7 +552,9 @@ function buildDynamicAccentCss(palette) {
 .slateos-taskmgr-scroll StScrollBar StButton#vhandle:hover,
 .slateos-taskmgr-scroll StScrollBar StButton#vhandle:active,
 .slateos-clipboard-scroll StScrollBar StButton#vhandle:hover,
-.slateos-clipboard-scroll StScrollBar StButton#vhandle:active {
+.slateos-clipboard-scroll StScrollBar StButton#vhandle:active,
+.slateos-shortcuts-scroll StScrollBar StButton#vhandle:hover,
+.slateos-shortcuts-scroll StScrollBar StButton#vhandle:active {
     background-color: ${soft65};
 }
 `;

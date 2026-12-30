@@ -3444,6 +3444,240 @@
 }
 
 /* ============================================================================
+ * Centered Keyboard Shortcuts Panel (Super + Alt + Z)
+ * ============================================================================ */
+
+.slateos-shortcuts-backdrop {
+    background-color: transparent;
+}
+
+.slateos-shortcuts-panel {
+    background-color: rgba(26, 26, 26, 0.90);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 20px;
+    spacing: 12px;
+    font-family: 'Google Sans', sans-serif;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+}
+
+.slateos-shortcuts-header {
+    spacing: 10px;
+    padding: 0 2px;
+}
+
+.slateos-shortcuts-title-col {
+    spacing: 2px;
+}
+
+.slateos-shortcuts-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #f4f4f8;
+}
+
+.slateos-shortcuts-subtitle {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #9b9eb0;
+}
+
+.slateos-shortcuts-shortcut {
+    font-family: 'Google Sans Code', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #b2b5c6;
+    background-color: #25252b;
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+
+.slateos-shortcuts-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background-color: #25252b;
+    color: #d8dae6;
+    border: none;
+    transition-duration: 160ms;
+}
+
+.slateos-shortcuts-close:hover,
+.slateos-shortcuts-close:focus {
+    background-color: #343440;
+    color: #ffffff;
+}
+
+.slateos-shortcuts-toolbar {
+    spacing: 10px;
+}
+
+.slateos-shortcuts-search {
+    background-color: #25252b;
+    color: #f4f4f8;
+    caret-color: #c8cdfa;
+    selected-color: #181822;
+    selection-background-color: #c8cdfa;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 14px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+}
+
+.slateos-shortcuts-search:focus {
+    background-color: #292a33;
+    border: 2px solid #c8cdfa;
+    padding: 7px 13px;
+}
+
+.slateos-shortcuts-search StLabel.hint-text {
+    color: #8f92a6;
+    font-family: 'Google Sans', sans-serif;
+}
+
+.slateos-shortcuts-search-icon {
+    color: #a6a9bc;
+    margin-right: 4px;
+}
+
+.slateos-shortcuts-tabs {
+    spacing: 6px;
+}
+
+.slateos-shortcuts-tab {
+    background-color: #25252b;
+    color: #cfd1de;
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    transition-duration: 140ms;
+}
+
+.slateos-shortcuts-tab:hover {
+    background-color: #30313c;
+    color: #ffffff;
+}
+
+.slateos-shortcuts-tab.active {
+    background-color: #c8cdfa;
+    color: #181822;
+    font-weight: 600;
+}
+
+.slateos-shortcuts-scroll {
+    padding: 2px 0;
+}
+
+.slateos-shortcuts-scroll StScrollBar {
+    min-width: 8px;
+    padding: 0;
+}
+
+.slateos-shortcuts-scroll StScrollBar StBin#trough {
+    background-color: transparent;
+    border-radius: 999px;
+}
+
+.slateos-shortcuts-scroll StScrollBar StButton#vhandle {
+    background-color: rgba(200, 205, 250, 0.30);
+    border-radius: 999px;
+    margin: 0;
+}
+
+.slateos-shortcuts-scroll StScrollBar StButton#vhandle:hover,
+.slateos-shortcuts-scroll StScrollBar StButton#vhandle:active {
+    background-color: rgba(200, 205, 250, 0.65);
+}
+
+.slateos-shortcuts-list {
+    spacing: 5px;
+    padding-right: 10px;
+}
+
+.slateos-shortcuts-section {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #c8cdfa;
+    padding: 10px 10px 2px 10px;
+}
+
+.slateos-shortcuts-row {
+    background-color: #232329;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 9px 14px;
+    spacing: 14px;
+}
+
+.slateos-shortcuts-row-text {
+    spacing: 2px;
+}
+
+.slateos-shortcuts-row-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f4f4f8;
+}
+
+.slateos-shortcuts-row-detail {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #8f92a6;
+}
+
+.slateos-shortcuts-keys {
+    spacing: 6px;
+}
+
+.slateos-shortcuts-key-combo {
+    spacing: 4px;
+}
+
+.slateos-shortcuts-keycap {
+    font-family: 'Google Sans Code', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #ececf4;
+    background-color: #30313d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 3px 8px;
+}
+
+.slateos-shortcuts-key-plus,
+.slateos-shortcuts-key-or {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #7c7f92;
+}
+
+.slateos-shortcuts-key-or {
+    padding: 0 2px;
+}
+
+.slateos-shortcuts-empty {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 13px;
+    color: #8f92a6;
+    padding: 40px 16px;
+}
+
+.slateos-shortcuts-status {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 11px;
+    color: #8f92a6;
+    padding: 0 4px;
+}
+
+/* ============================================================================
  * SlateOS Light Theme (#F7F7F7 Primary Surface)
  * Applied when Preferences -> Theme is set to "Light"
  * ============================================================================ */
@@ -4856,4 +5090,76 @@
 .slateos-light-theme .slateos-quickshare-secondary-btn:hover {
     background-color: #dfe0e7;
     color: #111114;
+}
+
+/* Keyboard Shortcuts Panel */
+.slateos-light-theme .slateos-shortcuts-panel {
+    background-color: rgba(247, 247, 247, 0.90);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.slateos-light-theme .slateos-shortcuts-title,
+.slateos-light-theme .slateos-shortcuts-row-title {
+    color: #1a1a1e;
+}
+
+.slateos-light-theme .slateos-shortcuts-subtitle,
+.slateos-light-theme .slateos-shortcuts-row-detail,
+.slateos-light-theme .slateos-shortcuts-key-plus,
+.slateos-light-theme .slateos-shortcuts-key-or,
+.slateos-light-theme .slateos-shortcuts-empty,
+.slateos-light-theme .slateos-shortcuts-status {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-shortcuts-shortcut,
+.slateos-light-theme .slateos-shortcuts-close {
+    background-color: #ebebef;
+    color: #4a4d5c;
+}
+
+.slateos-light-theme .slateos-shortcuts-close:hover,
+.slateos-light-theme .slateos-shortcuts-close:focus {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-shortcuts-search {
+    background-color: #ffffff;
+    color: #1a1a1e;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.slateos-light-theme .slateos-shortcuts-search:focus {
+    background-color: #ffffff;
+}
+
+.slateos-light-theme .slateos-shortcuts-search StLabel.hint-text {
+    color: #6c7080;
+}
+
+.slateos-light-theme .slateos-shortcuts-search-icon {
+    color: #5a5d6c;
+}
+
+.slateos-light-theme .slateos-shortcuts-tab {
+    background-color: #ebebef;
+    color: #3a3d4a;
+}
+
+.slateos-light-theme .slateos-shortcuts-tab:hover {
+    background-color: #dfe0e7;
+    color: #111114;
+}
+
+.slateos-light-theme .slateos-shortcuts-row {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.slateos-light-theme .slateos-shortcuts-keycap {
+    color: #1a1a1e;
+    background-color: #eceef4;
+    border: 1px solid rgba(0, 0, 0, 0.12);
 }
